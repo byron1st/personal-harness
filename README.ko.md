@@ -8,15 +8,22 @@
 
 ## 사용법
 
-일상 흐름은 **계획 → 사람 검토·승인 → 루프 실행** 이다.
+일상 흐름은 **`/hwi-mode` + 목표와 완료 조건** 이다.
 
 ```
-plan-dev → (플랜 검토·승인) → dev-loop → commit-code
+/hwi-mode csv export가 마지막 행을 빠뜨린다. 먼저 재현하고 고쳐줘. 6만 행 fixture가 전부 export되면 완료.
 ```
 
-1. **`plan-dev`**: 인터뷰로 플랜을 세우고 `Acceptance Contract`·`Authority Boundaries`를 잠근다. 산출물은 `docs/agents/` 아래 PLAN·RESEARCH.
-2. **검토**: 저장된 플랜을 사람이 읽고 승인한다. 방향이 틀리면 루프에 넣지 말고 `plan-dev`로 다시 잡는다.
-3. **루프 실행**: 승인된 플랜 경로를 `dev-loop`에 넘긴다. 모드는 `light`(기본값), `full`, `noreview`. preflight에서 고정되며 도중에 바꾸지 않는다.
+`hwi-mode`는 목표를 재진술하고 playbook(Feature, Bug fix, Investigation)을 고른 뒤 단계가 필요로 하는 스킬을 부른다. 되돌릴 수 있는 일(트리아지, 수정 라운드, 재시도, 기본 브랜치가 아닌 곳의 로컬 커밋)은 스스로 결정하고, 방향 변경·파괴적이거나 외부에 보이는 작업·막다른 길에서만 멈춘다. 마지막 응답은 **Decisions made for you**로 끝나며, 이것이 사전 승인을 대신하는 기록이다. 푸시·PR·MR은 요청에 있을 때만 한다.
+
+Feature playbook은 아래 체인을 돌리며, 직접 호출해도 그대로 동작한다.
+
+```
+plan-dev (autonomous) → dev-loop → commit-code
+```
+
+1. **`plan-dev`**: 플랜을 세우고 `Acceptance Contract`·`Authority Boundaries`를 잠근다. `hwi-mode`가 부르면 승인을 기다리지 않고 가정을 `[ASSUMED]` key decision으로 남기며, 직접 부르면 plan 모드에서 인터뷰한다. 산출물은 `docs/agents/` 아래 PLAN·RESEARCH.
+2. **루프 실행**: `dev-loop`가 플랜을 받는다. 모드는 `light`(기본값), `full`, `noreview`이고 preflight에서 고정되며, 보안·신뢰성 민감 작업이면 루프가 스스로 `full`로 올린다.
 
 | 모드 | 리뷰 | mutation | 용도 |
 | --- | --- | --- | --- |
@@ -28,15 +35,16 @@ plan-dev → (플랜 검토·승인) → dev-loop → commit-code
 
 ### 세션 모델 / effort (호출 시 직접 고르는 것)
 
-스킬 프론트매터의 `model:`은 **그 턴에만** 먹고, `plan-dev`·루프는 사람 게이트에서 턴이 끊긴다. 그래서 **세션을 시작할 때** 아래 모델·effort로 둔다. 서브에이전트(implementer, 리뷰어 등) 모델은 역할 파일에 핀되어 있어 세션 모델이 덮어쓰지 않는다 — 표는 [Model Tier](#model-tier).
+스킬 프론트매터의 `model:`은 **그 턴에만** 먹고, `hwi-mode`와 `plan-dev`는 여러 턴에 걸쳐 돈다. 그래서 **세션을 시작할 때** 아래 모델·effort로 둔다. 서브에이전트(implementer, 리뷰어 등) 모델은 역할 파일에 핀되어 있어 세션 모델이 덮어쓰지 않는다 — 표는 [Model Tier](#model-tier).
 
 | 호출 | Claude | Codex | Cursor | Grok Build |
 | --- | --- | --- | --- | --- |
-| `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7** (effort xhigh) | **Grok 4.7 / xhigh** |
-| `dev-loop` | **Sonnet** | **Sol / low** | **Grok 4.7 / medium** | **Grok 4.7 / medium** |
+| `hwi-mode` | **Opus** | **Sol / high** | **Grok 4.7 / high** | **Grok 4.7 / high** |
+| `plan-dev` (직접 호출) | **Opus** | **Sol / xhigh** | **Grok 4.7** (effort xhigh) | **Grok 4.7 / xhigh** |
+| `dev-loop` (직접 호출) | **Opus** | **Sol / high** | **Grok 4.7 / high** | **Grok 4.7 / high** |
 
-- 루프 세션을 싸게 두어도 T1 역할(planner·plan-consultant·security/reliability 리뷰어)은 파일 핀으로 T1에서 돈다.
-- `noreview`는 리뷰어가 변경을 읽지 않으므로, READY_TO_COMMIT에서 IMPL 리포트의 `## TODO Fulfillment`와 AC 증거를 직접 확인한다.
+- 루프 세션은 더 이상 싼 티어가 아니다. finding 트리아지와 Accept 기록을 컨트롤러가 직접 하므로 T1 판단이다. 페르소나 역할은 어느 쪽이든 파일 핀을 따른다.
+- `noreview`는 리뷰어가 변경을 읽지 않는다. 루프 보고서가 IMPL 리포트의 `## TODO Fulfillment`와 AC 증거를 가리키고, `hwi-mode`는 커밋 전에 그 증거를 다시 돌린다.
 - 이 세션 규칙은 파일로 강제되지 않는다 — 세션을 여는 습관이다.
 
 ## 폴더 구조
@@ -132,7 +140,9 @@ Skills 실행에 필요한 환경변수 목록. 각 Agent 의 환경변수 설�
 
 ## Development
 
-기본 개발 흐름은 아래 두 방식으로 사용할 수 있다. `dev-loop` 오케스트레이터에 구현 사이클을 맡기는 **Loop Engineering** 방식과, 각 스킬을 단계마다 직접 호출하는 **Manual Development** 방식이다. 두 방식은 같은 스킬 집합([Harness > Skills](#skills))과 같은 산출물 형식(플랜/리포트/리뷰 finding)을 공유하므로 중간에 서로 갈아탈 수 있다.
+`/hwi-mode`가 정문이다. `skills/hwi-mode/playbooks/`의 playbook으로 라우팅하고 아래 흐름을 단계로 돌린다. 스킬이 띄우는 모든 에이전트의 브리프 첫 줄은 `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.`이며, `hwi-mode`를 로드할 수 없는 페르소나에게 운영 규칙(질문 금지, 되돌릴 수 있는 선택은 기록, 커밋 금지)을 전달하는 통로다.
+
+그 아래에서 기본 개발 흐름은 두 방식으로 사용할 수 있다. `dev-loop` 오케스트레이터에 구현 사이클을 맡기는 **Loop Engineering** 방식과, 각 스킬을 단계마다 직접 호출하는 **Manual Development** 방식이다. 두 방식은 같은 스킬 집합([Harness > Skills](#skills))과 같은 산출물 형식(플랜/리포트/리뷰 finding)을 공유하므로 중간에 서로 갈아탈 수 있다.
 
 ### Loop Engineering
 
@@ -150,12 +160,12 @@ plan-dev → dev-loop( implement-dev → test-dev → [review-code] → (fix-dev
 
 `light`이 버리는 두 축(`security`·`reliability`)은 miss 비용이 회복 불가능한 쪽이다. authn/authz·비밀·동시성·부분 실패 경로를 건드리면 `light`이 아니라 `full`이다.
 
-**어느 모드도 게이트가 없지는 않다.** 셋 다 사람 게이트 2개(TESTING의 suspected-defect **Fix/Accept** 분류, READY_TO_COMMIT)를 그대로 갖는다. 리뷰를 끄면 사라지는 것은 리뷰어 4종이지 사람의 판단이 아니다.
+**어느 모드도 트리아지가 없지는 않다.** 셋 다 TESTING의 suspected defect를 리뷰 finding과 같은 **Fix/Accept** 규칙으로 분류한다. 리뷰를 끄면 사라지는 것은 리뷰어 4종이지 트리아지가 아니다.
 
-1. **계획 수립**: `plan-dev` 스킬을 호출해 인터뷰로 계획을 수립한다. 완료 조건 라운드에서 TODO별 완료 조건·증거(`Acceptance Contract`)와 권한 경계·루프 예산(`Authority Boundaries`)을 함께 확정하고, 계획을 승인하면 PLAN/RESEARCH 파일이 `docs/agents/` 아래에 저장된다. **`plan-dev` 세션 모델은 플랫폼별로 다르다** — Claude Opus · Codex Sol/xhigh · Cursor Grok 4.7 xhigh · Grok Build Grok 4.7 xhigh([Model Tier](#model-tier)).
-2. **루프 실행**: 위 표의 모드로 `dev-loop`를 호출한다(기본값 `light`). 이후 종료 술어(TODO 완료 ∧ AC 증거 충족 ∧ 검증 green ∧ 차단 finding 0)를 만족할 때까지 자율 반복된다. 멀티스텝 플랜은 sub-plan(`-STEP-N`) 단위로 호출한다. **루프 실행 세션도 플랫폼별** — Claude Sonnet · Codex Sol/low · Cursor Grok 4.7 medium · Grok Build Grok 4.7 medium. T1 에이전트는 역할 핀으로 T1에서 돈다.
-3. **중간 개입은 두 경우뿐**: (a) 리뷰(있는 모드만) 또는 TESTING 게이트에서 finding이 나오면 항목별 Fix/Accept 분류 질문에 답한다 — Accept 항목은 `AGENTS.md`의 `Accepted Review Exceptions`에 기록되어 다음 리뷰부터 Waived(`Applied Exceptions`)로 강등 표시되고 차단 finding으로 계산되지 않는다. (b) blocked·예산 소진·no-progress로 에스컬레이션되면 지시를 내린다 — 방향 문제면 `plan-dev`로 재진입한다.
-4. **완료 확인과 커밋**: 루프는 READY_TO_COMMIT에서 멈춘다. Implementation Report와 LOOP 상태 파일을 확인한 뒤 `commit-code`를 직접 호출한다(같은 호출에서 PR/MR을 원하면 말하면 된다 — `request-merge`는 라우팅 별칭). 커밋·푸시·PR/MR 생성은 루프 권한 밖이다. **`noreview`에서는 리뷰어가 아무도 변경을 읽지 않았으므로**, IMPL 리포트의 `## TODO Fulfillment`와 AC 증거를 직접 본다 — 4축 리뷰가 잡아주던 instruction drift가 여기서는 사람 몫이다.
+1. **계획 수립**: `plan-dev`가 TODO별 완료 조건·증거(`Acceptance Contract`)와 권한 경계·루프 예산(`Authority Boundaries`)을 확정하고 PLAN/RESEARCH 파일을 `docs/agents/` 아래에 저장한다. `hwi-mode` 아래에서는 자율 모드로, 직접 부르면 인터뷰 후 승인을 기다린다. **`plan-dev` 세션 모델은 플랫폼별로 다르다** — Claude Opus · Codex Sol/xhigh · Cursor Grok 4.7 xhigh · Grok Build Grok 4.7 xhigh([Model Tier](#model-tier)).
+2. **루프 실행**: 위 표의 모드로 `dev-loop`를 호출한다(기본값 `light`). 이후 종료 술어(TODO 완료 ∧ AC 증거 충족 ∧ 검증 green ∧ 차단 finding 0)를 만족할 때까지 자율 반복된다. 멀티스텝 플랜은 sub-plan(`-STEP-N`) 단위로 호출한다. **루프 실행 세션도 플랫폼별** — Claude Opus · Codex Sol/high · Cursor Grok 4.7 high · Grok Build Grok 4.7 high. 컨트롤러가 트리아지를 하기 때문이다. T1 에이전트는 역할 핀으로 T1에서 돈다.
+3. **트리아지는 루프 몫**: 차단 finding마다 코드로 주장을 확인한 뒤 Fix(기본값) 또는 근거(`disproven`, `pre-existing`, `out-of-scope`)가 있는 Accept로 분류한다. Accept는 `AGENTS.md`의 `Accepted Review Exceptions`에 기록되고 다음 리뷰부터 Waived로 강등된다. authn/authz·비밀·데이터 손실 `[CRITICAL]`은 out-of-scope로 Accept하지 않는다. 루프는 방향 충돌, 막다른 길(예산·no-progress·반복 실패), 파괴적이거나 외부에 보이는 단계에서만 멈추며, 방향 문제면 `plan-dev`로 재진입한다.
+4. **커밋**: 루프는 READY_TO_COMMIT에서 보고서와 함께 끝나며 커밋하지 않는다. `hwi-mode`는 AC 증거를 다시 돌린 뒤 `commit-code`를 commit-only로 부르고, 직접 쓸 때는 사용자가 부른다(같은 호출에서 PR/MR을 원하면 말하면 된다 — `request-merge`는 라우팅 별칭). **`noreview`에서는 리뷰어가 아무도 변경을 읽지 않았으므로** IMPL 리포트의 `## TODO Fulfillment`와 AC 증거가 구현 내용의 유일한 기록이다.
 5. **중단·재개**: 루프가 중간에 끊겨도 상태는 `docs/agents/dev/*_LOOP_*.md`에 남으므로(LOOP 포맷은 공유, `Mode:`는 프론트매터에 고정), 같은 플랜으로 `dev-loop`를 다시 호출하면 그 모드의 마지막 라운드에서 이어서 진행한다.
 
 ### Manual Development
@@ -172,7 +182,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 4. `review-code`로 리뷰하고, 발견된 결함은 `fix-dev`로 하나씩 수정한 뒤 필요한 범위를 재검증한다.
 5. `commit-code`로 커밋한다. 같은 호출에서 PR/MR을 원하면 말한다(`request-merge`는 라우팅 별칭).
 
-리뷰의 HIGH/CRITICAL 트리아지(Fix/Accept 분류)와 `Accepted Review Exceptions` 기록은 단독 `review-code` 호출에서도 동일하게 동작한다. 어느 단계를 건너뛰거나 반복할지는 사용자가 결정한다.
+리뷰의 HIGH/CRITICAL 트리아지(호출자가 하는 Fix/Accept 분류)와 `Accepted Review Exceptions` 기록은 단독 `review-code` 호출에서도 동일하게 동작한다. 어느 단계를 건너뛰거나 반복할지는 사용자가 결정한다.
 
 ## Harness
 
@@ -184,12 +194,13 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 | 스킬 | 설명 | 실행 방식 | 산출물 |
 | --- | --- | --- | --- |
-| `plan-dev` | 내장 Plan 모드의 인터뷰로 구현 플랜을 수립·승인. 완료 조건 라운드에서 `Acceptance Contract`·`Authority Boundaries` 확정, 필요 시 다단계(main + sub-plans) 분할 | 메인 세션 (`planner` 조건부 위임) | PLAN·RESEARCH (`docs/agents/`) |
+| `hwi-mode` | 라우터: 목표를 재진술하고 playbook(Feature, Bug fix, Investigation)을 골라 단계별 스킬을 부른다. 되돌릴 수 있는 일은 스스로 결정하고, 대신 내린 결정을 모두 보고한다. 모든 에이전트 브리프 첫 줄인 `worker.md`를 함께 둔다 | 메인 세션 | playbook 산출물 |
+| `plan-dev` | 내장 Plan 모드의 인터뷰로 구현 플랜을 수립·승인하거나, `hwi-mode`가 부르면 자율 모드로 수립. 완료 조건 라운드에서 `Acceptance Contract`·`Authority Boundaries` 확정, 필요 시 다단계(main + sub-plans) 분할 | 메인 세션 (`planner` 조건부 위임) | PLAN·RESEARCH (`docs/agents/`) |
 | `implement-dev` | 승인된 플랜을 구현하고 AC별 증거를 수집. 방향 충돌 시 `blocked` 반환. `(design-bearing)` TODO에서는 `needs-design-decision` 반환 | 루프가 `implementer` 시작; standalone은 현재 세션 | 코드 + IMPL 리포트 (`## TODO Fulfillment` 축) |
 | `fix-dev` | 리뷰·검증에서 발견된 결함을 한 건씩 원인 분석·수정·검증. 커밋하지 않음 | 루프가 `fixer` 시작; standalone은 현재 세션 | IMPL 리포트에 `## Fix` 누적 |
 | `test-dev` | git scope(기본: `main` 대비 diff) 기준으로 유닛/E2E 갭 채움과 mutation LIVED 제거. production 코드는 불변. 호출자가 mutation을 범위 밖으로 지정할 수 있다 | 루프가 `tester` 시작; standalone은 현재 세션 | 테스트 코드 (파일 아티팩트 없음) |
-| `review-code` | 호출자가 리뷰 페르소나를 병렬로 시작(기본 4축, 호출자가 부분집합 지정 가능)한 뒤 finding 종합. 리뷰어는 `Confidence`를 달아 전부 보고하고 **필터링은 이 스킬의 집계 단계**가 한다. HIGH/CRITICAL은 사용자 Fix/Accept 트리아지, Accept는 AR로 기록해 이후 리뷰에서 Waived 강등 | 루프 또는 standalone이 caller | finding 리포트, `Accepted Review Exceptions` |
-| `dev-loop` | 승인된 플랜(AC·AB 필수)으로 구현→테스트→[리뷰]→fix 사이클을 종료 술어 충족까지 자율 반복, READY_TO_COMMIT에서 정지. 모드: `light`(기본값, 2축, mutation 제외), `full`(4축 + mutation), `noreview`(리뷰 없음, mutation 제외). 단계 persona를 띄운다. 트리아지·AR 승인·커밋은 사람 몫 | 메인 세션 | LOOP 파일 (append-only) |
+| `review-code` | 호출자가 리뷰 페르소나를 병렬로 시작(기본 4축, 호출자가 부분집합 지정 가능)한 뒤 finding 종합. 리뷰어는 `Confidence`를 달아 전부 보고하고 **필터링은 이 스킬의 집계 단계**가 한다. HIGH/CRITICAL은 호출자가 직접 트리아지(기본 Fix, 근거가 있을 때만 Accept), Accept는 AR로 기록해 이후 리뷰에서 Waived 강등 | 루프 또는 standalone이 caller | finding 리포트, `Accepted Review Exceptions` |
+| `dev-loop` | 승인된 플랜(AC·AB 필수)으로 구현→테스트→[리뷰]→fix 사이클을 종료 술어 충족까지 자율 반복, READY_TO_COMMIT에서 정지. 모드: `light`(기본값, 2축, mutation 제외), `full`(4축 + mutation), `noreview`(리뷰 없음, mutation 제외). 단계 persona를 띄운다. 트리아지는 스스로 하고 커밋은 하지 않는다 | 메인 세션 | LOOP 파일 (append-only) |
 | `commit-code` | 수정된 파일 기반 커밋 생성 + 커밋 후 문서 드리프트 검사(읽기 전용 보고). 프롬프트가 요청할 때만 PR/MR 생성(`gh` personal / `glab` work; `request-merge`는 라우팅 별칭). dirty tree + PR 요청이면 먼저 커밋 | 메인 세션 | 커밋 · (선택) PR/MR |
 
 **Misc:**
@@ -304,12 +315,12 @@ Claude는 `model`·`effort` 두 필드를 쓴다. **Codex**는 TOML `model` + `m
 
 ### 세션 운용 규칙
 
-스킬 프론트매터의 `model:`은 **해당 턴에만** 적용되고 다음 프롬프트에서 세션 모델로 복귀한다. `plan-dev`는 멀티턴 인터뷰이고 모든 루프는 사람 게이트에서 턴이 끊기므로, 둘 다 이 필드로 고정할 수 없다. 따라서 **호출 경계 = 세션 경계**로 운용한다:
+스킬 프론트매터의 `model:`은 **해당 턴에만** 적용되고 다음 프롬프트에서 세션 모델로 복귀한다. `plan-dev`는 멀티턴 인터뷰이고 `hwi-mode`는 계획과 루프를 한 세션에서 돌리므로, 둘 다 이 필드로 고정할 수 없다. 따라서 **호출 경계 = 세션 경계**로 운용한다:
 
 | 세션 | Claude | Codex | Cursor | Grok Build | 근거 |
 | --- | --- | --- | --- | --- | --- |
 | `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7** xhigh | **Grok 4.7 / xhigh** | 방향·경계·AC는 되돌릴 수 없음 |
-| **모든 `dev-loop` 실행** | **Sonnet** | **Sol / low** | **Grok 4.7 / medium** | **Grok 4.7 / medium** | 컨트롤러는 LOOP + 단계 반환을 든다. T1은 역할 핀 |
+| **`hwi-mode`와 모든 `dev-loop` 실행** | **Opus** | **Sol / high** | **Grok 4.7 / high** | **Grok 4.7 / high** | 컨트롤러가 계획·트리아지·검증을 직접 한다. 예전엔 사람 몫이던 판단이다. T1은 역할 핀 |
 
 `full`(4축)도 예외가 아니다 — 리뷰어 4종의 모델이 전부 파일에 명시돼 있으므로 세션 모델이 어떤 에이전트의 티어도 바꾸지 못한다.
 
@@ -374,7 +385,7 @@ Grok Build 전용 변형 설치 스크립트다(Claude/Cursor compat 경로를 �
 - 런타임 스크립트를 `~/.agents/scripts`에 설치하고 `~/.grok/skills`에서 harness 이름을 제거한다.
 - `~/.grok/agents/`를 비운 뒤 `agents/grok/*.md`를 복사한다.
 - 훅 스크립트를 `~/.grok/hooks/`에 두고, `hooks/grok/hooks.json`을 **`~/.grok/hooks/harness.json`**으로 복사한다(Grok은 `~/.grok/hooks/*.json`을 머지).
-- 종료 시 **`[compat.claude]`·`[compat.cursor]` 끄기**와 세션 습관(plan-dev high / dev-loop medium)을 안내한다.
+- 종료 시 **`[compat.claude]`·`[compat.cursor]` 끄기**와 세션 습관(plan-dev xhigh / hwi-mode·dev-loop high)을 안내한다.
 
 ### apply-to-all.sh
 

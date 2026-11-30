@@ -10,7 +10,9 @@ Per-stage conversion rules are defined in `docs/sync-harness/` (`SYNC_TO_CODEX.m
 
 ## Development
 
-The default flow can run in two modes. Both share the same skill set and artifact formats, so you can switch between them mid-flow.
+`/hwi-mode` is the front door. It restates the goal, routes the task to a playbook (Feature, Bug fix, Investigation) under `skills/hwi-mode/playbooks/`, and runs the skills below as the steps need them. Reversible work proceeds without asking: triage, fix rounds, retries, in-session fallbacks, and local commits on a non-default branch. It stops only for a direction change, a destructive or externally visible action, or a dead end, and every decision it made for the user is listed in its final reply. The two flows below are what the Feature playbook runs, and they still work when called directly.
+
+Every agent a skill starts, persona or helper, gets `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.` as the first line of its brief. Personas cannot load `hwi-mode`, so that line is how the operator rules (no questions, reversible choices recorded, no commits) reach them.
 
 ### Loop Engineering
 
@@ -18,7 +20,7 @@ The default flow can run in two modes. Both share the same skill set and artifac
 plan-dev → dev-loop( implement-dev → test-dev → [review-code] → (fix-dev → test-dev → [review-code])* ) → commit-code
 ```
 
-A loop drives one approved single-step plan (its `Acceptance Contract` / `Authority Boundaries` are required at preflight) through the cycle until every termination predicate holds, then stops at READY_TO_COMMIT. State is checkpointed append-only to a LOOP file under `docs/agents/dev` (one shared format across all platform variants); triage (Fix/Accept), AR approval, and commits stay human-owned.
+A loop drives one approved single-step plan (its `Acceptance Contract` / `Authority Boundaries` are required at preflight) through the cycle until every termination predicate holds, then stops at READY_TO_COMMIT with a report. State is checkpointed append-only to a LOOP file under `docs/agents/dev` (one shared format across all platform variants). The loop triages findings itself — Fix by default, Accept only with a `disproven`, `pre-existing`, or `out-of-scope` basis recorded as an AR entry — and never commits; the caller does (`hwi-mode` runs `commit-code`).
 
 **One skill, three modes.** Pass `light` (default), `full`, or `noreview`. Mode is frozen in the LOOP file at preflight; the loop does not switch mid-run.
 
@@ -30,9 +32,9 @@ A loop drives one approved single-step plan (its `Acceptance Contract` / `Author
 
 `light` deliberately omits the two axes whose misses are unrecoverable. A change touching authn/authz, secrets, concurrency, or partial-failure paths belongs in `full`.
 
-**No mode is gate-free.** All three keep the same two human gates: the TESTING suspected-defect gate (**Fix / Accept**, with an Accept recorded as an AR entry) and READY_TO_COMMIT. Dropping review drops the reviewers, not the human's judgement.
+**No mode is triage-free.** All three triage `test-dev`'s suspected defects with the same **Fix / Accept** rules as review findings, and every Accept is an evidenced AR entry. Dropping review drops the reviewers, not the triage. The loop upgrades itself to `full` at preflight when the work touches authn/authz, secrets, concurrency, or partial-failure paths.
 
-**`noreview` has no reviewer reading the change**, so the IMPL report is the only record of what the implementer did. Read its `## TODO Fulfillment` and AC evidence yourself at READY_TO_COMMIT — instruction drift is exactly what the four-axis review used to catch.
+**`noreview` has no reviewer reading the change**, so the IMPL report is the only record of what the implementer did. The loop's report points at its `## TODO Fulfillment` and AC evidence, and `hwi-mode` re-runs the AC evidence itself before committing — instruction drift is exactly what the four-axis review used to catch.
 
 ### Manual Development
 
@@ -52,12 +54,13 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 
 | Skill | Description | Execution | Artifacts |
 | --- | --- | --- | --- |
-| `plan-dev` | Drafts an implementation plan via Plan-mode interview; locks `Acceptance Contract` / `Authority Boundaries`; splits into multi-step when needed | Main session (conditionally delegates to `planner`) | PLAN·RESEARCH under `docs/agents/` |
+| `hwi-mode` | Router: restates the goal, picks a playbook (Feature, Bug fix, Investigation), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user | Main session | Whatever the playbook produces · `worker.md` for every agent brief |
+| `plan-dev` | Drafts an implementation plan via Plan-mode interview, or autonomously (no approval wait, assumptions recorded as `[ASSUMED]`) when `hwi-mode` calls it; locks `Acceptance Contract` / `Authority Boundaries`; splits into multi-step when needed | Main session (conditionally delegates to `planner`) | PLAN·RESEARCH under `docs/agents/` |
 | `implement-dev` | Executes the approved plan and collects per-AC evidence; returns `blocked` on direction conflicts; returns `needs-design-decision` on `(design-bearing)` TODOs | Loop starts `implementer`; standalone runs in-place | Code + IMPL report |
 | `fix-dev` | Fixes one reviewed defect at a time (root cause → fix → verify); never commits | Loop starts `fixer`; standalone runs in-place | `## Fix` entries appended to the IMPL report |
 | `test-dev` | Fills unit/e2e gaps and removes LIVED mutants over a git scope (default: diff vs `main`); never modifies production code; the caller may put mutation out of scope | Loop starts `tester`; standalone runs in-place | Test code (no file artifact) |
-| `review-code` | Caller starts reviewer personas in parallel (4 by default, or a caller-named subset) and aggregates findings; reviewers report everything with a `Confidence` tag and **this skill filters**; HIGH/CRITICAL go through user Fix/Accept triage, accepted items recorded as AR and waived in later reviews | Loop or standalone is the caller | Findings, `Accepted Review Exceptions` |
-| `dev-loop` | Thin controller repeating implement→test→[review]→fix until termination predicates hold; stops at READY_TO_COMMIT. Modes: `light` (default, 2 axes, no mutation), `full` (4 axes + mutation), `noreview` (no review, no mutation). Starts each stage's persona. Triage, AR approval, and commits stay human-owned | Main session | LOOP file (append-only) |
+| `review-code` | Caller starts reviewer personas in parallel (4 by default, or a caller-named subset) and aggregates findings; reviewers report everything with a `Confidence` tag and **this skill filters**; the caller triages HIGH/CRITICAL itself (Fix by default; Accept only with an evidenced basis), accepted items recorded as AR and waived in later reviews | Loop or standalone is the caller | Findings, `Accepted Review Exceptions` |
+| `dev-loop` | Thin controller repeating implement→test→[review]→fix until termination predicates hold; stops at READY_TO_COMMIT. Modes: `light` (default, 2 axes, no mutation), `full` (4 axes + mutation), `noreview` (no review, no mutation). Starts each stage's persona. Triages findings itself; never commits | Main session | LOOP file (append-only) |
 | `commit-code` | Creates a commit; runs a read-only documentation-drift check afterward. Opens a PR (`gh`, personal) or MR (`glab`, work) only when the prompt asks (`request-merge` is a routing alias). Dirty tree + PR request: commit first | Main session | Commit · (optional) PR/MR |
 
 ### Custom Agents
@@ -128,12 +131,12 @@ Which `model` / `effort` each role gets on each platform, and why, lives in [`ag
 
 ### Session operating rules
 
-A skill's `model:` frontmatter applies **only to the current turn** and reverts to the session model at the next prompt. `plan-dev` is a multi-turn interview and every loop breaks turns at its human gates, so neither can be pinned that way. The invocation boundary is therefore the **session** boundary:
+A skill's `model:` frontmatter applies **only to the current turn** and reverts to the session model at the next prompt. `plan-dev` is a multi-turn interview and `hwi-mode` runs planning and the loop in one session, so neither can be pinned that way. The invocation boundary is therefore the **session** boundary:
 
 | Session | Claude | Codex | Cursor | Grok Build | Why |
 | --- | --- | --- | --- | --- | --- |
 | `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7** (effort xhigh) | **Grok 4.7 / xhigh** | Direction, boundaries, and ACs are irreversible |
-| **every `dev-loop` run** | **Sonnet** | **Sol / low** | **Grok 4.7 / medium** | **Grok 4.7 / medium** | Controller holds LOOP + stage returns; T1 agents stay pinned |
+| **`hwi-mode`, and every `dev-loop` run** | **Opus** | **Sol / high** | **Grok 4.7 / high** | **Grok 4.7 / high** | The controller plans, triages findings, and verifies on its own — judgment that used to be the human's. T1 agents stay on role pins |
 
 This applies to `full` too, four axes and all — every reviewer's model is pinned on the agent file, so the session model no longer decides any agent's tier.
 

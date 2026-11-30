@@ -9,6 +9,7 @@ HARNESS_SKILLS=(
   commit-code
   dev-loop
   fix-dev
+  hwi-mode
   implement-dev
   learn-from-manual-edits
   loki-log-search
