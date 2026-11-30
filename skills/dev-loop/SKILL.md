@@ -55,6 +55,8 @@ Two different modes named in one utterance → take the stricter one and say so.
 | REVIEWING | the mode's axis set, in parallel | `review-code` (executor section; the loop follows the caller section) |
 | FIXING | `fixer` (one per finding, sequential) | `fix-dev` |
 
+Every persona brief opens with `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.`, with `<home>` the expanded home directory. It carries the operator rules (no questions, reversible choices recorded, no commits) to a persona that cannot load `hwi-mode`.
+
 Two things the brief must carry, because leaving them to description matching gets them wrong: in `light` / `noreview`, that **mutation is out of scope for this run**; and at REVIEWING, **the exact axis set** for this mode.
 
 With multiple Fix-classified findings in one round, start one `fixer` per finding sequentially — each brief carrying its `Finding ID` and `Loop context` — and re-enter TESTING/REVIEWING once, after all of them.

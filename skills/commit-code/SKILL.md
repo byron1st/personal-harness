@@ -16,7 +16,7 @@ An utterance both asking for and forbidding a PR/MR → ask. Pushing without a P
 
 ## Repository type
 
-Take it from the SessionStart hook's context: `repo_type: work` or `repo_type: personal`. **Do not reclassify from the origin URL inside this skill.** If the session context is missing, unclear, or contradictory, ask the user before continuing.
+Take it from the SessionStart hook's context: `repo_type: work` or `repo_type: personal`. **Do not reclassify from the origin URL inside this skill.** If the session context is missing, classify the repository the same way the hook does: **work** when `git remote get-url origin` contains `$WORK_GITLAB_HOST`, **personal** otherwise (including no origin or an unset `$WORK_GITLAB_HOST`). Say which one you used. Subagents and hosts that ignore SessionStart output never receive the context, so its absence is not an error.
 
 ## Flow
 

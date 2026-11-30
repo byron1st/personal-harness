@@ -7,7 +7,7 @@ description: Create an implementation plan and persist plan/research artifacts u
 
 Refine an implementation plan entirely inside plan mode, then persist it under `docs/agents` the moment plan mode ends.
 
-The main session runs the interview. When the work is ambiguous, cross-cutting, or architecture-sensitive, start the read-only `planner` persona — before drafting, for an architecture view plus the high-impact questions to put to the user, and again on the draft for a fit-and-over-planning pass. A persona cannot talk to the user, so every question it raises comes back through this session. Skip both for trivial work.
+The main session runs the interview. When the work is ambiguous, cross-cutting, or architecture-sensitive, start the read-only `planner` persona — before drafting, for an architecture view plus the high-impact questions to put to the user, and again on the draft for a fit-and-over-planning pass. A persona cannot talk to the user, so every question it raises comes back through this session. Open every `planner` brief with `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.`, with `<home>` the expanded home directory. Skip both for trivial work.
 
 ## Plan-mode protocol
 
