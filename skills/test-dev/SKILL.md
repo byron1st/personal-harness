@@ -40,7 +40,7 @@ An `implement-dev` report may be passed as an **intent hint only** — scope is 
 
 1. **Verification commands** — from the caller brief, else `$HOME/.agents/scripts/detect-commands.sh`, filling any `null` from `AGENTS.md` / `CLAUDE.md` / `README.md` prose. A missing required command is `blocked` with `## Decision Needed` (loop) or a question (standalone).
 2. **E2E layout** — locate where e2e tests live; the `Makefile`, `package.json` scripts, and `AGENTS.md` name the command. No e2e suite at all → skip Phase 2 with a one-line justification.
-3. **Mutation tooling** — find the mutation target (typically `make test-mutation`). None configured → standalone asks (skip / nominate a command / install a standard tool); loop returns `blocked` with those options.
+3. **Mutation tooling** — find the mutation target (typically `make test-mutation`). None configured → skip Phase 3, record `mutation: skipped — no tooling` under `## Evidence`, and carry on. Installing a mutation tool is scope expansion; mention it as a follow-up instead.
 
 **Caller opt-out**: when the invocation places mutation out of scope for this run — `dev-loop` modes `light` and `noreview` always do — skip step 3 and Phase 3 entirely, and **do not treat a missing mutation command as `blocked`**. Record `out of scope (caller)` under `## Mutation`. This covers mutation only.
 

@@ -1,6 +1,6 @@
 ---
 name: plan-dev
-description: Create an implementation plan in plan mode and persist plan/research artifacts under docs/agents after approval. Use when the user wants to plan before coding; single-step by default, multi-step only on explicit request.
+description: Create an implementation plan and persist plan/research artifacts under docs/agents — interactively in plan mode, or autonomously when hwi-mode routes here. Use when the user wants to plan before coding; single-step by default.
 ---
 
 # Plan Dev
@@ -16,6 +16,17 @@ Everything up to approval is **read-only**: reads, searches, questions, the `pla
 Present the finished plan and wait for the host's own approval flow — do not call a host-specific plan-exit tool.
 
 The **first writes after approval** are the persistence step, in this order: research files (with their index) → plan file(s). Only then does any other follow-up begin.
+
+## Autonomous mode
+
+Use this mode when an `hwi-mode` playbook calls `plan-dev`, or when the user says to plan without waiting for approval ("알아서", "승인 없이", "don't wait for me"). It replaces the plan-mode protocol above and the interview in Process; everything else in this skill still holds.
+
+- **Do not enter plan mode and do not wait for approval.** Investigate, draft, run the cold hand-off check (Process step 5), persist, and hand the plan path back to the caller.
+- **Settle questions without the user first.** Answer every question the code, history, docs, or a throwaway probe can answer. Ask the user only about product or preference calls no run can settle, in one batch, once. If the user is not there to answer, take the most reasonable reading and record it.
+- **Record every assumption** as an `[ASSUMED]` line under `## Key decisions` with the evidence behind it, so a reader can overturn it later.
+- **Acceptance** is settled from the request and the code: each outcome as an observable state plus the evidence that proves it.
+- **Mode**: single-step unless one plan cannot be landed and verified on its own; then multi-steps, and say why in one sentence.
+- **Authority Boundaries default**: Discretion covers everything reversible inside the working tree. Must-ask covers only direction changes (goal, approach, `## Key decisions`, `## Non-goals`) and destructive or externally visible operations (data deletion, a push to a shared branch, a deploy, a message to someone outside the run).
 
 ## Language
 

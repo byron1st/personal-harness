@@ -1,19 +1,19 @@
 ---
 name: dev-loop
-description: "Drive an approved single-step plan through implement/test/[review]/(triage-fix) until READY_TO_COMMIT. Modes: light (default, 2-axis, no mutation), full (4-axis + mutation), noreview (no review). Use when asked to run a saved plan as a loop. Requires Acceptance Contract + Authority Boundaries."
+description: "Drive an approved single-step plan through implement/test/[review]/(triage-fix) until READY_TO_COMMIT, deciding triage itself. Modes: light (default, 2-axis, no mutation), full (4-axis + mutation), noreview (no review). Use when asked to run a saved plan as a loop. Requires Acceptance Contract + Authority Boundaries."
 ---
 
 # Dev Loop
 
-A thin controller driving one approved **single-step** plan through implement → test → (review) with `fix-dev` remediation cycles, until every termination predicate holds, then stopping at **READY_TO_COMMIT** for the human.
+A thin controller driving one approved **single-step** plan through implement → test → (review) with `fix-dev` remediation cycles, until every termination predicate holds, then stopping at **READY_TO_COMMIT** with a report.
 
-The loop owns **when**: the state machine, which persona each stage starts, the human gates, and spawn-failure questions. It implements nothing itself and never merges the stage skills into one. It starts each stage's **persona**; the skill that persona follows does not start personas of its own.
+The loop owns **when**: the state machine, which persona each stage starts, triage, and spawn-failure fallbacks. It implements nothing itself and never merges the stage skills into one. It starts each stage's **persona**; the skill that persona follows does not start personas of its own.
 
 [references/transitions.md](references/transitions.md) is **normative** for mode effects, the state × status table, TESTING scope, termination predicates, and escalation conditions. Where this file summarizes, that one decides.
 
 ## Inputs
 
-- **Plan path** (required) — a `plan-dev` plan. If the invocation omits it, ask.
+- **Plan path** (required) — a `plan-dev` plan. If the invocation omits it, use the newest single-step `_PLAN_` file under `docs/agents/dev` whose LOOP is missing or unfinished, and name it in the first line. With no such plan, route to `plan-dev`.
 - **Mode** — `light` (default) | `full` | `noreview`. Frozen at preflight; **never changes mid-run**.
 - Multi-steps **main** plans are refused. Run each `-STEP-N` sub-plan through its own loop, in dependency order.
 
@@ -24,7 +24,7 @@ The loop owns **when**: the state machine, which persona each stage starts, the 
 | `noreview`, no review, 리뷰 없이, `dev-loop-noreview` | `noreview` |
 | omitted, `루프 돌려`, `dev-loop 실행`, `run the plan through the loop`, bare `/dev-loop` | `light` |
 
-Two different modes named in one utterance → ask, do not guess. **Never infer `full` from the diff looking security-sensitive** — the loop may *recommend* `full` and stop, but it does not self-upgrade.
+Two different modes named in one utterance → take the stricter one and say so. **Upgrade to `full` at preflight** when the plan or the expected change touches authn/authz, secrets, concurrency, or partial-failure paths, and record why in the LOOP file. The loop never downgrades a mode the user named.
 
 | Mode | Review | Mutation |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Two different modes named in one utterance → ask, do not guess. **Never infer 
 | `full` | all four axes | in scope |
 | `noreview` | none — `review-code` is never invoked | out of scope |
 
-`light`'s two axes were chosen for cost, not for miss cost: **`security` and `reliability` do not run.** A change touching authn/authz, secrets, concurrency, or partial-failure paths belongs in `full`. `noreview` drops the reviewer fleet, not the human — `test-dev`'s suspected defects still stop the loop for Fix/Accept every round, and they are that mode's only source of remediation work.
+`light`'s two axes were chosen for cost, not for miss cost: **`security` and `reliability` do not run.** A change touching authn/authz, secrets, concurrency, or partial-failure paths belongs in `full`. `noreview` drops the reviewer fleet, not triage — `test-dev`'s suspected defects still go through Fix/Accept every round, and they are that mode's only source of remediation work.
 
 ## Preflight
 
@@ -41,7 +41,7 @@ Two different modes named in one utterance → ask, do not guess. **Never infer 
 3. Snapshot `git status --short` — the pre-existing-change baseline the loop must preserve, and the reference for spotting hook-driven tree changes.
 4. **Prepare once**: run `$HOME/.agents/scripts/detect-commands.sh`, and `$HOME/.agents/scripts/resolve-scope.sh` when TESTING or REVIEWING is ahead. Put the JSON in every executor brief so no persona rediscovers commands or scope cold.
 5. Resolve Mode and the LOOP file (`docs/agents/dev/{plan stem, _PLAN_ → _LOOP_}.md`, per [references/loop-state.md](references/loop-state.md)):
-   - **Existing LOOP** — resume. Trust the file's `Mode:` and the last round's `Next` over memory and over a new utterance. A new utterance naming a *different* mode → **refuse and ask**; do not switch.
+   - **Existing LOOP** — resume. Trust the file's `Mode:` and the last round's `Next` over memory and over a new utterance. A new utterance naming a *different* mode → keep the file's mode for this run, say so, and note that a fresh LOOP is the way to change it.
    - **No LOOP yet** — resolve Mode from the invocation, create the file with that `Mode:`, start at IMPLEMENTING.
 
    Never rewrite prior rounds.
@@ -65,33 +65,39 @@ LOOP log lines stay skill names (`implement-dev: pass`); do not rename them to p
 
 ```
 PLANNED → IMPLEMENTING → TESTING → [REVIEWING] → READY_TO_COMMIT
-   │            │            │          ├─ needs-decision → triage(human) ─ Fix → FIXING
-   │            │            │          │                        └─ Accept → AR 기록(human) → re-evaluate
+   │            │            │          ├─ needs-decision → triage(loop) ─ Fix → FIXING
+   │            │            │          │                       └─ Accept → AR 기록(evidenced) → re-evaluate
    │            │            │          └─ changes-required → FIXING
-   │            │            └─ pass-with-suspected-defects → human gate ─ Fix → FIXING
-   │            │                                              └─ Accept → AR 기록(human) → re-evaluate
+   │            │            └─ pass-with-suspected-defects → triage(loop) ─ Fix → FIXING
+   │            │                                             └─ Accept → AR 기록(evidenced) → re-evaluate
    │            ├─ needs-design-decision → plan-consultant (read-only) → resume implementer
-   │            ├─ blocked (direction conflict) → BLOCKED_DIRECTION → human / plan-dev
-   │            └─ failed → same persona once → still failed → ESCALATED → human
+   │            ├─ blocked (direction conflict) → BLOCKED_DIRECTION → report / plan-dev
+   │            └─ failed → same persona once → still failed → ESCALATED → report
    └─ FIXING → TESTING(reduced) → [REVIEWING]     (= one remediation round)
 ```
 
 REVIEWING exists in `light` and `full` only; in `noreview`, TESTING `pass` goes straight to the termination check. Read `## Stage Status` — plus `## Findings`, `## Evidence`, `## Decision Needed`, `## Design Decision Needed` — and transition per the normative table.
 
-**Spawn failure**: if a persona cannot start, ask the user whether to run that stage in the current session or stop. Never silently continue in place.
+**Spawn failure**: if a persona cannot start, run that stage in the current session against the same skill and brief, and append `in-session: {stage} — {spawn error}` to the round in the LOOP file. Never continue in place silently.
 
 **`failed` retry**: start the **same persona** once more with the same brief plus a line naming what the first attempt tried and observed. Still `failed` → ESCALATED. Do not name a host model. `blocked`, `needs-confirmation`, and `needs-design-decision` are never retried this way.
 
 **`needs-design-decision`**: start `plan-consultant` read-only with the fork brief, collect its short decision, resume `implementer` with it. Does not consume loop budget. Not `blocked`.
 
-## Human gates — exactly two
+## Decisions the loop owns
 
-Escalations are aborts, not gates.
+The loop does not stop to ask. Every reversible decision is the loop's, made with evidence and written to the LOOP file so a person can audit it afterward.
 
-1. **Triage.** `review-code`'s Fix/Accept classification and `test-dev`'s suspected-defect decisions, which share the same **Fix / Accept** vocabulary. The loop never classifies, never auto-accepts, and leaves unanswered items unclassified — staying stopped on them. An Accept is recorded as an AR entry per `review-code`'s [Accepted Review Exceptions registry](../review-code/SKILL.md#accepted-review-exceptions-registry); `TEST-NNN` acceptances use `Original severity: TEST (suspected defect)`.
-2. **READY_TO_COMMIT.** When every termination predicate holds, stop and report: the Mode that ran, an outcome summary, clickable links to the IMPL report and the LOOP file, open `[NORMAL]` / `[LOW]` findings, and applied ARs. **`light` must name the two axes that ran**, so the user knows what was not reviewed. **`noreview` must point at the IMPL report's `## TODO Fulfillment` and AC evidence** — no reviewer read the change, so catching instruction drift is the human's job. `commit-code` is the user's own action, outside the loop.
+1. **Triage.** `review-code`'s blocking findings and `test-dev`'s suspected defects use the same **Fix / Accept** vocabulary and the same rules: the caller triage in [review-code](../review-code/SKILL.md#triage-blocking-findings-caller). Fix is the default. Accept needs a basis (`disproven`, `pre-existing`, or `out-of-scope`) and its evidence, recorded as an AR entry; `TEST-NNN` acceptances use `Original severity: TEST (suspected defect)`. A `[CRITICAL]` authn/authz, secrets, or data-loss finding that cannot be fixed inside the plan's direction is a dead end, not an Accept.
+2. **READY_TO_COMMIT** is the terminal state, not a question. When every termination predicate holds, append `## Result` and report: the Mode that ran, an outcome summary, clickable links to the IMPL report and the LOOP file, open `[NORMAL]` / `[LOW]` findings, every AR the loop recorded with its basis, and any stage that ran in-session. **`light` must name the two axes that ran**, so the reader knows what was not reviewed. **`noreview` must point at the IMPL report's `## TODO Fulfillment` and AC evidence**, because no reviewer read the change. The loop itself never commits; the caller decides that (the `hwi-mode` Feature playbook runs `commit-code` next).
 
-Aborts (BLOCKED_DIRECTION / ESCALATED / FAILED): report the state, the reason, and the LOOP file link, then stop.
+The loop stops before the predicate holds only for these, and each one is a report, not a question:
+
+- **BLOCKED_DIRECTION** — the right move contradicts the plan's goal, approach, `## Key decisions`, or `## Non-goals`. That is the user's call.
+- **ESCALATED** — a dead end: budget exhausted, no progress across two rounds, `failed` twice, or an unfixable `[CRITICAL]` above.
+- **Authority** — the next step is destructive or externally visible per the plan's `## Authority Boundaries` (deleting data, a push to a shared branch, a deploy, a message to someone outside the run).
+
+Report the state, the reason, what was tried, and the LOOP file link, then stop.
 
 ## Prohibitions
 

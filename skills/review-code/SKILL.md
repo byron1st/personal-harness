@@ -8,9 +8,9 @@ description: Review code changes for bugs, security, reliability, maintainabilit
 One file, two audiences. This skill does not name a host spawn tool.
 
 - **Executor** — a review-axis persona. Reads the diff, reports findings for its own axis, follows that persona body's `## Reporting contract`.
-- **Caller** — the current session. Standalone `/review-code` or `dev-loop` in REVIEWING. Gathers scope once, starts the named axis personas as blocking children in parallel, then aggregates, filters, triages, records AR, and writes Stage Status.
+- **Caller** — the current session. Standalone `/review-code` or `dev-loop` in REVIEWING. Gathers scope once, starts the named axis personas as blocking children in parallel, then aggregates, filters, triages (itself, without asking), records AR, and writes Stage Status.
 
-Personas do not start children. Spawn failure is the caller's: ask the user whether to continue this stage in the current session or stop. Never silently substitute a main-session review.
+Personas do not start children. Spawn failure is the caller's: run the failed axes in the current session, one axis at a time with that persona's own body as the brief, and say so in the final output. Never substitute silently.
 
 ## Reviewer roles
 
@@ -48,11 +48,11 @@ Before starting personas, do these once. The result becomes part of every person
 3. List the touched files with absolute paths and the language(s) involved. `$HOME/.agents/scripts/resolve-scope.sh {branch|head|uncommitted|all}` returns both — plus the diff range used in step 1 — as one JSON blob. These are shell facts; computing them once here is what stops each persona from re-deriving them.
 4. From the same instruction files, load the `## Accepted Review Exceptions` registry (see "Accepted Review Exceptions registry" below) and keep the entries whose `Applies to` scope plausibly overlaps the diff. When none exist or none overlap, pass nothing — do not mention the mechanism to the reviewers.
 
-If the diff is very large (roughly >2000 changed lines), review one file at a time and use one set of personas per file (still all started axes in parallel each round). If the user explicitly authorizes running a missing axis in the current session after a start failure, run that pass per file. Note the file-by-file mode at the end of the final output so the user knows the review was chunked.
+If the diff is very large (roughly >2000 changed lines), review one file at a time and use one set of personas per file (still all started axes in parallel each round). When a missing axis runs in the current session after a start failure, run that pass per file too. Note the file-by-file mode at the end of the final output so the user knows the review was chunked.
 
 ## Caller: start the axis personas
 
-Start all required axis personas in parallel as blocking children — all four by default, or exactly the axes the caller named (see "Axis subset" above). If a named persona cannot start, stop the review run, preserve any successful returns, report the failed axes, and ask the user whether to continue those axes in the current session or stop. Do not begin a current-session pass until the user explicitly authorizes it.
+Start all required axis personas in parallel as blocking children — all four by default, or exactly the axes the caller named (see "Axis subset" above). If a named persona cannot start, keep the successful returns, run each failed axis in the current session against that persona's `## Reporting contract`, and list the axes that ran in-session at the top of the final output.
 
 **Order the brief stable-first.** Prefix caching matches on a prefix, so anything that varies invalidates everything after it. Compose each persona brief in this order — never the reverse:
 
@@ -85,22 +85,29 @@ Once every started return arrives:
 
 ## Triage blocking findings (caller)
 
-When at least one non-waived `[CRITICAL]` / `[HIGH]` finding remains after aggregation:
+When at least one non-waived `[CRITICAL]` / `[HIGH]` finding remains after aggregation, the caller classifies each one itself. It does not ask the user. The classification is a judgment the caller owns and records, so a person can audit it afterward instead of approving it beforehand.
 
-1. **Print the summary table first**: `| ID | Severity | Finding | Recommendation |` — one row per blocking finding (`REVIEW-NNN`, severity, short title, one-line recommended action).
-2. **Ask the user to classify each finding**: one question per finding with options `Fix (Recommended)` / `Accept`. Ask at most four findings at a time. The default is **Fix**; a finding the user leaves unanswered stays **unclassified** — never auto-accept, never infer acceptance.
-3. **State the classification in the final output**: the Fix list, the Accept list (with recorded AR ids), and any unclassified remainder.
-4. **Record an AR entry for each Accept** per "Accepted Review Exceptions registry" below — only on the user's explicit Accept answer.
+1. **Print the summary table first**: `| ID | Severity | Finding | Classification | Basis |` — one row per blocking finding.
+2. **Check each claim against the code before classifying.** Comment text and a reviewer's confidence are inputs, not verdicts. Reproduce the failure when a cheap run can show it (a test, a script, a command); otherwise trace the named path in the source.
+3. **Classify**:
+   - **Fix** — the default. The claim holds, or it cannot be disproved cheaply.
+   - **Accept** — only with one of these bases, written into the AR entry:
+     - `disproven` — the check in step 2 shows the claimed failure cannot happen; cite the run or the code path.
+     - `pre-existing` — the base branch already behaves this way and the change neither copies it nor newly reaches it.
+     - `out-of-scope` — fixing it needs a direction change the plan forbids (goal, approach, `## Key decisions`, `## Non-goals`). The fix becomes a reported follow-up.
+   - A `[CRITICAL]` finding on authn/authz, secrets, or data loss is never Accepted on `out-of-scope`. If it cannot be fixed inside the plan's direction, stop and report it as a dead end.
+4. **State the classification in the final output**: the Fix list, and the Accept list with each AR id and basis. Every Accept the caller made appears in the final report of whatever run this review is part of.
+5. **Record an AR entry for each Accept** per "Accepted Review Exceptions registry" below.
 
 `[NORMAL]` / `[LOW]` findings are reported but never trigger triage, never block, and are not auto-fix targets.
 
 ## Accepted Review Exceptions registry
 
-**Invariant — human-only acceptance**: an AR entry is written only on the user's explicit Accept answer in triage. The skill, its reviewers, and any loop controller never infer acceptance, never self-record an entry, and never accept on the user's behalf. Waiving instead of fixing is a human decision, in the same class as "never weaken tests to make them pass".
+**Invariant — evidenced acceptance**: an AR entry is written only by the caller's triage above, with a basis from that list and the evidence that supports it. Reviewers never record entries, and nothing is accepted without a basis. Waiving instead of fixing is never a way to make a run pass, in the same class as "never weaken tests to make them pass". A person may still Accept or overturn any entry later; their entry carries `Approved: {user}`.
 
-**"Triage" here means both gates.** This registry is shared: `review-code`'s own triage of `REVIEW-NNN` findings, and the loops' TESTING gate where the user classifies `test-dev`'s suspected defects (`TEST-NNN`) as Fix or Accept. The mechanism is identical in both — only the id space and the severity value differ. All three loop modes use it.
+**"Triage" here means both gates.** This registry is shared: `review-code`'s own triage of `REVIEW-NNN` findings, and the loops' TESTING gate where the controller classifies `test-dev`'s suspected defects (`TEST-NNN`) as Fix or Accept by the same rules. The mechanism is identical in both — only the id space and the severity value differ. All three loop modes use it.
 
-**Location (single copy)**: record the entry in the instruction file closest to the affected code — a nested `AGENTS.md` in the touched directory tree first, else the repo-root `AGENTS.md`, else `CLAUDE.md`. One entry lives in exactly one file; never duplicate it. When neither `AGENTS.md` nor `CLAUDE.md` exists in the repo, do not create a file silently — confirm the location with the user (default suggestion: create a root `AGENTS.md`).
+**Location (single copy)**: record the entry in the instruction file closest to the affected code — a nested `AGENTS.md` in the touched directory tree first, else the repo-root `AGENTS.md`, else `CLAUDE.md`. One entry lives in exactly one file; never duplicate it. When neither `AGENTS.md` nor `CLAUDE.md` exists in the repo, create a root `AGENTS.md` holding only the `## Accepted Review Exceptions` section, and say so in the final output.
 
 **Entry format** — appended under a `## Accepted Review Exceptions` section (create the section at the end of the file when absent). `AR-NNN` is one greater than the highest existing id in that repo:
 
@@ -109,10 +116,11 @@ When at least one non-waived `[CRITICAL]` / `[HIGH]` finding remains after aggre
 - Applies to: {exact file/symbol/behavior scope}
 - Original severity: {CRITICAL | HIGH | TEST (suspected defect)}
 - Accepted behavior: {what stays as-is}
+- Basis: {disproven | pre-existing | out-of-scope} — {the run, code path, or plan line that shows it}
 - Rationale: {why accepting is right here}
 - Compensating controls: {what limits the risk, or "none"}
 - Re-open when: {conditions that void this waiver}
-- Approved: {user} / {YYYY-MM-DD}
+- Approved: {agent | user} / {YYYY-MM-DD}
 ```
 
 `TEST (suspected defect)` is the severity for an accepted `TEST-NNN` finding: `test-dev` assigns no priority tag, so there is no `CRITICAL` / `HIGH` to carry over. Its `Applies to` names the failing test and the behavior it pins, and `Accepted behavior` records that the test stays red or skipped.
@@ -192,7 +200,7 @@ pass | needs-decision | changes-required
 ```
 
 - `pass` — no unresolved blocking items: every `[CRITICAL]` / `[HIGH]` finding is either waived (Applied Exceptions) or Accept-classified in triage. `[NORMAL]` / `[LOW]` never block.
-- `needs-decision` — blocking findings exist and at least one is still unclassified (triage unanswered). Takes precedence over `changes-required` when both apply — classification is still owed.
+- `needs-decision` — blocking findings exist and at least one is still unclassified. With caller triage this happens only when a run stopped before triage finished; the next caller finishes the classification. Takes precedence over `changes-required` when both apply.
 - `changes-required` — every blocking finding is classified and at least one is Fix.
 
 The human-readable verdict sentence stays, as the closing line: `Correct` when Stage Status is `pass` with no exceptions applied and no Accept items; `Correct (with accepted risks)` when `pass` was reached through Applied Exceptions or Accept classifications; `Incorrect` otherwise. One Korean sentence explaining why; when an axis returned clean, you may surface that explicitly. `Correct` means existing code and tests will not break and the patch is free of blocking issues; ignore non-blocking nits when judging.

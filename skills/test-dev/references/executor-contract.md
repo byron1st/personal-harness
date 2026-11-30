@@ -70,14 +70,14 @@ pass | pass-with-suspected-defects | blocked | failed
 | --- | --- |
 | `pass` | Gaps filled, all suites green, `## Findings` empty |
 | `pass-with-suspected-defects` | Suites green but `## Findings` is non-empty |
-| `blocked` | A required verification command or tooling is missing, or a direction-level decision is needed. **Missing mutation tooling while mutation is `out of scope` is not a blocker** |
+| `blocked` | A required verification command or tooling is missing, or a direction-level decision is needed. **Missing mutation tooling is never a blocker**: skip mutation and record `mutation: skipped — no tooling` |
 | `failed` | A pre-existing test broke and reverting recent test changes did not restore it, or an irrecoverable hard error |
 
 ## C. Caller chat summary (③)
 
 Scope one-liner, then per-phase one-liners: unit (added/result), e2e (added/result or skipped), mutation (start→final efficacy, threshold reached?).
 
-Then `## Findings` **prominently and verbatim** — this is the headline, never summarised away. On `pass-with-suspected-defects`, do **not** auto-proceed: present each finding as a `fix-dev` candidate and let the user decide. On `blocked`, surface `## Decision Needed` first and stop.
+Then `## Findings` **prominently and verbatim** — this is the headline, never summarised away. On `pass-with-suspected-defects`, do **not** silently proceed: a loop or `hwi-mode` playbook triages each finding by `review-code`'s caller-triage rules; a standalone run presents each finding as a `fix-dev` candidate. On `blocked`, surface `## Decision Needed` first and stop.
 
 Translate to Korean if the executor returned English; keep paths, command names, and code identifiers as-is.
 
