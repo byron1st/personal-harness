@@ -16,7 +16,7 @@ Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, 
 ## Non-negotiables
 
 - **Every agent you start**, persona or ad-hoc helper, gets `Read <path>/worker.md before anything else.` as the first line of its brief, with `<path>` this skill folder's absolute path (expand `$HOME`). Personas and helpers cannot load this skill, so that line is the only way the rules reach them. Keep the rest of the brief to the goal, the task, and the scope.
-- **Code beyond one obvious edit** → a plan first (`plan-dev` in autonomous mode). Name the data shape before the logic.
+- **New behavior or a design change** → a plan first (`plan-dev` in autonomous mode). A fix that restores established intent follows the Bug fix playbook instead. Name the data shape before the logic.
 - **A fork you can settle by running something** → run a throwaway probe in a scratch directory instead of asking.
 - **Tests** come from a context that did not write the code (`test-dev` through the `tester` persona).
 - **Review** → `review-code`, two axes by default; all four when the change touches authn/authz, secrets, concurrency, or partial-failure paths.
