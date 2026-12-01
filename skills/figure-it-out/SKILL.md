@@ -20,7 +20,7 @@ Ground first, then commit to a run. Do not start until you can state, in `WORKFL
 
 - **Done**, as a falsifiable predicate checked on the real artifact (`principle-prove-it-works`): a command, a query, a drive through the project's verification skill. "Looks right" is not a predicate.
 - **Scope**, quantified: rough units and effort, and the blockers that grounding turned up.
-- **Rigor**, biased high. Rigor is concrete gates, not effort: the `dev-loop` mode per unit (`full` for one-way doors, authn/authz, secrets, concurrency, or partial-failure work; `light` otherwise; `noreview` only for mechanical units with a machine check), an equivalence harness for anything that must not change behavior, and `architect` review for one-way-door design.
+- **Rigor**, biased high. Rigor is concrete gates, not effort: the `dev-loop` mode per unit (`full` for one-way doors, authn/authz, secrets, concurrency, partial-failure work, or irreversible data operations; `light` otherwise; `noreview` only for mechanical units with a machine check), an equivalence harness for anything that must not change behavior, and `architect` review for one-way-door design.
 
 Post the framing and its tradeoffs to the user, then proceed without waiting (`principle-never-block-on-the-human`). Reversible work does not block on the human; the user course-corrects from the trail. Stop before running only for what the dev-mode stop list names (a direction the request did not set, data deletion, a deploy, a write outside the run).
 

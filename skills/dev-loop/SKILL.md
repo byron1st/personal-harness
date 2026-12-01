@@ -1,6 +1,6 @@
 ---
 name: dev-loop
-description: "Drive an approved single-step plan through implement/test/[review]/(triage-fix) until READY_TO_COMMIT, deciding triage itself. Modes: light (default, 2-axis), full (4-axis), noreview (no review). Use when asked to run a saved plan as a loop. Requires Acceptance Contract + Authority Boundaries."
+description: "Drive an approved single-step plan through implement/test/[review]/(triage-fix) until READY_TO_COMMIT, deciding triage itself. Modes: light (default, code quality and spec reviewers), full (adds the security and reliability reviewer), noreview (no review). Use when asked to run a saved plan as a loop. Requires Spec + Acceptance Contract + Authority Boundaries."
 disable-model-invocation: true
 ---
 
@@ -20,26 +20,26 @@ The loop owns **when**: the state machine, which persona each stage starts, tria
 
 | Signal | Mode |
 | --- | --- |
-| `full`, `4축`, four-axis, four axes, `dev-loop-full` | `full` |
-| `light`, `2축`, two-axis, `dev-loop-light` | `light` |
+| `full`, `전체 리뷰`, all reviewers, `4축` (legacy), `dev-loop-full` | `full` |
+| `light`, `2축`, `dev-loop-light` | `light` |
 | `noreview`, no review, 리뷰 없이, `dev-loop-noreview` | `noreview` |
 | omitted, `루프 돌려`, `dev-loop 실행`, `run the plan through the loop`, bare `/dev-loop` | `light` |
 
-Two different modes named in one utterance → take the stricter one and say so. **Upgrade to `full` at preflight** when the plan or the expected change touches authn/authz, secrets, concurrency, or partial-failure paths, and record why in the LOOP file. The loop never downgrades a mode the user named.
+Two different modes named in one utterance → take the stricter one and say so. **Upgrade to `full` at preflight** when the plan or the expected change touches authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations, and record why in the LOOP file. The loop never downgrades a mode the user named.
 
 | Mode | Review |
 | --- | --- |
-| `light` (default) | `maintainability-reviewer` + `senior-generalist-reviewer` |
-| `full` | all four axes |
+| `light` (default) | `code-quality-reviewer` + `spec-reviewer` |
+| `full` | `code-quality-reviewer` + `spec-reviewer` + `security-reliability-reviewer` |
 | `noreview` | none — `review-code` is never invoked |
 
 No mode runs mutation testing. `test-dev` covers unit and e2e gaps only; mutation runs only when the user invokes it directly.
 
-`light`'s two axes were chosen for cost, not for miss cost: **`security` and `reliability` do not run.** A change touching authn/authz, secrets, concurrency, or partial-failure paths belongs in `full`. `noreview` drops the reviewer fleet, not triage — `test-dev`'s suspected defects still go through Fix/Accept every round, and they are that mode's only source of remediation work.
+`light` runs the two T2 reviewers and was chosen for cost, not for miss cost: **`security-reliability-reviewer` does not run.** A change touching authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations belongs in `full`. `noreview` drops the reviewer fleet, not triage — `test-dev`'s suspected defects still go through Fix/Accept every round, and they are that mode's only source of remediation work.
 
 ## Preflight
 
-1. Read the plan end to end. Enforce frontmatter `PlanType: single-step` (a `STEP-N` sub-plan qualifies) and both `## Acceptance Contract` and `## Authority Boundaries`. On any miss, **refuse the run** and route to `plan-dev`. The loop does not degrade gracefully around a thin plan — its termination predicates are written against the contract.
+1. Read the plan end to end. Enforce frontmatter `PlanType: single-step` (a `STEP-N` sub-plan qualifies) and `## Spec`, `## Acceptance Contract`, and `## Authority Boundaries`. On any miss, **refuse the run** and route to `plan-dev`. The loop does not degrade gracefully around a thin plan — its termination predicates are written against the contract, and `spec-reviewer` against the spec. One exception: resuming an existing LOOP whose plan predates `## Spec` runs without `spec-reviewer`; record `spec-reviewer: skipped, plan has no ## Spec` in the LOOP file and in `## Result`.
 2. Read the **Loop budget** from `## Authority Boundaries`; default `3`.
 3. Snapshot `git status --short` — the pre-existing-change baseline the loop must preserve, and the reference for spotting hook-driven tree changes.
 4. **Prepare once**: run `$HOME/.agents/scripts/detect-commands.sh`, and `$HOME/.agents/scripts/resolve-scope.sh` when TESTING or REVIEWING is ahead. Put the JSON in every executor brief so no persona rediscovers commands or scope cold.
@@ -57,14 +57,14 @@ Each stage runs in a fresh persona so no stage grades its own work (`principle-f
 | --- | --- | --- |
 | IMPLEMENTING | `implementer` (one) | `implement-dev` |
 | TESTING | `tester` (one) | `test-dev` |
-| REVIEWING | the mode's axis set, in parallel | `review-code` (executor section; the loop follows the caller section) |
+| REVIEWING | the mode's reviewer set, in parallel | `review-code` (executor section; the loop follows the caller section) |
 | FIXING | `implementer` (a fresh one per finding, sequential) | `fix-dev` |
 
 Every persona brief opens with `Read <home>/.agents/skills/dev-mode/worker.md before anything else.`, with `<home>` the expanded home directory. It carries the operator rules (no questions, reversible choices recorded, no commits) to a persona that cannot load `dev-mode`.
 
 The brief names the skill the persona follows; `implementer` runs both `implement-dev` and `fix-dev` briefs, and freshness comes from a new instance per stage, not a separate agent type.
 
-One thing the brief must carry, because leaving it to description matching gets it wrong: at REVIEWING, **the exact axis set** for this mode.
+One thing the brief must carry, because leaving it to description matching gets it wrong: at REVIEWING, **the exact reviewer set** for this mode, and the plan's absolute path, which `review-code` hands to `spec-reviewer` as the spec. Never the IMPL report's path for `spec-reviewer`.
 
 With multiple Fix-classified findings in one round, start one fresh `implementer` with a `fix-dev` brief per finding, sequentially — each brief carrying its `Finding ID` and `Loop context` — and re-enter TESTING/REVIEWING once, after all of them.
 
@@ -100,11 +100,11 @@ REVIEWING exists in `light` and `full` only; in `noreview`, TESTING `pass` goes 
 The loop does not stop to ask (`principle-never-block-on-the-human`). Every reversible decision is the loop's, made with evidence and written to the LOOP file so a person can audit it afterward.
 
 1. **Triage.** `review-code`'s blocking findings and `test-dev`'s suspected defects use the same **Fix / Accept** vocabulary and the same rules: the caller triage in [review-code](../review-code/SKILL.md#triage-blocking-findings-caller). Fix is the default. Accept needs a basis (`disproven`, `pre-existing`, or `out-of-scope`) and its evidence, recorded as an AR entry; `TEST-NNN` acceptances use `Original severity: TEST (suspected defect)`. A `[CRITICAL]` authn/authz, secrets, or data-loss finding that cannot be fixed inside the plan's direction is a dead end, not an Accept.
-2. **READY_TO_COMMIT** is the terminal state, not a question. When every termination predicate holds, append `## Result` and report: the Mode that ran, an outcome summary, clickable links to the IMPL report and the LOOP file, open `[NORMAL]` / `[LOW]` findings, every AR the loop recorded with its basis, and any stage that ran in-session. **`light` must name the two axes that ran**, so the reader knows what was not reviewed. **`noreview` must point at the IMPL report's `## TODO Fulfillment` and AC evidence**, because no reviewer read the change. The loop itself never commits; the caller decides that (the `dev-mode` Feature playbook runs `commit-code` next).
+2. **READY_TO_COMMIT** is the terminal state, not a question. When every termination predicate holds, append `## Result` and report: the Mode that ran, an outcome summary, clickable links to the IMPL report and the LOOP file, open `[NORMAL]` / `[LOW]` findings, every AR the loop recorded with its basis, and any stage that ran in-session. **`light` must name the two reviewers that ran**, so the reader knows what was not reviewed. Every report lists the spec ambiguities `spec-reviewer` raised, for the caller to carry to the user. **`noreview` must point at the IMPL report's `## TODO Fulfillment` and AC evidence**, because no reviewer read the change. The loop itself never commits; the caller decides that (the `dev-mode` Feature playbook runs `commit-code` next).
 
 The loop stops before the predicate holds only for these, and each one is a report, not a question:
 
-- **BLOCKED_DIRECTION** — the right move contradicts the plan's goal, approach, `## Key decisions`, or `## Non-goals`. That is the user's call.
+- **BLOCKED_DIRECTION** — the right move contradicts the plan's goal, approach, `## Spec`, `## Key decisions`, or `## Non-goals`. That is the user's call.
 - **ESCALATED** — a dead end: budget exhausted, no progress across two rounds, `failed` twice, or an unfixable `[CRITICAL]` above.
 - **Authority** — the next step is destructive or externally visible per the plan's `## Authority Boundaries` (deleting data, a push to a shared branch, a deploy, a message to someone outside the run).
 
@@ -112,7 +112,7 @@ Report the state, the reason, what was tried, and the LOOP file link, then stop.
 
 ## Prohibitions
 
-The loop never commits, pushes, or opens a PR/MR; never weakens a test; never auto-fixes `[NORMAL]` / `[LOW]` findings; and never changes plan direction — goal, approach, `## Key decisions`, `## Non-goals` — which requires `plan-dev` re-entry.
+The loop never commits, pushes, or opens a PR/MR; never weakens a test; never auto-fixes `[NORMAL]` / `[LOW]` findings; and never changes plan direction — goal, approach, `## Spec`, `## Key decisions`, `## Non-goals` — which requires `plan-dev` re-entry.
 
 ## Hooks
 

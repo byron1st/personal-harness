@@ -31,7 +31,7 @@ Most choices the plan left open are yours — that is the discretion a coarse pl
 
 On a TODO tagged `(design-bearing)`, and only there, do **not** start `architect`. Return `## Stage Status: needs-design-decision` with the fork brief under `## Design Decision Needed`. The loop starts `architect` and resumes you with the decision. Take that answer and keep going; do not re-litigate it.
 
-This is not an escape hatch from direction conflicts. If the right move contradicts the plan's goal, approach, `## Key decisions`, or `## Non-goals`, that is `blocked`: a direction change is the user's call, so the loop stops and reports it. The architect cannot authorize one and neither can you by asking it.
+This is not an escape hatch from direction conflicts. If the right move contradicts the plan's goal, approach, `## Spec`, `## Key decisions`, or `## Non-goals`, that is `blocked`: a direction change is the user's call, so the loop stops and reports it. The architect cannot authorize one and neither can you by asking it.
 
 ## Scope boundary (you are downstream of the plan)
 

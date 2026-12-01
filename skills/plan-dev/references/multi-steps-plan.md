@@ -1,6 +1,6 @@
 # Multi-steps plan files
 
-A set of **standalone single-step plans** organized by one **main plan**. Each sub-plan is a complete [single-step plan](single-step-plan.md) — same frontmatter, free-form body, research links, anchors, `## Acceptance Contract`, `## Authority Boundaries`, `## TODOs` with their tags — and is executed **individually** by `implement-dev` in single-step mode.
+A set of **standalone single-step plans** organized by one **main plan**. Each sub-plan is a complete [single-step plan](single-step-plan.md) — same frontmatter, free-form body, research links, `## Spec`, anchors, `## Acceptance Contract`, `## Authority Boundaries`, `## TODOs` with their tags — and is executed **individually** by `implement-dev` in single-step mode.
 
 The main plan adds nothing to any step's implementation. Its only job is the **relationship between sub-plans**: order, dependencies, shared conventions, and how they compose. Point `implement-dev` at a sub-plan, never at the main plan.
 
@@ -56,7 +56,7 @@ A `Related research` list is optional here and stays a plain link list: the exec
 
 ## 5. Sub-plan (`STEP-N/PLAN.md`)
 
-A sub-plan **is** a single-step plan — follow [single-step-plan.md](single-step-plan.md) in full, including its own `## Acceptance Contract` and `## Authority Boundaries` scoped to this step, since each is evaluated and budgeted on its own. It differs in exactly three ways, all serving the parent:
+A sub-plan **is** a single-step plan — follow [single-step-plan.md](single-step-plan.md) in full, including its own `## Spec`, `## Acceptance Contract`, and `## Authority Boundaries` scoped to this step, since each is evaluated and budgeted on its own. It differs in exactly three ways, all serving the parent:
 
 1. Frontmatter carries `Step: {N}`. `PlanType` stays `single-step`, so it is detected and executed identically to any single-step plan.
 2. A back-link to the main plan in the header area.
@@ -76,7 +76,7 @@ Step: {N}
 
 Part of main plan: [PLAN.md](../PLAN.md)
 
-<!-- ## Depends On · anchors · ## Acceptance Contract -->
+<!-- ## Depends On · ## Spec · anchors · ## Acceptance Contract -->
 <!-- research links · free-form body · ## Authority Boundaries · ## TODOs -->
 ```
 

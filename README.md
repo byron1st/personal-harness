@@ -102,12 +102,12 @@ When no playbook fits, small work proceeds under the principles and large work g
 
 **What it decides for you.** Reversible work goes ahead without asking: edits, triage, fix rounds, retries, tests, throwaway probes, branches, and local commits on a non-default branch. It stops for a direction change, data deletion, a force-push or a push to a shared branch, a deploy, a write outside the run, a dead end, and the constraint rounds and the pick in Design. Every reply ends with **Decisions made for you**, the list of everything it settled without asking. Push, PR, or MR happen only when you ask.
 
-**Loop modes.** Feature and Refactoring run `dev-loop` in the mode you name, `light` by default. The loop moves itself to `full` when the work touches authn/authz, secrets, concurrency, or partial-failure paths.
+**Loop modes.** Feature and Refactoring run `dev-loop` in the mode you name, `light` by default. The loop moves itself to `full` when the work touches authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations.
 
 | Mode | Review |
 | --- | --- |
-| `light` (default) | maintainability + senior-generalist |
-| `full` | all four axes |
+| `light` (default) | code quality + spec |
+| `full` | code quality + spec + security and reliability |
 | `noreview` | none; findings from the tests are still triaged |
 
 **Working files.** Plans, research, reports, loop state, design candidates, and evidence go to a run directory inside the git dir, `$(git rev-parse --absolute-git-dir)/dev-mode/{stem}/`, never the working tree. What is worth keeping goes into the commit body, and the directory is deleted once the work lands. A stopped run keeps it, which is what Session pickup reads.
@@ -122,11 +122,11 @@ Each stage of the Feature flow also runs alone, in the current session, with no 
 
 | Call | Input | What you get |
 | --- | --- | --- |
-| `/plan-dev <goal>` | The goal, or a `SPEC.md` | An interview in plan mode, then the plan waits for your approval. `PLAN.md` and `research/` land in the run directory, in Korean |
+| `/plan-dev <goal>` | The goal, or a `SPEC.md` | An interview in plan mode, then the plan waits for your approval. The plan opens with `## Spec`, what the change must do and keep, which the spec reviewer later holds the diff to; the acceptance rows are the part of it a run can prove. `PLAN.md` and `research/` land in the run directory, in Korean |
 | `/implement-dev <plan path>` | A plan from `plan-dev` | Code plus `IMPL.md` beside the plan, with evidence for each acceptance row. It asks when the plan does not decide something |
 | `/dev-loop [plan path] [light\|full\|noreview]` | A single-step plan; without a path, the newest unfinished one | The implement, test, review, and fix cycle until it reaches READY_TO_COMMIT. It never commits; you or `commit-code` do |
 | `/test-dev [scope]` | Scope in words: "the latest commit", "uncommitted changes", "this file", "the whole codebase"; default is the diff against `main` | New unit and e2e tests only. A test that exposes a production bug stays red and comes back as a `TEST-NNN` finding |
-| `/review-code [scope] [axes]` | Same scope words; all four axes unless you name some ("security and reliability only") | Findings ranked by priority and confidence. It triages them itself and records accepted ones as AR entries |
+| `/review-code [scope] [reviewers]` | Same scope words; all three reviewers unless you name some ("security and reliability only"). The spec reviewer runs only when it finds a plan with a `## Spec` | Code findings and spec findings in separate lists, each ranked by priority and confidence. It triages them itself and records accepted ones as AR entries |
 | `/fix-dev <defect>` | One finding or bug | Root cause, fix, verification, and a `## Fix` entry in the IMPL report. No commit. A fix too big for one defect comes back as `needs-confirmation`, which means plan it with `plan-dev` |
 | `commit-code` | "commit this", "open a PR", "open an MR", "request-merge" | A commit, then a PR (`gh`, personal) or MR (`glab`, work) only when asked. The first commit in a repository asks for its settings once |
 
@@ -226,7 +226,7 @@ These load when your words match, with no slash command.
 
 **Principles.** Six apply to every change: `simplicity-first`, `surgical-changes`, `prove-it-works`, `fix-root-causes`, `fresh-eyes-judge`, `never-block-on-the-human`. The rest apply when their situation comes up: `foundational-thinking`, `model-the-domain`, `type-system-discipline`, `boundary-discipline`, `redesign-from-first-principles`, `subtract-before-you-add`, `migrate-callers-then-delete-legacy-apis`, `minimize-reader-load`, `sequence-verifiable-units`, `separate-before-serializing-shared-state`, `test-behavior-not-implementation`, `attack-the-premise`, `explain-the-number`, `encode-lessons-in-structure`, `guard-the-context-window`, `exhaust-the-design-space`. `dev-mode` routes each situation to its principle, and the global instructions summarize the first two.
 
-**Language rules.** For each language a change touches, the stage skills and the maintainability reviewer read `go-best-practices` or `typescript-best-practices`. A project's own `AGENTS.md` / `CLAUDE.md` and its surrounding code win where they decide differently.
+**Language rules.** For each language a change touches, the stage skills and the code quality reviewer read `go-best-practices` or `typescript-best-practices`. A project's own `AGENTS.md` / `CLAUDE.md` and its surrounding code win where they decide differently.
 
 **Library docs.** The global instructions send any answer or change that depends on an outside library to `library-docs`, and `dev-mode`, `plan-dev`, `implement-dev`, and every agent brief name it too, so it does not wait on automatic loading. It pins the project's version, then uses the session's Context7 connector, `npx ctx7` when there is none, and the official docs or module-cache source when neither works.
 
@@ -236,10 +236,10 @@ These load when your words match, with no slash command.
 
 | Tier | Personas | Meaning |
 | --- | --- | --- |
-| T1 judgment | `architect`, `security-reviewer`, `reliability-reviewer` | Decisions that are expensive to reverse and cannot be checked by a machine |
-| T2 execution | `implementer`, `tester`, `maintainability-reviewer`, `senior-generalist-reviewer` | Specified work whose result a machine can check |
+| T1 judgment | `architect`, `security-reliability-reviewer` | Decisions that are expensive to reverse and cannot be checked by a machine |
+| T2 execution | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | Specified work whose result a machine can check |
 
-Every persona in a tier runs the same model and effort on a host. The pins live only in the persona files; run `/setup-harness` to see or change them. `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the four reviewers each own one review axis.
+Every persona in a tier runs the same model and effort on a host. The pins live only in the persona files; run `/setup-harness` to see or change them. `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the three reviewers each own one review axis: security and reliability, code quality, and conformance to the plan's spec.
 
 Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error.
 
