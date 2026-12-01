@@ -23,7 +23,7 @@ if [[ ! -f "${CONTEXT7_RULE_SRC}" ]]; then
   exit 1
 fi
 
-sed -i '' 's/npx ctx7@latest/ctx7/g' "${CONTEXT7_RULE_SRC}"
+sed -i '' -E 's/npx ctx7(@latest)?/ctx7/g' "${CONTEXT7_RULE_SRC}"
 
 # ctx7 emits a bare `## Steps`, which lands as a top-level sibling of the
 # harness's own H2 sections once the block is appended to AGENTS.md. Demote it

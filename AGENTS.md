@@ -1,11 +1,11 @@
 # personal-harness
 
-A harness of Agent Skills, global instructions, and install scripts for personal use. It supports three platforms — Claude Code, Codex, and Grok Build. Product skills are shared (`skills/<name>/` → `~/.agents/skills`). Agents and hooks still migrate using the topology below.
+A harness of Agent Skills, persona agents, hooks, global instructions, and install scripts for personal use on three platforms: Claude Code, Codex, and Grok Build. Skills are shared by all three (`skills/<name>/` → `~/.agents/skills`). Agents and hooks have one variant per platform and move in this direction:
 
-- Claude ↔ Codex (bidirectional; agents and hooks)
-- Claude → Grok Build (one-way; pure Grok paths only — do not rely on Grok's compat scanners)
+- Claude ↔ Codex (both ways)
+- Claude → Grok Build (one way; pure Grok paths only, never Grok's compat scanners)
 
-There is no sync skill. `agents/AGENTS.md` (Keeping the variants in step) says what changes between platform variants of an agent; the Hooks section below says which config file each platform uses.
+`agents/AGENTS.md` (Keeping the variants in step) says what changes between platform variants of an agent; the Hooks section below says which config file each platform uses.
 
 ## Development
 
@@ -35,7 +35,7 @@ A loop drives one approved single-step plan (its `Acceptance Contract` / `Author
 
 **No mode is triage-free.** All three triage `test-dev`'s suspected defects with the same **Fix / Accept** rules as review findings, and every Accept is an evidenced AR entry. Dropping review drops the reviewers, not the triage. The loop upgrades itself to `full` at preflight when the work touches authn/authz, secrets, concurrency, or partial-failure paths.
 
-**`noreview` has no reviewer reading the change**, so the IMPL report is the only record of what the implementer did. The loop's report points at its `## TODO Fulfillment` and AC evidence, and `dev-mode` re-runs the AC evidence itself before committing — instruction drift is exactly what the four-axis review used to catch.
+**`noreview` has no reviewer reading the change**, so the IMPL report is the only record of what the implementer did. The loop's report points at its `## TODO Fulfillment` and AC evidence, and `dev-mode` re-runs the AC evidence itself before committing, because instruction drift is what review would otherwise catch.
 
 ### Manual Development
 
@@ -49,7 +49,7 @@ Each skill can be used standalone; typically the output of the previous skill (p
 
 ### Skills
 
-Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKILL.md` for the full contract. Install lives in `~/.agents/skills`; Claude uses per-skill symlinks from `~/.claude/skills`. **Invocation follows pstack's rule:** a skill the user types by name or a harness step names sets `disable-model-invocation: true` (Claude Code, Grok Build) plus `agents/openai.yaml` with `policy.allow_implicit_invocation: false` (Codex), so it never loads on its own and its description stays out of every session's context. Steps read such a skill at `$HOME/.agents/skills/<name>/SKILL.md`. Only the skills the user reaches with plain words keep automatic loading: `commit-code`, `learn-from-manual-edits`, `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`. The installer stops when the two switches disagree. Every skill also keeps these invariants: frontmatter holds only `name`, `description`, and that one switch; the body is in English and names no host tool (`Agent`, `Task`, `AskUserQuestion`, `ExitPlanMode`, `subagent_type`, and the like); a question to the user is written as "ask the user".
+Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKILL.md` for the full contract. Install lives in `~/.agents/skills`; Claude uses per-skill symlinks from `~/.claude/skills`. **Invocation.** A skill the user types by name or a harness step names sets `disable-model-invocation: true` (Claude Code, Grok Build) plus `agents/openai.yaml` with `policy.allow_implicit_invocation: false` (Codex), so it never loads on its own and its description stays out of every session's context. Steps read such a skill at `$HOME/.agents/skills/<name>/SKILL.md`. Only the skills the user reaches with plain words keep automatic loading: `commit-code`, `learn-from-manual-edits`, `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`. The installer stops when the two switches disagree. Every skill also keeps these invariants: frontmatter holds only `name`, `description`, and that one switch; the body is in English and names no host tool (`Agent`, `Task`, `AskUserQuestion`, `ExitPlanMode`, `subagent_type`, and the like); a question to the user is written as "ask the user".
 
 **Core Development Process:**
 
@@ -71,14 +71,14 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 | `figure-it-out` | Designs an auditable workflow when no playbook fits: a falsifiable definition of done, rigor per unit (`dev-loop` mode, equivalence harness, `architect` for one-way doors), each unit run as a hypothesis, and a decision trail | `dev-mode` routes work whose shape one plan cannot describe | `WORKFLOW.md` · `TRAIL.md` in the run directory |
 | `create-verification-skill` | Generates a project-local `verify-<app>` skill (launch, doctor, drive, evidence, cleanup, feature map) and proves it end to end once | `dev-mode` Prove it works, Feature step 5, Bug fix repro and verify · named by `setup-initial-repo` | `.agents/skills/verify-<app>/` + `.claude/skills` and `.grok/skills` links |
 | `maintain-verification-skill` | Keeps the verify skill and its feature map honest: source wave of read-only helpers per feature, one live pass over every feature, at most one commit of proven corrections | Periodic; the Feature playbook updates a feature file when a change alters its surface | Commit (or none) |
-| `go-best-practices` · `typescript-best-practices` | Language rules: Go from the harness's own starter conventions (layering, context first, external test packages, sentinel errors with one origin), TypeScript adapted from pstack (discriminated unions, branded types, no `as`, exhaustiveness, schema-derived types) | Named by `implement-dev`, `fix-dev`, `test-dev`, the maintainability reviewer, and `dev-mode` for each language a change touches; below the project's own rules | None |
+| `go-best-practices` · `typescript-best-practices` | Language rules: Go (layering, context first, external test packages, sentinel errors with one origin), TypeScript (discriminated unions, branded types, no `as`, exhaustiveness, schema-derived types) | Named by `implement-dev`, `fix-dev`, `test-dev`, the maintainability reviewer, and `dev-mode` for each language a change touches; below the project's own rules | None |
 | `unslop` | Cuts AI tells from English and Korean prose | `commit-code` bodies and PR/MR descriptions · `dev-mode` replies and briefs · `figure-it-out` trail · `reflect` lists | None |
 | `correct` | Makes a repeated mistake class impossible: architecture, then types, then a lint whose error names the fix, then a test, docs last; proves each check fails on a real past mistake | `dev-mode` on a repeated correction · `learn-from-manual-edits` on a repeated convention · `figure-it-out` Phase E · `reflect` Backlog | Commits · `## Enforced Rules` table in the instruction file |
 | `mutation-test` | Runs mutation testing over a git scope and adds tests until efficacy reaches 80%, test code only. The only place mutation runs: no loop mode, playbook, or persona runs it | User-invoked only (`/mutation-test`); hidden from the model and named by no step | Test code |
 | `setup-harness` | Shows the persona pins and moves a whole tier (T1 or T2) on one platform to a new model and effort through `scripts/tier.sh`, then reinstalls that platform | User-invoked only (`/setup-harness`); hidden from the model | Persona files in the harness checkout (left uncommitted) |
 | `reflect` | Mines the session (and its run directory) for durable learnings, routes each to a harness skill, agent, or the verify skill, and edits the harness source after approval | User-invoked; finds the checkout through `~/.agents/harness-source` | Commit on a `reflect/<date>` branch in the harness repo |
 
-**Principles:** one skill per principle, read by name. `dev-mode`'s Principles section routes each situation to its principle, `worker.md` tells every agent to read the ones its brief names, and the global instructions keep a summary of the first two. Simplicity First absorbs pstack's laziness protocol.
+**Principles:** one skill per principle, read by name. `dev-mode`'s Principles section routes each situation to its principle, `worker.md` tells every agent to read the ones its brief names, and the global instructions keep a summary of the first two.
 
 | Principle | Applies when |
 | --- | --- |
@@ -121,7 +121,7 @@ Every agent pins its own `model` and `effort` — see [Model Tier](#model-tier).
 | `maintainability-reviewer` | Maintainability axis — style consistency, abstractions, naming, module boundaries, dead code | `review-code` (parallel) | Read-only |
 | `senior-generalist-reviewer` | Remaining ISO 25010 axes — performance, compatibility, interaction capability / UX, functional suitability, operational safety, flexibility | `review-code` (parallel) | Read-only |
 
-The four reviewers share an identical `## Reporting contract` section in their bodies (bug bar, priority + confidence scales, per-finding block, specificity rules). It lives there rather than in `review-code`'s dispatch prompt so it is cached once per reviewer instead of re-sent four times per round — do not move it back.
+The four reviewers share an identical `## Reporting contract` section in their bodies (bug bar, priority + confidence scales, per-finding block, specificity rules). It lives there rather than in `review-code`'s dispatch prompt so it is cached once per reviewer instead of re-sent four times per round; keep it there.
 
 ### Hooks
 
@@ -138,7 +138,7 @@ Platform-specific config files: Claude Code uses the `hooks` block in `settings.
 
 ### Runtime Scripts
 
-`scripts/runtime/*.sh` is installed to `~/.agents/scripts/` by every `apply-to-*.sh` (distinct from the repo's top-level `scripts/`, which is installer-only and never copied). The source is platform-neutral — it reads `Makefile`, `package.json`, and git, nothing else. Skills call these instead of re-deriving the same facts with an LLM on every cold executor:
+`scripts/runtime/*.sh` is installed to `~/.agents/scripts/` by every `apply-to-*.sh` (the repo's top-level `scripts/` holds the installers and `setup-ctx7.sh` and is never copied). The source is platform-neutral — it reads `Makefile`, `package.json`, and git, nothing else. Skills call these instead of re-deriving the same facts with an LLM on every cold executor:
 
 | Script | Consumers | Returns |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ Consumers call them by literal `$HOME/.agents/scripts/…`. `${CLAUDE_SKILL_DIR}
 
 ## Model Tier
 
-Every agent's model and effort is pinned in its own frontmatter. `inherit` is not used anywhere: it is not a tier, it is whatever the session happened to hold, and it would silently demote `security-reviewer` and `reliability-reviewer` to T2 the moment a loop runs in a Sonnet session.
+Every agent's model and effort is pinned in its own frontmatter. `inherit` is not used anywhere: it is not a tier, it is whatever the session happened to hold, and it would silently demote `security-reviewer` and `reliability-reviewer` to T2 the moment a loop runs in a session on a weaker model.
 
 The tier of a role is a property of the work, not of the model generation. Each agent body carries a one-line `Tier:` rationale so the reasoning survives when the model names change.
 
@@ -175,15 +175,15 @@ A skill's `model:` frontmatter applies **only to the current turn** and reverts 
 | Session | Claude | Codex | Grok Build | Why |
 | --- | --- | --- | --- | --- |
 | `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7 / xhigh** | Direction, boundaries, and ACs are irreversible |
-| **`dev-mode`, and every `dev-loop` run** | **Opus** | **Sol / high** | **Grok 4.7 / high** | The controller plans, triages findings, and verifies on its own — judgment that used to be the human's. T1 agents stay on role pins |
+| **`dev-mode`, and every `dev-loop` run** | **Opus** | **Sol / high** | **Grok 4.7 / high** | The controller plans, triages findings, and verifies on its own. T1 agents stay on role pins |
 
-This applies to `full` too, four axes and all — every reviewer's model is pinned on the agent file, so the session model no longer decides any agent's tier.
+The session model decides no agent's tier: every persona, in every loop mode, runs on the pin in its own file.
 
 **This part is a habit, not a file.** It takes effect when you start the session, and nothing in the repo enforces it.
 
 ### Operating switch — leave it unset
 
-`CLAUDE_CODE_SUBAGENT_MODEL` overrides **both** frontmatter and per-invocation arguments, so setting it neutralises every tier pin in this table at once. There is deliberately no `env` block for it in `hooks/claude/settings.json`; unset is the correct state. Use it only as a deliberate, temporary A/B lever, and unset it afterwards. (Since v2.1.196 the value `inherit` is treated as unset, so resolution falls through normally.)
+`CLAUDE_CODE_SUBAGENT_MODEL` overrides **both** frontmatter and per-invocation arguments, so setting it neutralises every tier pin in this table at once. There is deliberately no `env` block for it in `hooks/claude/settings.json`; unset is the correct state. Use it only as a deliberate, temporary A/B lever, and unset it afterwards. (The value `inherit` counts as unset.)
 
 **Codex's `[agents] default_subagent_model` / `default_subagent_reasoning_effort` are fallbacks only** — they apply when neither the spawn call nor the role file sets a value, so they do not destroy role pins. Safer than Claude's env override.
 

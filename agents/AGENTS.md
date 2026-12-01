@@ -30,7 +30,7 @@ Each persona body carries the same reasoning on its `Tier:` line, which is also 
 
 **Grok Build:** subagent nesting depth is **1**, so the implementer must not start `architect`; it returns `needs-design-decision` and the loop starts the architect. A pin on a non-Grok model (a Claude model, for example) depends on the plan including it; when it does not, Grok Build falls back to a compatible model without an error. Turn off Grok's `[compat.*]` scanners so pure Grok agent and hook paths win and skills load from `~/.agents/skills`. Global instructions install to **`~/.grok/rules/AGENTS.md`**.
 
-**One write persona for building and fixing.** `fixer` used to be a separate agent with exactly the `implementer` pins; the only difference was the procedure, and that lives in `fix-dev`. It is now an `implementer` instance with a `fix-dev` brief, and freshness comes from a new instance per defect. The same reasoning merged `planner` and `plan-consultant` into `architect`: identical read-only T1 pins, two output contracts chosen by the brief.
+**One persona per pin set.** A new procedure goes into a skill and reaches an existing persona through its brief; a new persona is justified only by a different tier or a different read/write switch. Fixing is an `implementer` instance with a `fix-dev` brief, fresh per defect, and `architect`'s three jobs are chosen by the brief the same way.
 
 ## Keeping the variants in step
 
