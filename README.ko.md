@@ -226,7 +226,7 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 
 **원칙.** 여섯 개는 모든 변경에 적용된다. `simplicity-first`, `surgical-changes`, `prove-it-works`, `fix-root-causes`, `fresh-eyes-judge`, `never-block-on-the-human`. 나머지는 해당 상황이 생길 때 적용된다. `foundational-thinking`, `model-the-domain`, `type-system-discipline`, `boundary-discipline`, `redesign-from-first-principles`, `subtract-before-you-add`, `migrate-callers-then-delete-legacy-apis`, `minimize-reader-load`, `sequence-verifiable-units`, `separate-before-serializing-shared-state`, `test-behavior-not-implementation`, `attack-the-premise`, `explain-the-number`, `encode-lessons-in-structure`, `guard-the-context-window`, `exhaust-the-design-space`. `dev-mode`가 상황별로 원칙을 연결하고, 전역 지침에는 앞의 두 개 요약만 있다.
 
-**언어 규칙.** 변경이 건드리는 언어마다 단계 스킬과 maintainability 리뷰어가 `go-best-practices`나 `typescript-best-practices`를 읽는다. 프로젝트 자체의 `AGENTS.md` / `CLAUDE.md`와 주변 코드가 다르게 정해 두었으면 그쪽이 이긴다.
+**언어 규칙.** 변경이 건드리는 언어마다 단계 스킬과 code quality 리뷰어가 `go-best-practices`나 `typescript-best-practices`를 읽는다. 프로젝트 자체의 `AGENTS.md` / `CLAUDE.md`와 주변 코드가 다르게 정해 두었으면 그쪽이 이긴다.
 
 **라이브러리 문서.** 외부 라이브러리에 기대는 답이나 변경은 전역 지침이 `library-docs`로 보내고, `dev-mode`, `plan-dev`, `implement-dev`, 모든 에이전트 브리프도 이 스킬을 이름으로 부른다. 그래서 자동 로딩을 기다리지 않는다. 스킬은 프로젝트가 고정한 버전을 먼저 확인하고, 세션의 Context7 커넥터, 없으면 `npx ctx7`, 둘 다 안 되면 공식 문서나 모듈 캐시의 소스를 본다.
 
@@ -236,10 +236,10 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 
 | Tier | 페르소나 | 의미 |
 | --- | --- | --- |
-| T1 판단 | `architect`, `security-reviewer`, `reliability-reviewer` | 되돌리기 비싸고 기계로 검증할 수 없는 결정 |
-| T2 실행 | `implementer`, `tester`, `maintainability-reviewer`, `senior-generalist-reviewer` | 명세가 있고 결과를 기계로 확인할 수 있는 일 |
+| T1 판단 | `architect`, `security-reliability-reviewer` | 되돌리기 비싸고 기계로 검증할 수 없는 결정 |
+| T2 실행 | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | 명세가 있고 결과를 기계로 확인할 수 있는 일 |
 
-한 호스트에서 같은 tier의 페르소나는 모두 같은 모델과 effort로 돈다. 핀 값은 페르소나 파일에만 있고, `/setup-harness`로 보거나 바꾼다. `architect`는 플랜을 다듬고, Design 후보를 내고, 구현 중 갈림길을 정한다. `implementer`는 만들고 고치며, `tester`는 테스트만 쓰고, 리뷰어 넷은 각자 리뷰 축 하나를 맡는다.
+한 호스트에서 같은 tier의 페르소나는 모두 같은 모델과 effort로 돈다. 핀 값은 페르소나 파일에만 있고, `/setup-harness`로 보거나 바꾼다. `architect`는 플랜을 다듬고, Design 후보를 내고, 구현 중 갈림길을 정한다. `implementer`는 만들고 고치며, `tester`는 테스트만 쓰고, 리뷰어 셋은 각자 리뷰 축 하나를 맡는다. 보안과 신뢰성, 코드 품질, 그리고 plan의 spec과의 일치다.
 
 `CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다.
 
