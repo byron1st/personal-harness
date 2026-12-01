@@ -60,7 +60,7 @@ This section is `principle-never-block-on-the-human` applied to a run.
 
 **Just do it.** Edits, retries, fix rounds, triage, test additions, throwaway probes, branch creation, local commits on a non-default branch, and running a stage in-session when its persona cannot start all proceed without asking.
 
-**Always stop and report** at the end of a Design playbook (the pick is the user's), before a direction change (goal, approach, `## Key decisions`, `## Non-goals` of the plan), data deletion, a force-push or a push to a shared branch, a deploy, or a write outside the run that the request did not ask for (Jira, chat, MR comments). Also stop at a genuine dead end, and say what was tried.
+**Always stop and report** at a Design constraint round and at the end of a Design playbook (those decisions are the user's), before a direction change (goal, approach, `## Key decisions`, `## Non-goals` of the plan), data deletion, a force-push or a push to a shared branch, a deploy, or a write outside the run that the request did not ask for (Jira, chat, MR comments). Also stop at a genuine dead end, and say what was tried.
 
 **Session overrides.** "멈추지 마", "끝까지 해", "don't stop" → treat a plateau as a reason to change approach, not to stop. The stop list above still holds.
 
@@ -80,7 +80,7 @@ Match the task and open its steps at `playbooks/<name>.md`.
 
 | Playbook | When |
 | --- | --- |
-| [Design](playbooks/design.md) | A design, architecture proposal, or brainstorm asked for before building, even when the request names a feature; stops for the user's pick, then hands it to Feature |
+| [Design](playbooks/design.md) | A design, architecture proposal, or brainstorm asked for before building, even when the request names a feature; grills the hard-to-reverse constraints in rounds, stops for the user's pick, then hands it to Feature |
 | [Feature](playbooks/feature.md) | New or changed behavior |
 | [Bug fix](playbooks/bug-fix.md) | Behavior that is wrong today |
 | [Refactoring](playbooks/refactoring.md) | Structure changes, behavior does not |
