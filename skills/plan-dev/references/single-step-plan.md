@@ -4,19 +4,19 @@ One markdown file describing the full implementation of a task — the default `
 
 Structure below is enforced. **Order matters**: the approval surface — `## Non-goals`, `## Key decisions`, `## Acceptance Contract` — comes right after the H1, so a human reviewing the plan reads the decisions before anything else; research links and the free-form body follow it, and the executor-facing `## Authority Boundaries` and `## TODOs` close the file. The free-form body is **free-form**: do not force it into a fixed template (Goal / Technical Approach / Affected Files / Risks / …). When a planning agent produced the plan, copy its output **verbatim** — squeezing it into a normalized shape loses fidelity. That is not licence to keep mechanics-level detail; granularity still governs, so push line-level detail into research files or drop it.
 
-## 1. File name
+## 1. Run directory name
 
-`{timestamp}_{Jira ticket number}_PLAN_{title}.md`
+The plan is `PLAN.md` inside its run directory, `{git-dir}/hwi/{timestamp}_{Jira ticket number}_{title}/` (see `plan-dev` SKILL.md → Artifacts).
 
 - `{timestamp}` — local time, `YYYYMMDDHHMMSS`.
 - `{Jira ticket number}` — from the current branch via `[A-Z]+-[0-9]+`. If absent, ask, unless the user confirms `NO-JIRA`. **Shortcut**: when the SessionStart context says `repo_type: personal` and the branch has no Jira key, propose `NO-JIRA` as the default and skip the question.
 - `{title}` — short, hyphenated, no spaces. e.g. `refactor-service-layer-to-resolve-cycle-dependencies`.
 
-Example: `20260622153045_BLC-692_PLAN_refactor-service-layer.md`
+Example: `.git/hwi/20260622153045_BLC-692_refactor-service-layer/PLAN.md`
 
 ## 2. Storage
 
-`docs/agents/dev/` under the project root; create it if missing.
+The run directory inside the git dir, never the working tree. Research files sit beside the plan in `research/`.
 
 ## 3. Frontmatter
 
@@ -38,8 +38,8 @@ When research was created or consulted, list it right after the approval surface
 
 ```markdown
 ## 참고 Research
-- [auth-flow](../research/auth-flow.md) — 로그인 요청의 현재 실행 경로(handler→service→repo).
-- [module-dependencies](../research/module-dependencies.md) — service 계층의 현재 의존 방향.
+- [auth-flow](research/auth-flow.md) — 로그인 요청의 현재 실행 경로(handler→service→repo).
+- [module-dependencies](research/module-dependencies.md) — service 계층의 현재 의존 방향.
 ```
 
 ## 5. Direction anchors

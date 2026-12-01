@@ -1,21 +1,21 @@
 ---
 name: plan-dev
-description: Create an implementation plan and persist plan/research artifacts under docs/agents — interactively in plan mode, or autonomously when hwi-mode routes here. Use when the user wants to plan before coding; single-step by default.
+description: Create an implementation plan and write it, with its research, to a run directory inside the git dir — interactively in plan mode, or autonomously when hwi-mode routes here. Use when the user wants to plan before coding; single-step by default.
 ---
 
 # Plan Dev
 
-Refine an implementation plan entirely inside plan mode, then persist it under `docs/agents` the moment plan mode ends.
+Refine an implementation plan entirely inside plan mode, then write it to its run directory (see Artifacts) the moment plan mode ends.
 
 The main session runs the interview. When the work is ambiguous, cross-cutting, or architecture-sensitive, start the read-only `planner` persona — before drafting, for an architecture view plus the high-impact questions to put to the user, and again on the draft for a fit-and-over-planning pass. A persona cannot talk to the user, so every question it raises comes back through this session. Open every `planner` brief with `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.`, with `<home>` the expanded home directory. Skip both for trivial work.
 
 ## Plan-mode protocol
 
-Everything up to approval is **read-only**: reads, searches, questions, the `planner` persona. No writes to the working tree or `docs/agents`.
+Everything up to approval is **read-only**: reads, searches, questions, the `planner` persona. No writes to the working tree or the run directory.
 
 Present the finished plan and wait for the host's own approval flow — do not call a host-specific plan-exit tool.
 
-The **first writes after approval** are the persistence step, in this order: research files (with their index) → plan file(s). Only then does any other follow-up begin.
+The **first writes after approval** are the persistence step, in this order: research files → plan file(s). Only then does any other follow-up begin.
 
 ## Autonomous mode
 
@@ -34,14 +34,20 @@ Plan and research **file content is always Korean**, whatever the conversation l
 
 ## Artifacts
 
-| Artifact | Path | Format |
-| --- | --- | --- |
-| Plan | `docs/agents/dev/{timestamp}_{Jira}_PLAN_{title}.md` | [single-step-plan.md](references/single-step-plan.md) |
-| Sub-plan (multi-steps) | same stem + `-STEP-{N}` | [multi-steps-plan.md](references/multi-steps-plan.md) |
-| Research | `docs/agents/research/{title}.md` | [research-file.md](references/research-file.md) |
-| Research index | `docs/agents/research/index.md` | same |
+Every file a run produces lives in one **run directory** inside the git dir, never in the working tree. These files are how agents with no shared memory hand work to each other and how a dead session resumes. They are not documentation, so they are never committed and they go away when the work lands.
 
-Implementation reports (`_IMPL_`) and loop state (`_LOOP_`) reuse the plan's stem; they are written later by `implement-dev` and `dev-loop`.
+- **Run directory**: `$(git rev-parse --absolute-git-dir)/hwi/{timestamp}_{Jira}_{title}/` — `{timestamp}` is local `YYYYMMDDHHMMSS`, `{Jira}` and `{title}` follow [single-step-plan.md](references/single-step-plan.md) §1. Each worktree has its own git dir, so runs in different worktrees never mix. Outside a git repository, use `${TMPDIR:-/tmp}/hwi/{stem}/`.
+- **Pass absolute paths** into every brief: a persona cannot resolve the git dir for you.
+
+| File | Path in the run directory | Written by | Format |
+| --- | --- | --- | --- |
+| Plan | `PLAN.md` | `plan-dev` | [single-step-plan.md](references/single-step-plan.md) |
+| Sub-plans (multi-steps) | `STEP-{N}/PLAN.md`, beside a main `PLAN.md` | `plan-dev` | [multi-steps-plan.md](references/multi-steps-plan.md) |
+| Research | `research/{topic}.md` | `plan-dev` | [research-file.md](references/research-file.md) |
+| Implementation report | `IMPL.md` (or `STEP-{N}/IMPL.md`) | `implement-dev`, `fix-dev` | implement-dev [report-file.md](../implement-dev/references/report-file.md) |
+| Loop state | `LOOP.md` (or `STEP-{N}/LOOP.md`) | `dev-loop` | dev-loop [loop-state.md](../dev-loop/references/loop-state.md) |
+
+**Lifetime.** The caller that commits the work (the `hwi-mode` playbooks) moves what is worth keeping into the commit message, then deletes the run directory. A stopped or failed run keeps its directory so it can resume or be diagnosed. **Copy a run directory into the repository** (`docs/agents/dev/{stem}/`) only when the user asks, or when the work must move to another machine or person.
 
 ## Granularity — the plan is direction, not a build script
 
@@ -52,12 +58,12 @@ The executor is an `implement-dev` session with **no memory of this planning ses
 
 Generic verification commands (lint / test / build) never go in the plan — `implement-dev` rediscovers them from `Makefile` / `AGENTS.md` / `README.md`, where they cannot drift. The `## Acceptance Contract` records only work-specific outcomes.
 
-Investigate deeply, but put the findings in **research files**. Research holds the depth; the plan holds the direction distilled from it.
+Investigate deeply, but put the findings in **research files** in the run directory. Research holds the depth; the plan holds the direction distilled from it. Research lives and dies with its run: there is no repository-wide research store to consult or keep in sync.
 
 ## Modes
 
 - **single-step** (default) — one plan file. Features, refactors, bug fixes, small-to-medium work.
-- **multi-steps** (explicit opt-in only) — a main plan plus `-STEP-N` sub-plans, each a complete single-step plan run on its own. Triggered by an explicit ask: "여러 단계로 나눠서", "multi-step plan", "단계별로", "증분 개발". Typical for new projects and large initiatives.
+- **multi-steps** (explicit opt-in only) — a main plan plus `STEP-N/PLAN.md` sub-plans, each a complete single-step plan run on its own. Triggered by an explicit ask: "여러 단계로 나눠서", "multi-step plan", "단계별로", "증분 개발". Typical for new projects and large initiatives.
 
 If the signal is ambiguous, ask once; otherwise proceed single-step. State the decided mode in one sentence.
 
@@ -66,10 +72,10 @@ If the signal is ambiguous, ask once; otherwise proceed single-step. State the d
 Interview the user toward a plan the way any careful collaborator would. Six things about it are specific to this harness:
 
 1. **When a SPEC.md is the input** (typically from `spec-creator`), mine it before planning: its `## Open Questions` and inline `[ASSUMED]` markers are unresolved decisions someone deliberately deferred to this moment. Surface them grouped by how much they block — cannot plan without an answer / can plan around but the plan may change / proceed on the stated assumption. Its numbered `FR-N` requirements are also the natural decomposition units for a multi-steps breakdown.
-2. **Consult `docs/agents/research/index.md` first** when the repo has existing code — it carries each research file's metadata, so you can open only what is relevant instead of reading them all. A missing index means existing research is unavailable for this run; do not rebuild it unless asked. Skip research entirely for an empty or scaffold-only repository.
+2. **Read what the repository already documents** (`AGENTS.md`, `README.md`, `docs/`) before investigating from scratch. Skip research files entirely for an empty or scaffold-only repository.
 3. **Settle acceptance before designing how.** For each outcome the plan will deliver, agree with the user on: the **observable completion state** a reviewer can check without asking the author; the **work-specific evidence** for it (generic gates stay out); and the **acceptable risk** — what is deliberately not verified, named now rather than discovered later. This becomes the `## Acceptance Contract`, and approving the plan approves those criteria along with the approach. Scale it to the work — one confirmation question for a trivial task.
 4. **Draft everything in memory**, research included. Nothing is written until after approval.
 5. **Check the cold hand-off before presenting.** Given only this plan and its linked research, can the executor recover the direction without re-deriving it, and pick the right research for each TODO? Given only the plan and its `## Acceptance Contract`, could an independent evaluator decide pass/fail? While either answer is "no", strengthen the research links, thicken `## Non-goals` / `## Key decisions`, or sharpen the contract — do not present it for approval.
-6. **Persist in order** once approval lands: research files and their index first, then the plan file(s). For multi-steps, verify each main-plan link resolves to a sub-plan you actually wrote.
+6. **Persist in order** once approval lands: create the run directory, write research files first, then the plan file(s). For multi-steps, verify each main-plan link resolves to a sub-plan you actually wrote.
 
-Then report the paths and continue with whatever the user asks next.
+Then report the run directory's absolute path and continue with whatever the user asks next.

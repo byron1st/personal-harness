@@ -20,6 +20,7 @@ Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, 
 - **A fork you can settle by running something** → run a throwaway probe in a scratch directory instead of asking.
 - **Tests** come from a context that did not write the code (`test-dev` through the `tester` persona).
 - **Review** → `review-code`, two axes by default; all four when the change touches authn/authz, secrets, concurrency, or partial-failure paths.
+- **Working files** (plans, research, IMPL reports, LOOP state) live in a run directory inside the git dir (`plan-dev` → Artifacts), never in the working tree. They are for agents, not readers: what is worth keeping goes into the commit body, and the directory is deleted when the work lands. A file goes into the repository only when the user asks.
 - **Commits** → `commit-code`, commit-only. Push, PR, or MR only when the request asks for it.
 - **Library or API details** → Context7, per the global instructions. **Work tools** (Loki logs, Notion, Jira, GitLab) → the matching harness skill.
 

@@ -22,7 +22,7 @@ The Feature playbook runs this chain, which still works when called directly:
 plan-dev (autonomous) → dev-loop → commit-code
 ```
 
-1. **`plan-dev`**: Drafts a plan and locks `Acceptance Contract` and `Authority Boundaries`. Called by `hwi-mode` it does not wait for approval and records assumptions as `[ASSUMED]` key decisions; called directly it interviews you in plan mode. Artifacts land under `docs/agents/` as PLAN and RESEARCH.
+1. **`plan-dev`**: Drafts a plan and locks `Acceptance Contract` and `Authority Boundaries`. Called by `hwi-mode` it does not wait for approval and records assumptions as `[ASSUMED]` key decisions; called directly it interviews you in plan mode. Its files (PLAN, research) go to a run directory inside the git dir, not the working tree.
 2. **Run the loop**: `dev-loop` takes the plan. Mode is `light` (default), `full`, or `noreview`, frozen at preflight; the loop upgrades itself to `full` for security- or reliability-sensitive work.
 
 | Mode | Review | mutation | Use for |
@@ -142,6 +142,8 @@ Environment variables the skills need. They must be registered in each agent's e
 
 `/hwi-mode` is the front door: it routes to a playbook under `skills/hwi-mode/playbooks/` and runs the flows below as its steps. Every agent a skill starts gets `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.` as the first line of its brief, which carries the operator rules (no questions, reversible choices recorded, no commits) to personas that cannot load `hwi-mode`.
 
+**Working files stay out of the repository.** Plans, research, IMPL reports, and LOOP state live in a run directory inside the git dir (`$(git rev-parse --absolute-git-dir)/hwi/{stem}/`). They are how context-isolated agents hand work to each other and how a dead session resumes, not documentation. What is worth keeping goes into the commit body, and the run directory is deleted once the work lands. A stopped run keeps its directory so it can resume; a run is copied into `docs/agents/dev/` only when the user asks.
+
 Under it, the development flow can run in two modes: **Loop Engineering**, which hands the implementation cycle to the `dev-loop` orchestrator, and **Manual Development**, which calls each skill stage by stage. Both share the same skill set ([Harness > Skills](#skills)) and the same artifact formats (plans / reports / review findings), so you can switch mid-flow.
 
 ### Loop Engineering
@@ -162,11 +164,11 @@ The two axes `light` drops (`security` and `reliability`) are the ones whose mis
 
 **No mode is triage-free.** All three triage TESTING's suspected defects with the same **Fix/Accept** rules as review findings. Dropping review drops the four reviewers, not the triage.
 
-1. **Plan**: `plan-dev` locks per-TODO completion conditions and evidence (`Acceptance Contract`) together with authority boundaries and loop budget (`Authority Boundaries`), and writes PLAN/RESEARCH files under `docs/agents/`. Under `hwi-mode` it runs autonomously; called directly it interviews you and waits for approval. **The `plan-dev` session model differs by platform** — Claude Opus · Codex Sol/xhigh · Cursor Grok 4.7 xhigh · Grok Build Grok 4.7 xhigh ([Model Tier](#model-tier)).
+1. **Plan**: `plan-dev` locks per-TODO completion conditions and evidence (`Acceptance Contract`) together with authority boundaries and loop budget (`Authority Boundaries`), and writes PLAN and research files to the run directory. Under `hwi-mode` it runs autonomously; called directly it interviews you and waits for approval. **The `plan-dev` session model differs by platform** — Claude Opus · Codex Sol/xhigh · Cursor Grok 4.7 xhigh · Grok Build Grok 4.7 xhigh ([Model Tier](#model-tier)).
 2. **Run the loop**: Call `dev-loop` with the approved plan path and a mode from the table above (default `light`). It then repeats autonomously until the termination predicates hold (TODOs done ∧ AC evidence met ∧ verification green ∧ blocking findings 0). Multi-step plans are invoked per sub-plan (`-STEP-N`). **The loop-run session is also per-platform** — Claude Opus · Codex Sol/high · Cursor Grok 4.7 high · Grok Build Grok 4.7 high, because the controller now triages. T1 agents stay T1 via role pins.
 3. **Triage is the loop's.** Each blocking finding is checked against the code, then classified Fix (the default) or Accept with a basis — `disproven`, `pre-existing`, or `out-of-scope` — recorded in `AGENTS.md`'s `Accepted Review Exceptions` and waived from the next review. A `[CRITICAL]` authn/authz, secrets, or data-loss finding is never accepted as out of scope. The loop stops only on a direction conflict, a dead end (budget, no progress, repeated failure), or a destructive or externally visible step; re-enter `plan-dev` when the direction is wrong.
 4. **Commit**: The loop ends at READY_TO_COMMIT with a report and never commits. `hwi-mode` re-runs the AC evidence and calls `commit-code` commit-only; called directly, you call it (name a PR/MR in that invocation if you want one — `request-merge` is a routing alias). **Under `noreview` no reviewer has read the change**, so the IMPL report's `## TODO Fulfillment` and AC evidence are the only record of what the implementer did.
-5. **Interrupt and resume**: If the loop dies mid-run, state remains in `docs/agents/dev/*_LOOP_*.md` (LOOP format is shared; `Mode:` is frozen in frontmatter). Calling `dev-loop` on the same plan continues from the last round in that mode.
+5. **Interrupt and resume**: If the loop dies mid-run, state remains in `LOOP.md` in the run directory (LOOP format is shared; `Mode:` is frozen in frontmatter). Calling `dev-loop` on the same plan continues from the last round in that mode.
 
 ### Manual Development
 
@@ -195,7 +197,7 @@ Each skill lives once under `skills/<name>/` and installs to `~/.agents/skills`.
 | Skill | Description | Execution | Artifacts |
 | --- | --- | --- | --- |
 | `hwi-mode` | Router: restates the goal, picks a playbook (Feature, Bug fix, Investigation), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user. Ships `worker.md`, the first line of every agent brief | Main session | Whatever the playbook produces |
-| `plan-dev` | Drafts an implementation plan via built-in Plan-mode interview, or autonomously when `hwi-mode` calls it. Locks `Acceptance Contract` / `Authority Boundaries` in the completion-conditions round; splits into multi-step (main + sub-plans) when needed | Main session (conditionally delegates to `planner`) | PLAN · RESEARCH (`docs/agents/`) |
+| `plan-dev` | Drafts an implementation plan via built-in Plan-mode interview, or autonomously when `hwi-mode` calls it. Locks `Acceptance Contract` / `Authority Boundaries` in the completion-conditions round; splits into multi-step (main + sub-plans) when needed | Main session (conditionally delegates to `planner`) | `PLAN.md` · `research/` (run directory) |
 | `implement-dev` | Implements the approved plan and collects per-AC evidence. Returns `blocked` on direction conflicts. Returns `needs-design-decision` on `(design-bearing)` TODOs | Loop starts `implementer`; standalone runs in-place | Code + IMPL report (`## TODO Fulfillment` axis) |
 | `fix-dev` | Root-causes, fixes, and verifies one reviewed/verified defect at a time. Does not commit | Loop starts `fixer`; standalone runs in-place | Appends `## Fix` entries to the IMPL report |
 | `test-dev` | Fills unit/e2e gaps and removes mutation LIVED survivors over a git scope (default: diff vs `main`). Production code is unchanged. The caller may put mutation out of scope | Loop starts `tester`; standalone runs in-place | Test code (no file artifact) |
@@ -209,7 +211,6 @@ Each skill lives once under `skills/<name>/` and installs to `~/.agents/skills`.
 | --- | --- | --- |
 | `spec-creator` | Stepwise interview to capture requirements for a new project | Korean SPEC.md |
 | `setup-initial-repo` | Bootstrap a new repo from SPEC.md — instruction files, build scripts, .gitignore, git identity, remote origin | Initial repo scaffold |
-| `application-research-sync` | Analyzes code changes and batch-updates Research files (index first, only bodies that need it) | `docs/agents/research/*` |
 | `learn-from-manual-edits` | Infers general preferences from the user's manual edits on top of agent-written code and records them as conventions | CLAUDE.md/AGENTS.md convention sections |
 | `chat-summary` | Turns a conversation into a self-contained Obsidian note using the vault's existing category/tag vocabulary (YAML frontmatter + body) | Obsidian note (.md) |
 | `loki-log-search` | Queries Grafana Loki logs via `gcx api` | None (chat report) |

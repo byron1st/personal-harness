@@ -42,8 +42,8 @@ The persona has no access to the caller's conversation, so the brief must be sel
 - **Finding ID** — `REVIEW-NNN` / `TEST-NNN` when this fix answers one, else `none`.
 - **Loop context** — remediation round number and the LOOP file's absolute path when started from `dev-loop`, else `none`.
 - **Workspace context** — current branch and any pre-existing changes in the target files, from `git status --short`.
-- **Plan context** — absolute path to the plan (and `-STEP-N` sub-plan), else `none`.
-- **Implementation Report path** — the report under `docs/agents/dev/` this fix amends. For a multi-steps step, the per-step `-STEP-N` report, which sits closer to the change set than any summary. `none` if there is none, and the executor then skips the report update rather than creating a file.
+- **Plan context** — absolute path to the plan (`PLAN.md`, or `STEP-N/PLAN.md` for a multi-steps step), else `none`.
+- **Implementation Report path** — absolute path of the `IMPL.md` this fix amends, beside the plan in its run directory. For a multi-steps step, the per-step `STEP-N/IMPL.md`, which sits closer to the change set than any summary. `none` if there is none, and the executor then skips the report update rather than creating a file.
 - **Verification candidates** — known reproduction/targeted commands, else from `$HOME/.agents/scripts/detect-commands.sh` plus anything only named in `AGENTS.md` / `CLAUDE.md` / `README.md` prose. `none` if unavailable.
 - **Project conventions** — a directive to read `AGENTS.md` / `CLAUDE.md` before editing.
 

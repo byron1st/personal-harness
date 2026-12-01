@@ -1,21 +1,18 @@
 # Implementation report file
 
-A completion report is a **thin review overlay** on an AI-written change: what was implemented and why, pointing the reviewer at the diff rather than copying it, and surfacing where to be suspicious. Its spine is per-TODO fulfillment — for each plan TODO, where it landed, what test pins it, which AC it satisfies, and where it diverged. Produced by `implement-dev`, stored under `docs/agents/dev`.
+A completion report is a **thin review overlay** on an AI-written change: what was implemented and why, pointing the reviewer at the diff rather than copying it, and surfacing where to be suspicious. Its spine is per-TODO fulfillment — for each plan TODO, where it landed, what test pins it, which AC it satisfies, and where it diverged. Produced by `implement-dev`, stored in the plan's run directory.
 
 ## 1. Storage location
 
-Always store the report in `docs/agents/dev/` under the project root. Create the directory if it does not exist.
+`IMPL.md` beside the `PLAN.md` it reports on, in the plan's run directory (`plan-dev` SKILL.md → Artifacts). For a multi-steps step that is `STEP-N/IMPL.md`. Never in the working tree.
 
-## 2. File name
+## 2. Pairing
 
-The report's base filename mirrors the corresponding plan file so pairs are trivially discoverable: `{timestamp}_{Jira}_IMPL_{title}.md` - the same timestamp, Jira ticket, and title as the plan, with `PLAN` changed to `IMPL`. When the plan is a `-STEP-N` sub-plan, its stem already carries that suffix, so the report mirrors it as `{timestamp}_{Jira}_IMPL_{title}-STEP-N.md`.
+The report and its plan share a directory, so no cross-links are needed: `PLAN.md` and `IMPL.md` in the same folder are the pair.
 
-Reuse the **plan's** `{timestamp}_{Jira}_{title}` stem exactly - the plan's actual creation timestamp, not a fresh one at write time - so the plan/report pair stays linkable across runs.
+## 3. What outlives the run
 
-## 3. Link convention - bidirectional
-
-- The report file links to its plan at the top using a Markdown link, e.g. `Plan: [20260622153045_PROJ-42_PLAN_title.md](./20260622153045_PROJ-42_PLAN_title.md)`.
-- The plan file must also link to its report: add `Report: [20260622153045_PROJ-42_IMPL_title.md](./20260622153045_PROJ-42_IMPL_title.md)` near the top of the plan (below frontmatter or top heading). This edit happens after the report is written.
+The run directory is deleted once the work is committed. Write `## Summary`, `## Red Flags`, `## Plan Divergence`, and the AC evidence lines so they can be lifted into a commit message as they are: short, self-contained, no links into the run directory.
 
 ## 4. Content format
 

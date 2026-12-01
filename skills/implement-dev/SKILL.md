@@ -1,11 +1,11 @@
 ---
 name: implement-dev
-description: Execute a plan-dev implementation plan — work its TODOs, evidence each Acceptance Contract row, and write the implementation report under docs/agents. Use when the user asks to implement a saved plan.
+description: Execute a plan-dev implementation plan — work its TODOs, evidence each Acceptance Contract row, and write the implementation report into the plan's run directory. Use when the user asks to implement a saved plan.
 ---
 
 # Implement Dev
 
-Execute one approved plan file in one pass: implement its `## TODOs`, verify, and produce a completion report under `docs/agents/dev`.
+Execute one approved plan file in one pass: implement its `## TODOs`, verify, and produce a completion report (`IMPL.md`) beside the plan in its run directory.
 
 This skill is methodology. It does not start a persona.
 
@@ -54,13 +54,13 @@ When genuinely unsure which bucket applies, treat it as direction-level — but 
 1. Run the verification commands resolved in Prepare. All must pass. Stop after **3 failed attempts on the same error** and return `failed` (loop) or ask the user (standalone); this skill never retries under a different model.
 2. **Evidence each AC**: for every row in `## Acceptance Contract`, collect the proof its Evidence column names and record it on the report's `AC:` lines and in the return's `## Evidence`. An unevidenced AC blocks `pass`.
 3. Update `AGENTS.md` / `CLAUDE.md` / `README.md` if the change made them stale, preserving their section structure.
-4. Write the report per [references/report-file.md](references/report-file.md), then add a link to it at the top of the plan file so plan and report point at each other.
+4. Write the report per [references/report-file.md](references/report-file.md) as `IMPL.md` beside the plan.
 
 ## Report
 
 Three artifacts, and they are not interchangeable:
 
-- **① Report file** — the on-disk body under `docs/agents/dev/`, spine `## TODO Fulfillment`. Format in [references/report-file.md](references/report-file.md).
+- **① Report file** — `IMPL.md` beside the plan in its run directory, spine `## TODO Fulfillment`. Format in [references/report-file.md](references/report-file.md).
 - **② Executor return** — the fixed-heading Markdown in [references/executor-contract.md](references/executor-contract.md). Links ① by absolute path; never pastes its sections.
 - **③ Chat summary** — 2-4 bullets plus a clickable link to ①, rendered by the caller (or by standalone as its final output). Never ① or ② verbatim.
 
@@ -70,5 +70,5 @@ On `blocked`, surface `## Decision Needed` first and stop. On `needs-design-deci
 
 - Every plan TODO checkbox is current.
 - Every AC has recorded evidence.
-- ① is saved and the plan/report links are bidirectional.
+- ① is saved beside the plan.
 - ② uses the fixed headings and links ① by absolute path.

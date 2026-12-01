@@ -22,7 +22,7 @@ Feature playbook은 아래 체인을 돌리며, 직접 호출해도 그대로 �
 plan-dev (autonomous) → dev-loop → commit-code
 ```
 
-1. **`plan-dev`**: 플랜을 세우고 `Acceptance Contract`·`Authority Boundaries`를 잠근다. `hwi-mode`가 부르면 승인을 기다리지 않고 가정을 `[ASSUMED]` key decision으로 남기며, 직접 부르면 plan 모드에서 인터뷰한다. 산출물은 `docs/agents/` 아래 PLAN·RESEARCH.
+1. **`plan-dev`**: 플랜을 세우고 `Acceptance Contract`·`Authority Boundaries`를 잠근다. `hwi-mode`가 부르면 승인을 기다리지 않고 가정을 `[ASSUMED]` key decision으로 남기며, 직접 부르면 plan 모드에서 인터뷰한다. 산출물(PLAN, research)은 working tree가 아니라 git dir 안의 run 디렉터리에 둔다.
 2. **루프 실행**: `dev-loop`가 플랜을 받는다. 모드는 `light`(기본값), `full`, `noreview`이고 preflight에서 고정되며, 보안·신뢰성 민감 작업이면 루프가 스스로 `full`로 올린다.
 
 | 모드 | 리뷰 | mutation | 용도 |
@@ -142,6 +142,8 @@ Skills 실행에 필요한 환경변수 목록. 각 Agent 의 환경변수 설�
 
 `/hwi-mode`가 정문이다. `skills/hwi-mode/playbooks/`의 playbook으로 라우팅하고 아래 흐름을 단계로 돌린다. 스킬이 띄우는 모든 에이전트의 브리프 첫 줄은 `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.`이며, `hwi-mode`를 로드할 수 없는 페르소나에게 운영 규칙(질문 금지, 되돌릴 수 있는 선택은 기록, 커밋 금지)을 전달하는 통로다.
 
+**작업 파일은 레포에 남기지 않는다.** 플랜, 리서치, IMPL 리포트, LOOP 상태는 git dir 안의 run 디렉터리(`$(git rev-parse --absolute-git-dir)/hwi/{stem}/`)에 둔다. 컨텍스트가 분리된 에이전트끼리 일을 넘기고 죽은 세션을 이어가기 위한 파일이지 문서가 아니다. 남길 가치가 있는 내용은 커밋 본문으로 옮기고, 작업이 커밋되면 run 디렉터리는 지운다. 멈춘 run은 이어갈 수 있도록 디렉터리를 남기며, 사용자가 요청할 때만 `docs/agents/dev/`로 복사한다.
+
 그 아래에서 기본 개발 흐름은 두 방식으로 사용할 수 있다. `dev-loop` 오케스트레이터에 구현 사이클을 맡기는 **Loop Engineering** 방식과, 각 스킬을 단계마다 직접 호출하는 **Manual Development** 방식이다. 두 방식은 같은 스킬 집합([Harness > Skills](#skills))과 같은 산출물 형식(플랜/리포트/리뷰 finding)을 공유하므로 중간에 서로 갈아탈 수 있다.
 
 ### Loop Engineering
@@ -162,11 +164,11 @@ plan-dev → dev-loop( implement-dev → test-dev → [review-code] → (fix-dev
 
 **어느 모드도 트리아지가 없지는 않다.** 셋 다 TESTING의 suspected defect를 리뷰 finding과 같은 **Fix/Accept** 규칙으로 분류한다. 리뷰를 끄면 사라지는 것은 리뷰어 4종이지 트리아지가 아니다.
 
-1. **계획 수립**: `plan-dev`가 TODO별 완료 조건·증거(`Acceptance Contract`)와 권한 경계·루프 예산(`Authority Boundaries`)을 확정하고 PLAN/RESEARCH 파일을 `docs/agents/` 아래에 저장한다. `hwi-mode` 아래에서는 자율 모드로, 직접 부르면 인터뷰 후 승인을 기다린다. **`plan-dev` 세션 모델은 플랫폼별로 다르다** — Claude Opus · Codex Sol/xhigh · Cursor Grok 4.7 xhigh · Grok Build Grok 4.7 xhigh([Model Tier](#model-tier)).
+1. **계획 수립**: `plan-dev`가 TODO별 완료 조건·증거(`Acceptance Contract`)와 권한 경계·루프 예산(`Authority Boundaries`)을 확정하고 PLAN과 research 파일을 run 디렉터리에 저장한다. `hwi-mode` 아래에서는 자율 모드로, 직접 부르면 인터뷰 후 승인을 기다린다. **`plan-dev` 세션 모델은 플랫폼별로 다르다** — Claude Opus · Codex Sol/xhigh · Cursor Grok 4.7 xhigh · Grok Build Grok 4.7 xhigh([Model Tier](#model-tier)).
 2. **루프 실행**: 위 표의 모드로 `dev-loop`를 호출한다(기본값 `light`). 이후 종료 술어(TODO 완료 ∧ AC 증거 충족 ∧ 검증 green ∧ 차단 finding 0)를 만족할 때까지 자율 반복된다. 멀티스텝 플랜은 sub-plan(`-STEP-N`) 단위로 호출한다. **루프 실행 세션도 플랫폼별** — Claude Opus · Codex Sol/high · Cursor Grok 4.7 high · Grok Build Grok 4.7 high. 컨트롤러가 트리아지를 하기 때문이다. T1 에이전트는 역할 핀으로 T1에서 돈다.
 3. **트리아지는 루프 몫**: 차단 finding마다 코드로 주장을 확인한 뒤 Fix(기본값) 또는 근거(`disproven`, `pre-existing`, `out-of-scope`)가 있는 Accept로 분류한다. Accept는 `AGENTS.md`의 `Accepted Review Exceptions`에 기록되고 다음 리뷰부터 Waived로 강등된다. authn/authz·비밀·데이터 손실 `[CRITICAL]`은 out-of-scope로 Accept하지 않는다. 루프는 방향 충돌, 막다른 길(예산·no-progress·반복 실패), 파괴적이거나 외부에 보이는 단계에서만 멈추며, 방향 문제면 `plan-dev`로 재진입한다.
 4. **커밋**: 루프는 READY_TO_COMMIT에서 보고서와 함께 끝나며 커밋하지 않는다. `hwi-mode`는 AC 증거를 다시 돌린 뒤 `commit-code`를 commit-only로 부르고, 직접 쓸 때는 사용자가 부른다(같은 호출에서 PR/MR을 원하면 말하면 된다 — `request-merge`는 라우팅 별칭). **`noreview`에서는 리뷰어가 아무도 변경을 읽지 않았으므로** IMPL 리포트의 `## TODO Fulfillment`와 AC 증거가 구현 내용의 유일한 기록이다.
-5. **중단·재개**: 루프가 중간에 끊겨도 상태는 `docs/agents/dev/*_LOOP_*.md`에 남으므로(LOOP 포맷은 공유, `Mode:`는 프론트매터에 고정), 같은 플랜으로 `dev-loop`를 다시 호출하면 그 모드의 마지막 라운드에서 이어서 진행한다.
+5. **중단·재개**: 루프가 중간에 끊겨도 상태는 run 디렉터리의 `LOOP.md`에 남으므로(LOOP 포맷은 공유, `Mode:`는 프론트매터에 고정), 같은 플랜으로 `dev-loop`를 다시 호출하면 그 모드의 마지막 라운드에서 이어서 진행한다.
 
 ### Manual Development
 
@@ -195,7 +197,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | 스킬 | 설명 | 실행 방식 | 산출물 |
 | --- | --- | --- | --- |
 | `hwi-mode` | 라우터: 목표를 재진술하고 playbook(Feature, Bug fix, Investigation)을 골라 단계별 스킬을 부른다. 되돌릴 수 있는 일은 스스로 결정하고, 대신 내린 결정을 모두 보고한다. 모든 에이전트 브리프 첫 줄인 `worker.md`를 함께 둔다 | 메인 세션 | playbook 산출물 |
-| `plan-dev` | 내장 Plan 모드의 인터뷰로 구현 플랜을 수립·승인하거나, `hwi-mode`가 부르면 자율 모드로 수립. 완료 조건 라운드에서 `Acceptance Contract`·`Authority Boundaries` 확정, 필요 시 다단계(main + sub-plans) 분할 | 메인 세션 (`planner` 조건부 위임) | PLAN·RESEARCH (`docs/agents/`) |
+| `plan-dev` | 내장 Plan 모드의 인터뷰로 구현 플랜을 수립·승인하거나, `hwi-mode`가 부르면 자율 모드로 수립. 완료 조건 라운드에서 `Acceptance Contract`·`Authority Boundaries` 확정, 필요 시 다단계(main + sub-plans) 분할 | 메인 세션 (`planner` 조건부 위임) | `PLAN.md`·`research/` (run 디렉터리) |
 | `implement-dev` | 승인된 플랜을 구현하고 AC별 증거를 수집. 방향 충돌 시 `blocked` 반환. `(design-bearing)` TODO에서는 `needs-design-decision` 반환 | 루프가 `implementer` 시작; standalone은 현재 세션 | 코드 + IMPL 리포트 (`## TODO Fulfillment` 축) |
 | `fix-dev` | 리뷰·검증에서 발견된 결함을 한 건씩 원인 분석·수정·검증. 커밋하지 않음 | 루프가 `fixer` 시작; standalone은 현재 세션 | IMPL 리포트에 `## Fix` 누적 |
 | `test-dev` | git scope(기본: `main` 대비 diff) 기준으로 유닛/E2E 갭 채움과 mutation LIVED 제거. production 코드는 불변. 호출자가 mutation을 범위 밖으로 지정할 수 있다 | 루프가 `tester` 시작; standalone은 현재 세션 | 테스트 코드 (파일 아티팩트 없음) |
@@ -209,7 +211,6 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | --- | --- | --- |
 | `spec-creator` | 신규 프로젝트 요구사항을 단계적 인터뷰로 정리 | 한국어 SPEC.md |
 | `setup-initial-repo` | SPEC.md 기반 신규 저장소 부트스트랩 — 지침 파일, 빌드 스크립트, .gitignore, git identity, remote origin | 초기 레포 스캐폴드 |
-| `application-research-sync` | 코드 변경을 분석해 Research 파일 일괄 갱신 (index 먼저, 필요한 본문만) | `docs/agents/research/*` |
 | `learn-from-manual-edits` | 에이전트 작성 코드 위의 사용자 수동 편집에서 일반 선호를 추론해 컨벤션으로 기록 | CLAUDE.md/AGENTS.md 컨벤션 섹션 |
 | `chat-summary` | 대화 내용을 vault 기존 category/tag 어휘로 정리한 자기완결 Obsidian 노트(YAML frontmatter + 본문)로 작성 | Obsidian 노트 (.md) |
 | `loki-log-search` | Grafana Loki 로그를 `gcx api` 경유로 조회 | 없음 (채팅 보고) |

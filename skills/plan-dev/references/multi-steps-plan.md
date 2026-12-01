@@ -14,22 +14,23 @@ Because steps are planned together but implemented in **separate sessions**, gra
 
 **Step contract ≠ Acceptance Contract.** The step contract fixes the *seam* later sub-plans are written against. A sub-plan's `## Acceptance Contract` fixes *completion inside that step*. A stable seam can exist while its step is unfinished, and a finished step can still expose the wrong seam. Keep both.
 
-## 1. File names
+## 1. Layout
 
-- Main: `{timestamp}_{Jira}_PLAN_{title}.md`
-- Sub-plans: `{timestamp}_{Jira}_PLAN_{title}-STEP-{N}.md`, `N` from 1.
+One run directory holds the whole initiative (name per [single-step-plan.md](single-step-plan.md) §1):
 
-Components follow [single-step-plan.md](single-step-plan.md) §1. Sub-plans share the main plan's base name; only the suffix differs.
+- Main: `PLAN.md`
+- Sub-plans: `STEP-{N}/PLAN.md`, `N` from 1. Each step's `IMPL.md` and `LOOP.md` land beside its own `PLAN.md`.
+- Research: `research/{topic}.md`, shared by every step.
 
 ## 2. Storage
 
-All files — main and sub-plans — in `docs/agents/dev/`.
+The run directory inside the git dir, never the working tree.
 
 ## 3. Links
 
-- Main → each sub-plan: `[Step 1](./20260622153045_PROJ-42_PLAN_introduce-event-bus-STEP-1.md)`
-- Each sub-plan → main, in its header area: `Part of main plan: [...](./...)`
-- Research links point from `docs/agents/dev/` to `../research/`.
+- Main → each sub-plan: `[Step 1](STEP-1/PLAN.md)`
+- Each sub-plan → main, in its header area: `Part of main plan: [PLAN.md](../PLAN.md)`
+- Research links from a sub-plan point to `../research/`.
 
 ## 4. Main plan
 
@@ -53,7 +54,7 @@ The body is free-form; shape it to the initiative. What it has to make answerabl
 
 A `Related research` list is optional here and stays a plain link list: the executor reads research from the sub-plan it is running, so the per-TODO tagging lives there, not at this level.
 
-## 5. Sub-plan (`-STEP-N.md`)
+## 5. Sub-plan (`STEP-N/PLAN.md`)
 
 A sub-plan **is** a single-step plan — follow [single-step-plan.md](single-step-plan.md) in full, including its own `## Acceptance Contract` and `## Authority Boundaries` scoped to this step, since each is evaluated and budgeted on its own. It differs in exactly three ways, all serving the parent:
 
@@ -73,7 +74,7 @@ Step: {N}
 
 # Step {N}: {Title}
 
-Part of main plan: [{timestamp}_{Jira}_PLAN_{title}.md](./{timestamp}_{Jira}_PLAN_{title}.md)
+Part of main plan: [PLAN.md](../PLAN.md)
 
 <!-- ## Depends On · anchors · ## Acceptance Contract -->
 <!-- research links · free-form body · ## Authority Boundaries · ## TODOs -->

@@ -4,7 +4,6 @@
 # install_shared_skills is called only from apply-to.sh (once per invocation).
 
 HARNESS_SKILLS=(
-  application-research-sync
   chat-summary
   commit-code
   dev-loop
@@ -19,6 +18,11 @@ HARNESS_SKILLS=(
   setup-initial-repo
   spec-creator
   test-dev
+)
+
+# Removed from the harness. Deleted from install targets so old copies stop loading.
+RETIRED_SKILLS=(
+  application-research-sync
 )
 
 # Third-party skills installed via `npx skills add` as "<source>|<skill>".
@@ -40,6 +44,9 @@ install_shared_skills() {
     return 1
   fi
   local name
+  for name in "${RETIRED_SKILLS[@]}"; do
+    rm -rf "${dest}/${name}"
+  done
   for name in "${HARNESS_SKILLS[@]}"; do
     rm -rf "${dest}/${name}"
     if [[ -d "${repo_skills}/${name}" ]]; then
@@ -75,7 +82,7 @@ remove_platform_harness_skills() {
   local dir="$1"
   [[ -d "${dir}" ]] || return 0
   local name
-  for name in "${HARNESS_SKILLS[@]}"; do
+  for name in "${HARNESS_SKILLS[@]}" "${RETIRED_SKILLS[@]}"; do
     rm -rf "${dir}/${name}"
   done
 }
@@ -85,6 +92,9 @@ link_claude_harness_skills() {
   local agents_skills="${HOME}/.agents/skills"
   mkdir -p "${claude_skills}"
   local name
+  for name in "${RETIRED_SKILLS[@]}"; do
+    rm -rf "${claude_skills}/${name}"
+  done
   for name in "${HARNESS_SKILLS[@]}" "${EXTERNAL_SKILLS[@]##*|}"; do
     local link="${claude_skills}/${name}"
     local target="${agents_skills}/${name}"

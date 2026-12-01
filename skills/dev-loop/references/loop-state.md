@@ -4,7 +4,7 @@ The checkpoint file `dev-loop` appends to after every stage return. It is a **ch
 
 ## 1. File name and location
 
-`docs/agents/dev/{timestamp}_{Jira}_LOOP_{title}.md` — the plan's stem with `_PLAN_` replaced by `_LOOP_`. A `-STEP-N` sub-plan keeps its suffix: `{timestamp}_{Jira}_LOOP_{title}-STEP-N.md`. Reuse the plan's actual timestamp so plan / IMPL / LOOP stay trivially linkable; never mint a fresh one.
+`LOOP.md` beside the `PLAN.md` it drives, in the plan's run directory (`plan-dev` SKILL.md → Artifacts) (`STEP-N/LOOP.md` for a multi-steps step). Plan, IMPL, and LOOP share one folder, so they need no naming scheme to stay paired.
 
 ## 2. Frontmatter
 
@@ -12,10 +12,10 @@ The checkpoint file `dev-loop` appends to after every stage return. It is a **ch
 ---
 Application: {Application}
 JiraTicket: {Jira ticket number}
-Timestamp: {plan timestamp — shared stem, not a fresh one}
+Timestamp: {plan timestamp}
 Title: {title}
-Plan: {plan filename}
-Report: {IMPL filename, or "none" until implement-dev writes it}
+Plan: PLAN.md
+Report: {IMPL.md, or "none" until implement-dev writes it}
 Mode: light | full | noreview
 Started: {YYYY-MM-DD HH:MM}
 ---

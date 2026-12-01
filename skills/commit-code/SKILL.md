@@ -36,9 +36,11 @@ Title format: `{PREFIX}: {title}`, where `{PREFIX}` is one of `feat`, `fix`, `re
 
 **Never add `Co-Authored-By`.**
 
+**Body.** When the caller hands over a run summary (the `hwi-mode` playbooks do), put it in the commit body: what changed and why, red flags, plan divergence, one line per acceptance criterion with its evidence, and the decisions made without the user (Accepts with their basis, `[ASSUMED]` plan decisions, mode upgrades, in-session stages). Keep it to what a reader of `git log` needs; never link into the run directory, which is deleted after the commit. Without a summary, write a body only when the title cannot carry the why.
+
 ## Documentation drift check
 
-After a successful commit and before any push or PR/MR, run a **read-only** check of the commit (e.g. `git show HEAD^..HEAD`) against the repository's documentation — `AGENTS.md`, legacy `CLAUDE.md` when present, `README.md`, and affected documents under `docs/`. Compare the committed code, configuration, commands, interfaces, and behavior with what those documents claim.
+After a successful commit and before any push or PR/MR, run a **read-only** check of the commit (e.g. `git show HEAD^..HEAD`) against the repository's documentation — `AGENTS.md`, legacy `CLAUDE.md` when present, `README.md`, and affected documents under `docs/`. Skip `docs/agents/`: anything there is a copied run record, not documentation to keep in sync. Compare the committed code, configuration, commands, interfaces, and behavior with what those documents claim.
 
 **Change nothing.** Do not modify, stage, amend, or create documentation as part of this check.
 

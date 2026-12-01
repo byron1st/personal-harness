@@ -3,7 +3,7 @@
 **You own the answer.** Read-only: the output is a cited explanation or a recommendation, never a code change, a commit, or a written artifact the user did not ask for.
 
 1. **Trace the code the question is about.** Split a wide question by area and hand each area to a helper agent in parallel. Keep only their reduced findings in the main thread.
-2. **Answer "why" questions from the record**, not the code: commits, `git blame`, PR or MR discussions, and research files under `docs/agents/research/`. Cite what the authors wrote, mark your own inferences as inferences, and say what the record does not answer.
+2. **Answer "why" questions from the record**, not the code: commits, `git blame`, PR or MR discussions, and the repository's own docs. Cite what the authors wrote, mark your own inferences as inferences, and say what the record does not answer.
 3. **Run what you can instead of theorizing.** When a cheap probe settles a runtime question, run it in a scratch directory outside the repository and report what it printed.
 4. **Write the output**: Overview, Key Concepts, How It Works, Where Things Live (`file:line`), Gotchas. When the question is a choice between alternatives, give a recommendation with a tradeoffs table instead.
 

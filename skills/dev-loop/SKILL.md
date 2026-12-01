@@ -13,9 +13,9 @@ The loop owns **when**: the state machine, which persona each stage starts, tria
 
 ## Inputs
 
-- **Plan path** (required) — a `plan-dev` plan. If the invocation omits it, use the newest single-step `_PLAN_` file under `docs/agents/dev` whose LOOP is missing or unfinished, and name it in the first line. With no such plan, route to `plan-dev`.
+- **Plan path** (required) — a `plan-dev` plan. If the invocation omits it, use the newest single-step `PLAN.md` under `$(git rev-parse --absolute-git-dir)/hwi/` whose `LOOP.md` is missing or unfinished, and name it in the first line. With no such plan, route to `plan-dev`.
 - **Mode** — `light` (default) | `full` | `noreview`. Frozen at preflight; **never changes mid-run**.
-- Multi-steps **main** plans are refused. Run each `-STEP-N` sub-plan through its own loop, in dependency order.
+- Multi-steps **main** plans are refused. Run each `STEP-N/PLAN.md` sub-plan through its own loop, in dependency order.
 
 | Signal | Mode |
 | --- | --- |
@@ -36,11 +36,11 @@ Two different modes named in one utterance → take the stricter one and say so.
 
 ## Preflight
 
-1. Read the plan end to end. Enforce frontmatter `PlanType: single-step` (a `-STEP-N` sub-plan qualifies) and both `## Acceptance Contract` and `## Authority Boundaries`. On any miss, **refuse the run** and route to `plan-dev`. The loop does not degrade gracefully around a thin plan — its termination predicates are written against the contract.
+1. Read the plan end to end. Enforce frontmatter `PlanType: single-step` (a `STEP-N` sub-plan qualifies) and both `## Acceptance Contract` and `## Authority Boundaries`. On any miss, **refuse the run** and route to `plan-dev`. The loop does not degrade gracefully around a thin plan — its termination predicates are written against the contract.
 2. Read the **Loop budget** from `## Authority Boundaries`; default `3`.
 3. Snapshot `git status --short` — the pre-existing-change baseline the loop must preserve, and the reference for spotting hook-driven tree changes.
 4. **Prepare once**: run `$HOME/.agents/scripts/detect-commands.sh`, and `$HOME/.agents/scripts/resolve-scope.sh` when TESTING or REVIEWING is ahead. Put the JSON in every executor brief so no persona rediscovers commands or scope cold.
-5. Resolve Mode and the LOOP file (`docs/agents/dev/{plan stem, _PLAN_ → _LOOP_}.md`, per [references/loop-state.md](references/loop-state.md)):
+5. Resolve Mode and the LOOP file (`LOOP.md` beside the plan, per [references/loop-state.md](references/loop-state.md)):
    - **Existing LOOP** — resume. Trust the file's `Mode:` and the last round's `Next` over memory and over a new utterance. A new utterance naming a *different* mode → keep the file's mode for this run, say so, and note that a fresh LOOP is the way to change it.
    - **No LOOP yet** — resolve Mode from the invocation, create the file with that `Mode:`, start at IMPLEMENTING.
 
