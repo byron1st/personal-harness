@@ -77,10 +77,8 @@ personal-harness/
 | `ctx7` | AGENTS.md context7 룰 + `scripts/setup-ctx7.sh` | 라이브러리/프레임워크 공식 문서 fetch | `npm install -g ctx7` 후 `ctx7 login`(또는 `CONTEXT7_API_KEY` 설정) |
 | `codegraph` | AGENTS.md CodeGraph 룰 + `setup-initial-repo` | 코드 인텔리전스 인덱스, `setup-initial-repo`가 새 저장소에서 `codegraph init` 실행 | `npm install -g @colbymchenry/codegraph` |
 | `gh` | `commit-code`(personal PR 경로), `setup-initial-repo`(personal 원격 생성) | GitHub PR 생성/업데이트, 개인 private repo 자동 생성 | `brew install gh` 후 `gh auth login` |
-| `glab` | `commit-code`(work MR 경로), `notion-daily-briefing` | GitLab MR 생성/업데이트, 어제 요약용 MR·커밋 읽기 전용 검색 | `brew install glab` 후 `glab auth login` |
+| `glab` | `commit-code`(work MR 경로) | GitLab MR 생성/업데이트 | `brew install glab` 후 `glab auth login` |
 | `gcx` | `loki-log-search` | Grafana Loki 로그 조회용 `gcx api` passthrough | `gcx` 배포본 설치 후 `gcx config current-context`로 컨텍스트 구성 |
-| `acli` | `notion-daily-briefing` | Jira 티켓 조회(search/view/comment list)용 Atlassian CLI (읽기 전용) | `brew tap atlassian/homebrew-acli && brew install acli` 후 `acli jira auth login --web` |
-| `ntn` | `notion-daily-briefing`, `notion-cli` | Daily Note 조회·생성·markdown 수정용 Notion CLI | `curl -fsSL https://ntn.dev \| bash` 후 `ntn login` |
 | Cursor 2.4+ | Cursor 변형 전체 | 서브에이전트 `model`·`readonly` 프론트매터, Agent Skills, `hooks.json`(`subagentStart` 포함) | Cursor 앱 업데이트 |
 | `grok` (Grok Build 0.2+) | Grok 변형 전체 | `~/.grok/{agents,skills,hooks,scripts,rules}`, SuperGrok 구독 권장 | [Grok Build CLI 설치](https://x.ai/cli) 후 `grok login` |
 
@@ -124,19 +122,9 @@ hooks = false
 sessions = false
 ```
 
-### 환경변수
+### 레포 설정
 
-Skills 실행에 필요한 환경변수 목록. 각 Agent 의 환경변수 설정에 등록되어 있어야 한다 (예: Claude Code 의 settings.json 파일 내 `env` 설정 또는 Codex 의 config.toml 파일 내 `shell_environment_policy` 항목의 `set` 설정)
-
-- `PERSONAL_GIT_EMAIL`: 개인 저장소 커밋 시 사용할 Git 이메일
-- `PERSONAL_GIT_NAME`: 개인 저장소 커밋 시 사용할 Git 이름
-- `WORK_GIT_EMAIL`: 회사 저장소 커밋 시 사용할 Git 이메일
-- `WORK_GIT_NAME`: 회사 저장소 커밋 시 사용할 Git 이름
-- `WORK_GITLAB_HOST`: 회사 GitLab 호스트 주소 (저장소 구분에 사용, `notion-daily-briefing`의 `glab --hostname`도 이 값에서 도출)
-- `WORK_GITLAB_USERNAME`: 회사 GitLab 사용자명 (MR 생성 시 --assignee 옵션에 사용)
-- `WORK_GITLAB_DEFAULT_REVIEWERS`: 회사 GitLab 기본 리뷰어 (MR 생성 시 --reviewer 옵션에 사용)
-- `NOTION_DAILY_NOTES_DS_ID`: Notion Daily Notes 데이터 소스 ID (`notion-daily-briefing`)
-- `NOTION_DAILY_NOTE_TEMPLATE_ID`: Notion Daily Note 템플릿 ID (`notion-daily-briefing`)
+환경변수는 없다. 각 레포가 자기 타입(`work` / `personal`), 커밋 identity, work라면 GitLab username과 기본 리뷰어를 `~/.agents/scripts/repo-config.sh`로 로컬 git config에 기록한다. 기록이 없으면 에이전트가 한 번 묻고 기록하며, 타입을 추론하지 않는다. 키 목록은 [AGENTS.md → Repository Settings](AGENTS.md#repository-settings)를 본다.
 
 ## Development
 
@@ -214,13 +202,6 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | `learn-from-manual-edits` | 에이전트 작성 코드 위의 사용자 수동 편집에서 일반 선호를 추론해 컨벤션으로 기록 | CLAUDE.md/AGENTS.md 컨벤션 섹션 |
 | `chat-summary` | 대화 내용을 vault 기존 category/tag 어휘로 정리한 자기완결 Obsidian 노트(YAML frontmatter + 본문)로 작성 | Obsidian 노트 (.md) |
 | `loki-log-search` | Grafana Loki 로그를 `gcx api` 경유로 조회 | 없음 (채팅 보고) |
-| `notion-daily-briefing` | 오늘 Notion Daily Note를 확인·생성(템플릿)하고, `acli`로 내게 할당된 Done 아닌 Jira 티켓을 읽기 전용으로 요약해 "아침 브리핑" 섹션에 작성하고, 어제의 Jira 코멘트와 GitLab MR·커밋(`glab`, 읽기 전용)을 파란 콜아웃으로 정리하고, 전날(월요일이면 지난 금요일) 노트의 "할 일" 섹션을 오늘 노트에 그대로 복사 | 오늘 Notion Daily Note |
-
-**외부 (공식, `skills/`에 vendoring하지 않음):** `apply-to.sh`가 [`EXTERNAL_SKILLS`](scripts/install-shared.sh)를 `npx skills add`로 설치한다.
-
-| 스킬 | 출처 | 설명 |
-| --- | --- | --- |
-| `notion-cli` | `makenotion/skills` (Notion 공식) | Notion CLI(`ntn`)로 Notion API 호출, worker 배포, 파일 업로드 |
 
 ### Custom Agents
 
@@ -248,8 +229,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 | 훅 | 시점 | 역할 |
 | --- | --- | --- |
-| `session-context.sh` | 세션 시작 | `WORK_GITLAB_HOST`·origin remote로 work/personal repo 판별 후 세션 컨텍스트 주입 |
-| `git-identity-guard.sh` | Bash 실행 전 | 커밋 시 git identity(이름/이메일)가 repo 유형에 맞는지 검증 |
+| `session-context.sh` | 세션 시작 | 레포에 기록된 설정(`repo-config.sh get`)을 주입하고, 기록이 없으면 사용자에게 물으라고 안내 |
 | `enforce-rg.sh` | Bash 실행 전 | 코드 검색에 재귀 `grep` 대신 `rg` 강제 |
 | `enforce-fd.sh` | Bash 실행 전 | 파일/경로 검색에 `find` 대신 `fd` 강제 |
 | `auto-format.sh` | 파일 편집 후 | 프로젝트 Makefile의 `fmt`/`format` 타겟 실행 |
@@ -265,6 +245,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | --- | --- | --- |
 | `detect-commands.sh` | `implement-dev` · `test-dev` · `fix-dev` | `Makefile` 타겟과 `package.json` 스크립트에서 lint/format/test/build/mutation/e2e 커맨드를 JSON으로. 산문에만 있는 것은 `null` — 그건 호출자가 직접 읽는다 |
 | `resolve-scope.sh` | `test-dev` · `review-code` | diff 범위, 변경 파일 절대경로, 관여 언어를 JSON 한 덩어리로 |
+| `repo-config.sh` | 세션 훅 · `commit-code` · `setup-initial-repo` · `plan-dev` | `get`: 이 레포에 기록된 설정을 JSON으로 (추론하지 않음), `set`: 레포 타입·커밋 identity·GitLab 옵션을 로컬 git config에 기록 |
 
 소비 스킬은 `$HOME/.agents/scripts/…`를 문자 그대로 호출한다. 스크립트가 스킬 폴더 밖에 있어 `${CLAUDE_SKILL_DIR}` 치환을 쓸 수 없기 때문이며, `$HOME`은 리터럴로 남고 셸이 실행 시점에 확장한다. Claude 인스톨러는 두 Bash allow를 `~/.claude/settings.json` `permissions.allow`에 배열을 통째 교체하지 않고 append한다. `hooks/claude/settings.json`에는 `permissions`가 없다.
 
@@ -341,7 +322,7 @@ Claude는 `model`·`effort` 두 필드를 쓴다. **Codex**는 TOML `model` + `m
 
 ### apply-to.sh
 
-에이전트 이름을 인자로 받아 해당 설치 스크립트만 순차 실행하는 공통 진입점이다. 플랫폼별 설치 전에 harness 소유 이름을 `~/.agents/skills`에서 지운 뒤 `skills/<name>/`을 한 번만 복사한다 (호스트 공용). 이어서 `EXTERNAL_SKILLS`(`scripts/install-shared.sh`)의 외부 스킬을 `npx skills add <source> --skill <name> -g -a universal -y`로 설치한다(네트워크 필요). `apply-to-claude.sh`가 하네스 스킬처럼 `~/.claude/skills`에서 심링크한다.
+에이전트 이름을 인자로 받아 해당 설치 스크립트만 순차 실행하는 공통 진입점이다. 플랫폼별 설치 전에 harness 소유 이름을 `~/.agents/skills`에서 지운 뒤 `skills/<name>/`을 한 번만 복사한다 (호스트 공용). `RETIRED_SKILLS`에 있는 이름도 지워서, 하네스가 더 이상 내보내지 않는 스킬이 로드되지 않게 한다.
 
 ```bash
 scripts/apply-to.sh claude

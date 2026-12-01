@@ -58,8 +58,9 @@ Ask the user to choose "Personal" or "Work". The answer drives:
 
 - Which git `user.email` and `user.name` to set
 - Whether the skill may auto-create a remote with `gh` (only allowed for personal repos)
+- For work: the GitLab username and default reviewers `commit-code` uses when it opens an MR
 
-Once the context is known, ask for the email and name to use. Show the values you intend to set and require explicit confirmation before applying them. Never reuse identities from another machine or session — always confirm.
+Once the type is known, ask for the name and email, and for work also the GitLab username and default reviewers (may be none). Show the values you intend to set and require explicit confirmation before applying them. Never reuse identities from another machine or session — always confirm.
 
 ### Step 5: Initialize git and apply local config
 
@@ -69,14 +70,14 @@ Check whether the working directory is a git repository:
 git rev-parse --git-dir 2>/dev/null
 ```
 
-If the command fails, run `git init`. Then apply the identity **locally** (not globally) so other repos on the machine are unaffected:
+If the command fails, run `git init`. Then record the Step 4 answers **locally** (not globally) so other repos on the machine are unaffected. One script writes all of them, so `commit-code` and the session hook read the same values later:
 
 ```bash
-git config user.email "<email>"
-git config user.name "<name>"
+$HOME/.agents/scripts/repo-config.sh set --type <work|personal> --name "<name>" --email "<email>" \
+  [--gitlab-username "<user>" --gitlab-reviewers "<a,b>"]
 ```
 
-Verify with `git config --local --list | grep user`.
+Verify with `$HOME/.agents/scripts/repo-config.sh get`: `configured` must be `true`.
 
 ### Step 6: Set up the remote origin
 

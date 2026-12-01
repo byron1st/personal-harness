@@ -50,7 +50,7 @@ Each skill can be used standalone; typically the output of the previous skill (p
 
 ### Skills
 
-Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKILL.md` for the full contract. Install lives in `~/.agents/skills`; Claude uses per-skill symlinks from `~/.claude/skills`. Third-party skills are not vendored: `EXTERNAL_SKILLS` in `scripts/install-shared.sh` lists them and `apply-to.sh` installs them into `~/.agents/skills` via `npx skills add` — currently the official Notion `notion-cli` (`makenotion/skills`).
+Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKILL.md` for the full contract. Install lives in `~/.agents/skills`; Claude uses per-skill symlinks from `~/.claude/skills`.
 
 **Core Development Process:**
 
@@ -91,8 +91,7 @@ Hook definitions and scripts under `hooks/<platform>/`. Common shell hooks (`hoo
 
 | Hook | When | Role |
 | --- | --- | --- |
-| `session-context.sh` | Session start | Classifies the repo as work/personal via `WORK_GITLAB_HOST` + origin remote and injects session context |
-| `git-identity-guard.sh` | Before Bash | Verifies git identity at commit time |
+| `session-context.sh` | Session start | Injects the repository's recorded settings (`repo-config.sh get`), or tells the agent to ask the user when none are recorded |
 | `enforce-rg.sh` | Before Bash | Enforces `rg` over recursive `grep` |
 | `enforce-fd.sh` | Before Bash | Enforces `fd` over `find` |
 | `auto-format.sh` | After file edits | Runs the project Makefile's `fmt`/`format` target |
@@ -108,8 +107,9 @@ Platform-specific config files: Claude Code uses the `hooks` block in `settings.
 | --- | --- | --- |
 | `detect-commands.sh` | `implement-dev` · `test-dev` · `fix-dev` | lint/format/test/build/mutation/e2e commands from `Makefile` targets and `package.json` scripts, as JSON. `null` for anything only named in prose — the caller reads that itself |
 | `resolve-scope.sh` | `test-dev` · `review-code` | diff range, changed-file absolute paths, and languages involved, as JSON |
+| `repo-config.sh` | session hooks · `commit-code` · `setup-initial-repo` · `plan-dev` | `get`: this repository's recorded settings as JSON (never inferred); `set`: records the repo type, commit identity, and GitLab options in the local git config |
 
-Consumers call them by literal `$HOME/.agents/scripts/…`. `${CLAUDE_SKILL_DIR}` is unavailable here because the scripts live outside any skill folder; `$HOME` stays literal and the shell expands it at run time. Claude's installer appends the two Bash allows to `~/.claude/settings.json` `permissions.allow` without replacing the array. `hooks/claude/settings.json` has no `permissions` key.
+Consumers call them by literal `$HOME/.agents/scripts/…`. `${CLAUDE_SKILL_DIR}` is unavailable here because the scripts live outside any skill folder; `$HOME` stays literal and the shell expands it at run time. Claude's installer appends the script Bash allows to `~/.claude/settings.json` `permissions.allow` without replacing the array. `hooks/claude/settings.json` has no `permissions` key.
 
 ## Model Tier
 
@@ -154,15 +154,15 @@ This applies to `full` too, four axes and all — every reviewer's model is pinn
 
 **Grok Build has no env-wide subagent model override like Claude's.** Agent frontmatter `model` + `effort` is the pin; `[subagents.models]` is optional and this harness does not use it as a second source of truth. `SubagentStart` is non-blocking, so there is no Cursor-style pin guard in the default hook set.
 
-## Environment Variables
+## Repository Settings
 
-Skills and hooks read these from the host agent's env configuration (Claude Code `settings.json` `env`, Codex `config.toml` `shell_environment_policy.set`):
+Each repository records its own settings in its **local git config**, so no environment variables are needed. `scripts/runtime/repo-config.sh` is the only reader and writer.
 
-| Variable | Purpose |
+| Key | Purpose |
 | --- | --- |
-| `PERSONAL_GIT_EMAIL` / `PERSONAL_GIT_NAME` | Git identity for personal-repo commits |
-| `WORK_GIT_EMAIL` / `WORK_GIT_NAME` | Git identity for work-repo commits |
-| `WORK_GITLAB_HOST` | Work GitLab host; drives work/personal repo classification; `notion-daily-briefing` derives its `glab --hostname` from it |
-| `WORK_GITLAB_USERNAME` | `--assignee` when creating MRs |
-| `WORK_GITLAB_DEFAULT_REVIEWERS` | `--reviewer` when creating MRs |
-| `NOTION_DAILY_NOTES_DS_ID` / `NOTION_DAILY_NOTE_TEMPLATE_ID` | Daily Notes data source and Daily Note template used by `notion-daily-briefing` |
+| `harness.repoType` | `work` or `personal`. Never inferred from the remote or history |
+| `user.name` / `user.email` | Commit identity for this repository |
+| `harness.gitlabUsername` | Work only: `--assignee` when `commit-code` opens an MR |
+| `harness.gitlabReviewers` | Work only: comma-separated `--reviewer` list (may be empty) |
+
+When a repository has no settings, or the directory is not a git repository, the agent asks the user instead of guessing: `commit-code` asks once before the first commit and records the answers, and `setup-initial-repo` records them when it creates a repository. Worktrees share the repository's config. Work repositories also reject pushes whose commit messages lack a Jira key on the server side, so a misclassified repository cannot land unticketed commits.

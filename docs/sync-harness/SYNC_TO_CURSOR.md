@@ -119,7 +119,7 @@ Claude의 `tools: Read, Grep, Glob, Bash`는 Cursor에서 `readonly: true` 하�
 
 ### Port the three blocking hooks with a tool_name guard
 
-`enforce-rg.sh` · `enforce-fd.sh` · `git-identity-guard.sh`는 **jq 경로까지 무수정**이다. Cursor의 `preToolUse`도 `tool_name` · `tool_input.command` · `cwd`를 준다. 두 가지만 바꾼다:
+`enforce-rg.sh` · `enforce-fd.sh`는 **jq 경로까지 무수정**이다. Cursor의 `preToolUse`도 `tool_name` · `tool_input.command` · `cwd`를 준다. 두 가지만 바꾼다:
 
 1. **맨 앞에 tool 가드 한 줄.** `matcher`는 `preToolUse`에서는 tool 이름을, 다른 이벤트에서는 명령 문자열을 대상으로 하므로, 스크립트 안에서 검사하면 이 모호함이 사라진다.
    ```bash

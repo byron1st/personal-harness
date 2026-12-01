@@ -12,7 +12,6 @@ HARNESS_SKILLS=(
   implement-dev
   learn-from-manual-edits
   loki-log-search
-  notion-daily-briefing
   plan-dev
   review-code
   setup-initial-repo
@@ -23,16 +22,14 @@ HARNESS_SKILLS=(
 # Removed from the harness. Deleted from install targets so old copies stop loading.
 RETIRED_SKILLS=(
   application-research-sync
-)
-
-# Third-party skills installed via `npx skills add` as "<source>|<skill>".
-EXTERNAL_SKILLS=(
-  'makenotion/skills|notion-cli'
+  notion-cli
+  notion-daily-briefing
 )
 
 CLAUDE_SCRIPT_ALLOWS=(
   'Bash($HOME/.agents/scripts/detect-commands.sh *)'
   'Bash($HOME/.agents/scripts/resolve-scope.sh *)'
+  'Bash($HOME/.agents/scripts/repo-config.sh *)'
 )
 
 install_shared_skills() {
@@ -55,14 +52,6 @@ install_shared_skills() {
       echo "Error: missing repo skill ${repo_skills}/${name}" >&2
       return 1
     fi
-  done
-}
-
-# `-g -a universal` installs into ~/.agents/skills (the other agents read it natively).
-install_external_skills() {
-  local entry
-  for entry in "${EXTERNAL_SKILLS[@]}"; do
-    npx --yes skills add "${entry%%|*}" --skill "${entry##*|}" -g -a universal -y
   done
 }
 
@@ -95,7 +84,7 @@ link_claude_harness_skills() {
   for name in "${RETIRED_SKILLS[@]}"; do
     rm -rf "${claude_skills}/${name}"
   done
-  for name in "${HARNESS_SKILLS[@]}" "${EXTERNAL_SKILLS[@]##*|}"; do
+  for name in "${HARNESS_SKILLS[@]}"; do
     local link="${claude_skills}/${name}"
     local target="${agents_skills}/${name}"
     rm -rf "${link}"

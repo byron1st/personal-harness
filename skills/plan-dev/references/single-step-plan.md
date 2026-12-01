@@ -9,7 +9,7 @@ Structure below is enforced. **Order matters**: the approval surface — `## Non
 The plan is `PLAN.md` inside its run directory, `{git-dir}/hwi/{timestamp}_{Jira ticket number}_{title}/` (see `plan-dev` SKILL.md → Artifacts).
 
 - `{timestamp}` — local time, `YYYYMMDDHHMMSS`.
-- `{Jira ticket number}` — from the current branch via `[A-Z]+-[0-9]+`. If absent, ask, unless the user confirms `NO-JIRA`. **Shortcut**: when the SessionStart context says `repo_type: personal` and the branch has no Jira key, propose `NO-JIRA` as the default and skip the question.
+- `{Jira ticket number}` — from the current branch via `[A-Z]+-[0-9]+`. If absent, ask, unless the user confirms `NO-JIRA`. **Shortcut**: when `$HOME/.agents/scripts/repo-config.sh get` reports `repo_type: personal` and the branch has no Jira key, use `NO-JIRA` without asking. When the repository type is not recorded, do not guess it; ask for the Jira key or `NO-JIRA`.
 - `{title}` — short, hyphenated, no spaces. e.g. `refactor-service-layer-to-resolve-cycle-dependencies`.
 
 Example: `.git/hwi/20260622153045_BLC-692_refactor-service-layer/PLAN.md`

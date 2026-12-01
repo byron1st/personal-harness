@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# sessionStart hook: classify the repository as personal or work, and inject
-# that plus the global harness instructions as session-scoped context.
+# sessionStart hook: inject this repository's recorded harness settings plus
+# the global harness instructions as session-scoped context. Never infers the
+# repo type; unrecorded settings tell the agent to ask the user.
 #
 # Two differences from the Claude variant:
 #   1. sessionStart has no `cwd`; the repo root comes from `workspace_roots[0]`.
@@ -9,8 +10,7 @@
 #      does, and appends it to additional_context. That is what gives Cursor
 #      the equivalent of ~/.claude/CLAUDE.md.
 #
-# Env vars used: WORK_GITLAB_HOST, WORK_GIT_EMAIL, WORK_GIT_NAME,
-#                PERSONAL_GIT_EMAIL, PERSONAL_GIT_NAME
+# Reads settings through ~/.agents/scripts/repo-config.sh.
 # Requires: jq, git
 set -euo pipefail
 
@@ -27,53 +27,42 @@ emit() {
 }
 
 if [[ -z "$cwd" ]]; then
-  # No workspace: the repo classification is meaningless, but the global
+  # No workspace: repository settings do not apply, but the global
   # instructions still apply.
   [[ -n "$global_instructions" ]] && emit "$global_instructions"
   exit 0
 fi
 
-remote=""
 branch=""
-actual_email=""
 if git -C "$cwd" rev-parse --git-dir >/dev/null 2>&1; then
-  remote=$(git -C "$cwd" remote get-url origin 2>/dev/null || echo "")
   branch=$(git -C "$cwd" branch --show-current 2>/dev/null || echo "")
-  actual_email=$(git -C "$cwd" config user.email 2>/dev/null || echo "")
 fi
 
-repo_type="personal"
-classification_rule="origin remote did not match WORK_GITLAB_HOST"
-if [[ -n "${WORK_GITLAB_HOST:-}" && "$remote" == *"$WORK_GITLAB_HOST"* ]]; then
-  repo_type="work"
-  classification_rule="origin remote matched WORK_GITLAB_HOST"
-elif [[ -z "$remote" ]]; then
-  classification_rule="no origin remote; defaulted to personal"
-elif [[ -z "${WORK_GITLAB_HOST:-}" ]]; then
-  classification_rule="WORK_GITLAB_HOST unset; defaulted to personal"
-fi
+settings=$("$HOME/.agents/scripts/repo-config.sh" get "$cwd" 2>/dev/null || echo '{"git":false,"configured":false,"missing":["repo-config.sh"]}')
+is_git=$(echo "$settings" | jq -r '.git')
+configured=$(echo "$settings" | jq -r '.configured')
+repo_type=$(echo "$settings" | jq -r '.repo_type // "unknown"')
 
-if [[ "$repo_type" == "work" ]]; then
-  expected_email="${WORK_GIT_EMAIL:-}"
-  expected_name="${WORK_GIT_NAME:-}"
-else
-  expected_email="${PERSONAL_GIT_EMAIL:-}"
-  expected_name="${PERSONAL_GIT_NAME:-}"
-fi
-
-context=$(cat <<EOF
-Session repository classification:
+if [[ "$configured" == "true" ]]; then
+  identity=$(echo "$settings" | jq -r '"\(.user_name) <\(.user_email)>"')
+  gitlab=""
+  if [[ "$repo_type" == "work" ]]; then
+    gitlab=$(echo "$settings" | jq -r '"\n- GitLab username: \(.gitlab_username)\n- GitLab default reviewers: \(.gitlab_reviewers // "none")"')
+  fi
+  context="Repository settings (from this repository's local git config):
 - repo_type: ${repo_type}
-- cwd: ${cwd}
-- origin: ${remote:-<none>}
-- branch: ${branch:-<none>}
-- classification_rule: ${classification_rule}
-- expected_commit_identity: ${expected_name:-<unset>} <${expected_email:-<unset>}>
-- current_git_email: ${actual_email:-<unset>}
+- commit identity: ${identity}
+- branch: ${branch:-<none>}${gitlab}
 
-Use repo_type as session-scoped context. If you have not already done so, mention once to the user near the start of the session that this repository was detected as ${repo_type}. When committing or using commit-code, follow the ${repo_type} path: verify git user.name and user.email against the expected ${repo_type} identity, extract a Jira key from the branch only for work repositories, and do not push unless the user explicitly asks or the commit-code run is opening a PR/MR (that path implies push).
-EOF
-)
+Follow the ${repo_type} path when committing or opening a PR/MR. Do not push unless the user asks or a PR/MR is being opened."
+elif [[ "$is_git" == "true" ]]; then
+  missing=$(echo "$settings" | jq -r '.missing | join(", ")')
+  context="Repository settings: not configured (missing: ${missing}).
+Do not infer whether this is a work or personal repository. Before the first commit, or anything else that depends on the repository type, ask the user once for: repository type (work or personal), git user.name, user.email, and for work also their GitLab username and default reviewers. Record the answers with:
+  \$HOME/.agents/scripts/repo-config.sh set --type <work|personal> --name <name> --email <email> [--gitlab-username <user> --gitlab-reviewers <a,b>]"
+else
+  context="Not a git repository. Repository settings do not apply; if something needs the repository type, ask the user instead of inferring it."
+fi
 
 if [[ -n "$global_instructions" ]]; then
   context="${context}

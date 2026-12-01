@@ -5,7 +5,6 @@
       { "command": "$HOME/.cursor/hooks/session-context.sh" }
     ],
     "preToolUse": [
-      { "command": "$HOME/.cursor/hooks/git-identity-guard.sh" },
       { "command": "$HOME/.cursor/hooks/enforce-rg.sh" },
       { "command": "$HOME/.cursor/hooks/enforce-fd.sh" }
     ],

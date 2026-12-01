@@ -17,10 +17,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.codex/hooks/git-identity-guard.sh"
-          },
-          {
-            "type": "command",
             "command": "$HOME/.codex/hooks/enforce-rg.sh"
           },
           {

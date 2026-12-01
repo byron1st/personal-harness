@@ -14,9 +14,11 @@ Commit the current modified files. Open a PR/MR **only** when the invocation ask
 
 An utterance both asking for and forbidding a PR/MR → ask. Pushing without a PR/MR is still fine when the user clearly asked to push; that is not a PR/MR.
 
-## Repository type
+## Repository settings
 
-Take it from the SessionStart hook's context: `repo_type: work` or `repo_type: personal`. **Do not reclassify from the origin URL inside this skill.** If the session context is missing, classify the repository the same way the hook does: **work** when `git remote get-url origin` contains `$WORK_GITLAB_HOST`, **personal** otherwise (including no origin or an unset `$WORK_GITLAB_HOST`). Say which one you used. Subagents and hosts that ignore SessionStart output never receive the context, so its absence is not an error.
+Run `$HOME/.agents/scripts/repo-config.sh` `get` first. It reads the repository's local git config: `repo_type` (`work` or `personal`), the commit identity (`user.name`, `user.email`), and for work the GitLab username and default reviewers. Never infer the repository type from the remote, the history, or anything else.
+
+When `configured` is false, ask the user once, in one question, for everything in `missing`: the repository type, `user.name`, `user.email`, and for work also their GitLab username and default reviewers (may be none). Record the answers with `$HOME/.agents/scripts/repo-config.sh` `set --type … --name … --email … [--gitlab-username … --gitlab-reviewers …]`, then continue. Asking here is expected: these are facts about the user that no run can settle, and they are recorded so the question never comes back for this repository.
 
 ## Flow
 
@@ -26,7 +28,7 @@ Take it from the SessionStart hook's context: `repo_type: work` or `repo_type: p
 
 ## Commit
 
-**Verify the committer identity first** — work repositories commit as `$WORK_GIT_EMAIL` / `$WORK_GIT_NAME`, personal ones as `$PERSONAL_GIT_EMAIL` / `$PERSONAL_GIT_NAME`.
+The commit identity is the repository's local `user.name` / `user.email`, recorded with the settings above. Do not override it per commit.
 
 **Work repositories only**: extract the Jira ticket from the branch name via `[A-Z]+-[0-9]+`. If it cannot be extracted, ask for it.
 

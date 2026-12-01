@@ -17,10 +17,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.grok/hooks/git-identity-guard.sh"
-          },
-          {
-            "type": "command",
             "command": "$HOME/.grok/hooks/enforce-rg.sh"
           },
           {

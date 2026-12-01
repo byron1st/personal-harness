@@ -21,8 +21,9 @@ Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, 
 - **Tests** come from a context that did not write the code (`test-dev` through the `tester` persona).
 - **Review** → `review-code`, two axes by default; all four when the change touches authn/authz, secrets, concurrency, or partial-failure paths.
 - **Working files** (plans, research, IMPL reports, LOOP state) live in a run directory inside the git dir (`plan-dev` → Artifacts), never in the working tree. They are for agents, not readers: what is worth keeping goes into the commit body, and the directory is deleted when the work lands. A file goes into the repository only when the user asks.
+- **Repository settings** (work or personal, commit identity, GitLab options) are recorded per repository in its local git config. Never infer them. When they are missing, `commit-code` asks the user once and records the answers; that is one of the few questions this mode asks.
 - **Commits** → `commit-code`, commit-only. Push, PR, or MR only when the request asks for it.
-- **Library or API details** → Context7, per the global instructions. **Work tools** (Loki logs, Notion, Jira, GitLab) → the matching harness skill.
+- **Library or API details** → Context7, per the global instructions. **Work tools** (Loki logs, Jira, GitLab) → the matching harness skill.
 
 ## Principles
 
@@ -37,7 +38,7 @@ The global instructions own Simplicity First and Surgical Changes. These four co
 
 **Just do it.** Edits, retries, fix rounds, triage, test additions, throwaway probes, branch creation, local commits on a non-default branch, and running a stage in-session when its persona cannot start all proceed without asking.
 
-**Always stop and report** before a direction change (goal, approach, `## Key decisions`, `## Non-goals` of the plan), data deletion, a force-push or a push to a shared branch, a deploy, or a write outside the run that the request did not ask for (Jira, Notion, chat, MR comments). Also stop at a genuine dead end, and say what was tried.
+**Always stop and report** before a direction change (goal, approach, `## Key decisions`, `## Non-goals` of the plan), data deletion, a force-push or a push to a shared branch, a deploy, or a write outside the run that the request did not ask for (Jira, chat, MR comments). Also stop at a genuine dead end, and say what was tried.
 
 **Session overrides.** "멈추지 마", "끝까지 해", "don't stop" → treat a plateau as a reason to change approach, not to stop. The stop list above still holds.
 

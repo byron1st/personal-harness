@@ -77,10 +77,8 @@ These CLI tools must be on PATH for this harness's skills, hooks, and install sc
 | `ctx7` | AGENTS.md context7 rule + `scripts/setup-ctx7.sh` | fetch official library/framework docs | `npm install -g ctx7` then `ctx7 login` (or set `CONTEXT7_API_KEY`) |
 | `codegraph` | AGENTS.md CodeGraph rule + `setup-initial-repo` | code-intelligence index; `setup-initial-repo` runs `codegraph init` on new repos | `npx @colbymchenry/codegraph` |
 | `gh` | `commit-code` (personal PR path), `setup-initial-repo` (personal remote create) | create/update GitHub PRs, auto-create personal private repos | `brew install gh` then `gh auth login` |
-| `glab` | `commit-code` (work MR path), `notion-daily-briefing` | create/update GitLab MRs; read-only MR/commit search for the yesterday recap | `brew install glab` then `glab auth login` |
+| `glab` | `commit-code` (work MR path) | create/update GitLab MRs | `brew install glab` then `glab auth login` |
 | `gcx` | `loki-log-search` | Grafana Loki log lookup via `gcx api` passthrough | install a `gcx` distribution, then configure context with `gcx config current-context` |
-| `acli` | `notion-daily-briefing` | Atlassian CLI for read-only Jira ticket search/view/comment list | `brew tap atlassian/homebrew-acli && brew install acli` then `acli jira auth login --web` |
-| `ntn` | `notion-daily-briefing`, `notion-cli` | Notion CLI for the Daily Note query/create/markdown update | `curl -fsSL https://ntn.dev \| bash` then `ntn login` |
 | Cursor 2.4+ | entire Cursor variant | subagent `model`/`readonly` frontmatter, Agent Skills, `hooks.json` (including `subagentStart`) | update the Cursor app |
 | `grok` (Grok Build 0.2+) | entire Grok variant | `~/.grok/{agents,skills,hooks,scripts,rules}`; SuperGrok subscription recommended | [install Grok Build CLI](https://x.ai/cli) then `grok login` |
 
@@ -124,19 +122,9 @@ hooks = false
 sessions = false
 ```
 
-### Environment variables
+### Repository settings
 
-Environment variables the skills need. They must be registered in each agent's env config (for example Claude Code `settings.json` `env`, or Codex `config.toml` `shell_environment_policy.set`).
-
-- `PERSONAL_GIT_EMAIL`: Git email for personal-repo commits
-- `PERSONAL_GIT_NAME`: Git name for personal-repo commits
-- `WORK_GIT_EMAIL`: Git email for work-repo commits
-- `WORK_GIT_NAME`: Git name for work-repo commits
-- `WORK_GITLAB_HOST`: work GitLab host (used to classify repos; `notion-daily-briefing` derives its `glab --hostname` from it)
-- `WORK_GITLAB_USERNAME`: work GitLab username (`--assignee` when creating MRs)
-- `WORK_GITLAB_DEFAULT_REVIEWERS`: default work GitLab reviewers (`--reviewer` when creating MRs)
-- `NOTION_DAILY_NOTES_DS_ID`: Notion Daily Notes data source ID (`notion-daily-briefing`)
-- `NOTION_DAILY_NOTE_TEMPLATE_ID`: Notion Daily Note template ID (`notion-daily-briefing`)
+There are no environment variables. Each repository records its type (`work` / `personal`), commit identity, and for work its GitLab username and default reviewers in its local git config through `~/.agents/scripts/repo-config.sh`. When they are missing the agent asks once and records the answers; it never infers the type. See [AGENTS.md → Repository Settings](AGENTS.md#repository-settings) for the keys.
 
 ## Development
 
@@ -214,13 +202,6 @@ Each skill lives once under `skills/<name>/` and installs to `~/.agents/skills`.
 | `learn-from-manual-edits` | Infers general preferences from the user's manual edits on top of agent-written code and records them as conventions | CLAUDE.md/AGENTS.md convention sections |
 | `chat-summary` | Turns a conversation into a self-contained Obsidian note using the vault's existing category/tag vocabulary (YAML frontmatter + body) | Obsidian note (.md) |
 | `loki-log-search` | Queries Grafana Loki logs via `gcx api` | None (chat report) |
-| `notion-daily-briefing` | Ensures today's Notion Daily Note (from template), summarizes my not-Done Jira tickets via `acli` (read-only), and writes them into its "아침 브리핑" section, plus a blue callout recapping yesterday's Jira comments and GitLab MRs/commits (`glab`, read-only), and copies the previous note's "할 일" section (Friday's on a Monday) into today's | Today's Notion Daily Note |
-
-**External (official, not vendored in `skills/`):** installed by `apply-to.sh` from [`EXTERNAL_SKILLS`](scripts/install-shared.sh) via `npx skills add`.
-
-| Skill | Source | Description |
-| --- | --- | --- |
-| `notion-cli` | `makenotion/skills` (official Notion) | Uses the Notion CLI (`ntn`) for the Notion API, workers, and file uploads |
 
 ### Custom Agents
 
@@ -248,8 +229,7 @@ Hook definitions and scripts under `hooks/<platform>/`. Common shell hooks (`hoo
 
 | Hook | When | Role |
 | --- | --- | --- |
-| `session-context.sh` | Session start | Classifies the repo as work/personal via `WORK_GITLAB_HOST` and the origin remote, then injects session context |
-| `git-identity-guard.sh` | Before Bash | Verifies git identity (name/email) matches the repo type at commit time |
+| `session-context.sh` | Session start | Injects the repository's recorded settings (`repo-config.sh get`), or tells the agent to ask the user when none are recorded |
 | `enforce-rg.sh` | Before Bash | Forces `rg` instead of recursive `grep` for code search |
 | `enforce-fd.sh` | Before Bash | Forces `fd` instead of `find` for file/path search |
 | `auto-format.sh` | After file edits | Runs the project's Makefile `fmt`/`format` target |
@@ -265,8 +245,9 @@ Platform-specific config: Claude Code uses the `hooks` block in `hooks/claude/se
 | --- | --- | --- |
 | `detect-commands.sh` | `implement-dev` · `test-dev` · `fix-dev` | lint/format/test/build/mutation/e2e commands from `Makefile` targets and `package.json` scripts, as JSON. `null` for anything only named in prose — the caller reads that itself |
 | `resolve-scope.sh` | `test-dev` · `review-code` | diff range, changed-file absolute paths, and languages involved, as one JSON blob |
+| `repo-config.sh` | session hooks · `commit-code` · `setup-initial-repo` · `plan-dev` | `get`: this repository's recorded settings as JSON (never inferred); `set`: records the repo type, commit identity, and GitLab options in the local git config |
 
-Consumers call them by literal `$HOME/.agents/scripts/…`. `${CLAUDE_SKILL_DIR}` is unavailable here because the scripts live outside any skill folder; `$HOME` stays literal and the shell expands it at run time. Claude's installer appends the two Bash allows to `~/.claude/settings.json` `permissions.allow` without replacing the array. `hooks/claude/settings.json` has no `permissions` key.
+Consumers call them by literal `$HOME/.agents/scripts/…`. `${CLAUDE_SKILL_DIR}` is unavailable here because the scripts live outside any skill folder; `$HOME` stays literal and the shell expands it at run time. Claude's installer appends the script Bash allows to `~/.claude/settings.json` `permissions.allow` without replacing the array. `hooks/claude/settings.json` has no `permissions` key.
 
 ## Model Tier
 
@@ -341,7 +322,7 @@ This applies to `full` too — every reviewer's model is pinned on the agent fil
 
 ### apply-to.sh
 
-Common entry point: takes agent names as arguments and runs only those install scripts, in order. Before the per-agent installers, it deletes harness-owned names under `~/.agents/skills` and copies `skills/<name>/` there once (shared across hosts). It then installs third-party skills listed in `EXTERNAL_SKILLS` (`scripts/install-shared.sh`) with `npx skills add <source> --skill <name> -g -a universal -y` (network required); `apply-to-claude.sh` symlinks them from `~/.claude/skills` like the harness skills.
+Common entry point: takes agent names as arguments and runs only those install scripts, in order. Before the per-agent installers, it deletes harness-owned names under `~/.agents/skills` and copies `skills/<name>/` there once (shared across hosts). It also deletes the names listed in `RETIRED_SKILLS`, so skills the harness no longer ships stop loading.
 
 ```bash
 scripts/apply-to.sh claude

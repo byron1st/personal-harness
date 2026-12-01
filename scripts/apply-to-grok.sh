@@ -46,6 +46,7 @@ fi
 if [[ -d "${HOOKS_SOURCE_DIR}/hooks" ]]; then
   find "${HOOKS_DIR}" -maxdepth 1 -mindepth 1 \( -type f -o -type d \) ! -name '*.json' -exec rm -rf {} + 2>/dev/null || true
   # Install hook scripts into ~/.grok/hooks/ (same dir as harness.json)
+  rm -f "${HOOKS_DIR}/git-identity-guard.sh"  # retired; this dir is not wiped because other tools share it
   find "${HOOKS_SOURCE_DIR}/hooks" -maxdepth 1 -mindepth 1 -exec cp -rp {} "${HOOKS_DIR}/" \;
   hooks_count=$(find "${HOOKS_DIR}" -maxdepth 1 -mindepth 1 -type f -name '*.sh' | wc -l | tr -d ' ')
   hooks_status="✓ installed"
