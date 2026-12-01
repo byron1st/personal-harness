@@ -214,6 +214,32 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | `correct` | 반복되는 실수 유형을 불가능하게 만든다. 아키텍처, 타입, 고칠 방법을 알려주는 린트, 테스트 순으로 시도하고 문서는 마지막. 새 검사가 실제 과거 실수에서 실패하는지 증명 | 반복된 교정 시 `hwi-mode` · 반복된 컨벤션 시 `learn-from-manual-edits` · `figure-it-out` E단계 · `reflect` Backlog | 커밋 · 지침 파일의 `## Enforced Rules` 표 |
 | `reflect` | 세션(과 실행 디렉터리)에서 오래갈 교훈을 뽑아 하니스 스킬·에이전트·verify 스킬 수정으로 연결하고, 승인 후 하니스 소스를 고친다 | 사용자가 호출. `~/.agents/harness-source`로 체크아웃 위치를 찾음 | 하니스 레포의 `reflect/<date>` 브랜치 커밋 |
 
+**원칙(Principles):** 원칙 하나당 스킬 하나이고 이름으로 읽는다. `hwi-mode`의 Principles 섹션이 상황별로 원칙을 연결하고, `worker.md`가 모든 에이전트에게 브리프에 적힌 원칙을 읽게 하며, 전역 지침은 앞의 두 원칙만 요약해 둔다. Simplicity First는 pstack의 laziness protocol을 흡수했다.
+
+| 원칙 | 적용 상황 |
+| --- | --- |
+| `principle-simplicity-first` | 모든 변경: 최소 코드, 최소 diff, 결정은 한 곳에 |
+| `principle-surgical-changes` | 기존 코드 수정: 요청에 필요한 곳만 건드림 |
+| `principle-prove-it-works` | 완료 선언 전: 실제 산출물로 검증 |
+| `principle-fix-root-causes` | 디버깅: 시스템이 처음 잘못된 곳에서 고침 |
+| `principle-fresh-eyes-judge` | 모든 검증: 코드를 쓰지 않은 컨텍스트가 판정 |
+| `principle-never-block-on-the-human` | 되돌릴 수 있는 일: 결정하고 진행하고 기록 |
+| `principle-foundational-thinking` | 타입·데이터 형태 결정, 기능보다 스캐폴드 먼저 |
+| `principle-model-the-domain` | 분기·상태가 많은 로직: 도메인을 자료구조로 표현 |
+| `principle-type-system-discipline` | 타입 언어: 불가능한 상태를 컴파일 타임에 거부 |
+| `principle-boundary-discipline` | 검증·에러 처리: 시스템 경계에 집중 |
+| `principle-redesign-from-first-principles` | 기존 설계에 새 요구사항: 닿는 부분을 처음부터 설계하듯 |
+| `principle-subtract-before-you-add` | 추가·리팩터링: 먼저 지우고 쌓음 |
+| `principle-migrate-callers-then-delete-legacy-apis` | 내부 API 교체: 호출부 전부 이전 후 구 API 삭제 |
+| `principle-minimize-reader-load` | 추적하기 어려운 코드: 레이어와 가변 상태 축소 |
+| `principle-sequence-verifiable-units` | 여러 단계 작업: 단위마다 초록 상태로 끝냄 |
+| `principle-separate-before-serializing-shared-state` | 병렬 쓰기: 먼저 분리, 필요할 때만 직렬화 |
+| `principle-test-behavior-not-implementation` | 테스트: 호출자가 관찰하는 것을 단언 |
+| `principle-attack-the-premise` | 같은 전제의 수정이 두 번 실패: 전제를 검증 |
+| `principle-explain-the-number` | 측정값: 한계 요인을 찾고 다른 원인을 배제 |
+| `principle-encode-lessons-in-structure` | 반복 교정: 문장이 아닌 구조로 강제 |
+| `principle-guard-the-context-window` | 대량 읽기·팬아웃: 메인 스레드엔 요약만 |
+
 ### Custom Agents
 
 `agents/<platform>/`의 persona 서브에이전트 정의. 포맷은 Claude · Cursor · Grok이 Markdown(YAML frontmatter), Codex가 TOML이다. 사용자가 직접 호출하기보다 `dev-loop`가 시작하는 것이 기본이다.

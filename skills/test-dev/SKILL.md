@@ -44,6 +44,8 @@ An `implement-dev` report may be passed as an **intent hint only** — scope is 
 
 **Caller opt-out**: when the invocation places mutation out of scope for this run — `dev-loop` modes `light` and `noreview` always do — skip step 3 and Phase 3 entirely, and **do not treat a missing mutation command as `blocked`**. Record `out of scope (caller)` under `## Mutation`. This covers mutation only.
 
+Every test this skill writes or keeps follows `$HOME/.agents/skills/principle-test-behavior-not-implementation/SKILL.md`: it fails when the behavior breaks and survives a change of internals. Read it before Phase 1.
+
 ## Phase 1 — Unit test gaps
 
 Target: every public function in the in-scope files has at least one happy-path test, plus tests for the obvious edge cases its body implies.

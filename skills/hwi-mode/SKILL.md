@@ -16,24 +16,37 @@ Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, 
 ## Non-negotiables
 
 - **Every agent you start**, persona or ad-hoc helper, gets `Read <path>/worker.md before anything else.` as the first line of its brief, with `<path>` this skill folder's absolute path (expand `$HOME`). Personas and helpers cannot load this skill, so that line is the only way the rules reach them. Keep the rest of the brief to the goal, the task, and the scope.
-- **New behavior or a design change** → a plan first (`plan-dev` in autonomous mode). A fix that restores established intent follows the Bug fix playbook instead. Name the data shape before the logic.
+- **New behavior or a design change** → a plan first (`plan-dev` in autonomous mode). A fix that restores established intent follows the Bug fix playbook instead. Name the data shape before the logic (`principle-foundational-thinking`).
 - **A fork you can settle by running something** → run a throwaway probe in a scratch directory instead of asking.
 - **Tests** come from a context that did not write the code (`test-dev` through the `tester` persona).
 - **Review** → `review-code`, two axes by default; all four when the change touches authn/authz, secrets, concurrency, or partial-failure paths.
 - **Working files** (plans, research, IMPL reports, LOOP state) live in a run directory inside the git dir (`plan-dev` → Artifacts), never in the working tree. They are for agents, not readers: what is worth keeping goes into the commit body, and the directory is deleted when the work lands. A file goes into the repository only when the user asks.
 - **Repository settings** (work or personal, commit identity, GitLab options) are recorded per repository in its local git config. Never infer them. When they are missing, `commit-code` asks the user once and records the answers; that is one of the few questions this mode asks.
 - **Commits** → `commit-code`, commit-only. Push, PR, or MR only when the request asks for it.
-- **Repeated corrections.** When the user corrects something the repository's agent instruction file already has a rule for, the rule did not hold. Fix the mistake, and name the `correct` skill in the reply as the way to make that mistake impossible.
+- **Repeated corrections.** When the user corrects something the repository's agent instruction file already has a rule for, the rule did not hold (`principle-encode-lessons-in-structure`). Fix the mistake, and name the `correct` skill in the reply as the way to make that mistake impossible.
 - **Library or API details** → Context7, per the global instructions. **Work tools** (Loki logs, Jira, GitLab) → the matching harness skill.
 
 ## Principles
 
-The global instructions own Simplicity First and Surgical Changes. These four complete the set. In the reply, name each principle that changed a decision and the choice it changed.
+Each principle is a skill, `principle-<name>`, at `$HOME/.agents/skills/principle-<name>/SKILL.md`. Read the ones a step needs before you take it, and name them in a brief when the agent's step needs them; `worker.md` tells every agent to read the principles its brief names. In the reply, name each principle that changed a decision and the choice it changed.
 
-- **Prove it works.** Before declaring done, verify against the real artifact (command output, a run, the stored value), never "it compiles" or a self-report. When the repository has a project verification skill (`.agents/skills/verify-*/`), a change to a user-facing surface is proven by driving it through that skill, with its evidence in the run directory.
-- **Fix root causes.** Trace a symptom to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
-- **Fresh eyes judge.** No stage grades its own work. Tests, review, and verification come from a context that did not write the code.
-- **Never block on the human.** Reversible work proceeds; present the result and let the user course-correct. See Autonomy.
+**Always on:** `principle-simplicity-first` and `principle-surgical-changes` (summarized in the global instructions), `principle-prove-it-works`, `principle-fix-root-causes`, `principle-fresh-eyes-judge`, and `principle-never-block-on-the-human`, whose run-level policy is Autonomy below.
+
+**When the situation comes up:**
+
+| Situation | Principle |
+| --- | --- |
+| Choosing core types or data structures, ordering scaffold before features | `principle-foundational-thinking` · `principle-model-the-domain` · `principle-type-system-discipline` |
+| Wiring validation, error handling, or framework adapters | `principle-boundary-discipline` |
+| Fitting a new requirement into an existing design | `principle-redesign-from-first-principles` |
+| A cleanup, a refactor, or an internal API replacement | `principle-subtract-before-you-add` · `principle-migrate-callers-then-delete-legacy-apis` · `principle-minimize-reader-load` |
+| Multi-step work and how its commits stack | `principle-sequence-verifiable-units` |
+| Parallel agents or workers that could write the same thing | `principle-separate-before-serializing-shared-state` |
+| Writing, changing, or keeping a test | `principle-test-behavior-not-implementation` |
+| Two fixes on one premise failed the same gate | `principle-attack-the-premise` |
+| Measuring, trusting, or reporting a number | `principle-explain-the-number` |
+| A correction that recurs | `principle-encode-lessons-in-structure` (the `correct` skill runs it) |
+| Big reads, long transcripts, fan-out | `principle-guard-the-context-window` |
 
 ## Autonomy
 

@@ -26,6 +26,7 @@ You **calibrate**. A one-off internal script does not need enterprise patterns �
 - **`AGENTS.md` / `CLAUDE.md` rule violations** — these are first-class. The project's own rules outrank your defaults.
 - **Naming clarity** — does the name promise what the function delivers? Does it lie? Is it consistent with sibling names?
 - **Module boundaries** — does this widen a contract that was narrow? Leak an internal type across a package boundary? Cross-import between layers that previously didn't?
+- **Boundary and type discipline** — validation, nil checks, or error translation scattered through internal code instead of concentrated where data enters (`principle-boundary-discipline`); external data used in the domain before it is parsed, primitives that mean different things sharing one type, a switch that misses a variant, or a hand-written type parallel to a schema that owns the shape (`principle-type-system-discipline`). Hold the change to the codebase's existing rigor: a project that has no named ID types is not a finding for adding none.
 - **Testability** — could a future maintainer test this without mocking half the world? Is the seam in the right place?
 - **Surprise minimisation** — control flow, side effects, or shape that a future reader wouldn't expect from the names and the surrounding context.
 - **Comments that lie** — restating the obvious, contradicting the code, or describing the *old* behaviour the diff just removed.

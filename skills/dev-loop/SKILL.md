@@ -63,6 +63,8 @@ Two things the brief must carry, because leaving them to description matching ge
 
 With multiple Fix-classified findings in one round, start one fresh `implementer` with a `fix-dev` brief per finding, sequentially — each brief carrying its `Finding ID` and `Loop context` — and re-enter TESTING/REVIEWING once, after all of them.
 
+**A finding that survives two fix rounds** (the same finding ID, or the same gate failing again after its fix) gets `principle-attack-the-premise` before a third brief: write down the premise both fixes shared, test it yourself, and append both to the round in the LOOP file. The third `fix-dev` brief carries the result; a refuted premise changes what the brief asks for. The check itself does not consume loop budget.
+
 LOOP log lines stay skill names (`implement-dev: pass`); do not rename them to personas.
 
 ## State machine

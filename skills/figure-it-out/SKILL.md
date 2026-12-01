@@ -9,7 +9,7 @@ When no playbook fits, design one. The first deliverable is the workflow itself:
 
 ## Start
 
-Read the Principles and Autonomy sections of `$HOME/.agents/skills/hwi-mode/SKILL.md` first; they govern every phase. Then put the phases below in the host's todo list.
+Read the Principles and Autonomy sections of `$HOME/.agents/skills/hwi-mode/SKILL.md` first; they govern every phase. The principles each phase leans on are named below; read each one's skill before that phase. Then put the phases below in the host's todo list.
 
 Create the run directory the way `plan-dev` does (`$(git rev-parse --absolute-git-dir)/hwi/{stem}/`). This skill adds two files to it: `WORKFLOW.md` (the designed phase list) and `TRAIL.md` (the decision trail). Each unit that changes code gets its own `STEP-N/` there, planned by `plan-dev`.
 
@@ -17,7 +17,7 @@ Create the run directory the way `plan-dev` does (`$(git rev-parse --absolute-gi
 
 Ground first, then commit to a run. Do not start until you can state, in `WORKFLOW.md`:
 
-- **Done**, as a falsifiable predicate checked on the real artifact: a command, a query, a drive through the project's verification skill. "Looks right" is not a predicate.
+- **Done**, as a falsifiable predicate checked on the real artifact (`principle-prove-it-works`): a command, a query, a drive through the project's verification skill. "Looks right" is not a predicate.
 - **Scope**, quantified: rough units and effort, and the blockers that grounding turned up.
 - **Rigor**, biased high. Rigor is concrete gates, not effort: the `dev-loop` mode per unit (`full` for one-way doors, authn/authz, secrets, concurrency, or partial-failure work; `light` otherwise; `noreview` only for mechanical units with a machine check), an equivalence harness for anything that must not change behavior, and `architect` review for one-way-door design.
 
@@ -25,11 +25,11 @@ Post the framing and its tradeoffs to the user, then proceed without waiting. Re
 
 ## Phase B: Design the workflow
 
-Break the work into units that each land and verify on their own. Order them riskiest unknown first. The verification harness and any scaffolding come before the features that need them.
+Break the work into units that each land and verify on their own (`principle-sequence-verifiable-units`). Order them riskiest unknown first. The verification harness and any scaffolding come before the features that need them (`principle-foundational-thinking`).
 
 - **Build the check before the work.** Capture the baseline from the pre-change state, so each check reads "old value, new value".
 - **One-way-door decisions** go to a fresh `architect` with the options and their consequences; record its call in `TRAIL.md`. Skip it for mechanical work whose shape is already concrete, and never ask twice about a settled design.
-- **Fan out only across real seams.** Units that touch disjoint files or modules run in parallel, each in its own worktree and branch, each with its own run directory. Units that share state run in sequence.
+- **Fan out only across real seams** (`principle-separate-before-serializing-shared-state`). Units that touch disjoint files or modules run in parallel, each in its own worktree and branch, each with its own run directory. Units that share state run in sequence.
 - **Write the phase list** into `WORKFLOW.md`: per unit, its hypothesis, its predicate, its rigor, and its dependencies. That list is what the user reviews.
 
 Then execute it. Add each unit to the todo list between the Phase C and Phase D entries.
@@ -40,8 +40,8 @@ State the hypothesis, make the smallest change that tests it, measure it against
 
 - **A code-changing unit** runs as one `STEP-N`: `plan-dev` in autonomous mode, then `dev-loop` in the unit's mode, then your own check of the result as the Feature playbook's step 5 describes, then `commit-code`. A probe, a measurement, or a throwaway spike runs in a scratch directory outside the repository.
 - **Inspect the artifact, never a self-report.** When something passes too easily, suspect the observation before the system.
-- **Pair delegated work with a judge.** A worker that games the gate gets reset with a harder contract. A gate that is itself wrong gets fixed in its own unit, never routed around.
-- **A verdict is VERIFIED, NOT VERIFIED, or INCONCLUSIVE.** Inconclusive is not a pass. A unit that refutes its hypothesis is reverted, and the negative result goes into the trail, not out of it.
+- **Pair delegated work with a judge** (`principle-fresh-eyes-judge`). A worker that games the gate gets reset with a harder contract. A gate that is itself wrong gets fixed in its own unit, never routed around.
+- **A verdict is VERIFIED, NOT VERIFIED, or INCONCLUSIVE.** Inconclusive is not a pass. A unit that refutes its hypothesis is reverted, and the negative result goes into the trail, not out of it. Two refuted units on one premise call for `principle-attack-the-premise` before a third, and a measured result needs `principle-explain-the-number`.
 
 ## Phase D: Keep the decision trail
 
@@ -51,7 +51,7 @@ The trail lives in the run directory like every other working file. Each unit's 
 
 ## Phase E: Verify and hand back
 
-Check the whole result against the Phase A predicate on the real product, not only the harness. When the run hit the same correction more than once, hand that mistake class to the `correct` skill instead of writing it into prose.
+Check the whole result against the Phase A predicate on the real product, not only the harness. When the run hit the same correction more than once, hand that mistake class to the `correct` skill instead of writing it into prose (`principle-encode-lessons-in-structure`).
 
 Delete the run directory once the last unit lands and the trail is in the commit bodies (or copied, per Phase D). A stopped run keeps it, so `hwi-mode`'s Session pickup playbook can resume from `WORKFLOW.md` and `TRAIL.md`.
 

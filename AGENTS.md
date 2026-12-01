@@ -76,6 +76,32 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 | `correct` | Makes a repeated mistake class impossible: architecture, then types, then a lint whose error names the fix, then a test, docs last; proves each check fails on a real past mistake | `hwi-mode` on a repeated correction · `learn-from-manual-edits` on a repeated convention · `figure-it-out` Phase E · `reflect` Backlog | Commits · `## Enforced Rules` table in the instruction file |
 | `reflect` | Mines the session (and its run directory) for durable learnings, routes each to a harness skill, agent, or the verify skill, and edits the harness source after approval | User-invoked; finds the checkout through `~/.agents/harness-source` | Commit on a `reflect/<date>` branch in the harness repo |
 
+**Principles:** one skill per principle, read by name. `hwi-mode`'s Principles section routes each situation to its principle, `worker.md` tells every agent to read the ones its brief names, and the global instructions keep a summary of the first two. Simplicity First absorbs pstack's laziness protocol.
+
+| Principle | Applies when |
+| --- | --- |
+| `principle-simplicity-first` | Every change: minimum code, smallest diff, one place per decision |
+| `principle-surgical-changes` | Editing existing code: touch only what the request needs |
+| `principle-prove-it-works` | Before declaring done: verify on the real artifact |
+| `principle-fix-root-causes` | Debugging: fix where the system first went wrong |
+| `principle-fresh-eyes-judge` | Any check: the judge is a context that did not write the code |
+| `principle-never-block-on-the-human` | Reversible work: decide, proceed, record |
+| `principle-foundational-thinking` | Choosing types and data shapes, scaffold before features |
+| `principle-model-the-domain` | Branch-heavy or stateful logic: encode the domain in a structure |
+| `principle-type-system-discipline` | Typed code: reject impossible states at compile time |
+| `principle-boundary-discipline` | Validation and errors: concentrate at system boundaries |
+| `principle-redesign-from-first-principles` | New requirement in an existing design: redesign the touched part |
+| `principle-subtract-before-you-add` | Additions and refactors: remove first, then build |
+| `principle-migrate-callers-then-delete-legacy-apis` | Replacing an internal API: move every caller, delete the old one |
+| `principle-minimize-reader-load` | Hard-to-trace code: cut layers and mutable state |
+| `principle-sequence-verifiable-units` | Multi-step work: units that each end green |
+| `principle-separate-before-serializing-shared-state` | Parallel writers: separate first, lock only if needed |
+| `principle-test-behavior-not-implementation` | Tests: assert what callers observe |
+| `principle-attack-the-premise` | Two fixes on one premise failed: test the premise |
+| `principle-explain-the-number` | Measured numbers: find the limiter, rule out other causes |
+| `principle-encode-lessons-in-structure` | Recurring corrections: encode as structure, not prose |
+| `principle-guard-the-context-window` | Big reads and fan-out: summaries in the main thread |
+
 ### Custom Agents
 
 Persona sub-agent definitions under `agents/<platform>/`. Formats differ by platform (Claude / Cursor / Grok: `.md`, Codex: `.toml`). `dev-loop` starts them; standalone stage skills run in-place. Direct user invocation is not the norm.

@@ -5,7 +5,7 @@ description: Find the mistakes agents keep repeating in this repository and make
 
 # Correct
 
-The user keeps correcting agents in this repository for the same mistakes. Change the repository so the next agent cannot make them.
+The user keeps correcting agents in this repository for the same mistakes. Change the repository so the next agent cannot make them. This skill is `principle-encode-lessons-in-structure` run as a procedure.
 
 Assume every contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles. Design the repository so a change that looks right from one file is right for the whole repository.
 
@@ -24,7 +24,7 @@ Read the record first, then group the mistakes into classes. A class counts once
 
 1. **Eliminate it with architecture.** Give each piece of state one owner and each task one supported way. Hide internals so the wrong import fails. Replace hand-synced lists with one source of truth. Delete old ways and dead code an agent would copy.
 2. **Enforce it with types** so the bad state cannot be written. When bad code still compiles, add a lint or check whose error names the file, type, or function to use instead. When the pattern is already common, fail only when a change adds more of it.
-3. **Test the behavior.** Fix or delete any test that still passes when the behavior it checks breaks, or that fails when only the internals change.
+3. **Test the behavior.** Fix or delete any test that still passes when the behavior it checks breaks, or that fails when only the internals change (`principle-test-behavior-not-implementation`).
 4. **Write an instruction-file rule last,** only for judgment calls. Nothing fails when an agent skips it.
 
 ## Fix and prove

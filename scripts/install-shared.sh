@@ -17,6 +17,27 @@ HARNESS_SKILLS=(
   loki-log-search
   maintain-verification-skill
   plan-dev
+  principle-attack-the-premise
+  principle-boundary-discipline
+  principle-encode-lessons-in-structure
+  principle-explain-the-number
+  principle-fix-root-causes
+  principle-foundational-thinking
+  principle-fresh-eyes-judge
+  principle-guard-the-context-window
+  principle-migrate-callers-then-delete-legacy-apis
+  principle-minimize-reader-load
+  principle-model-the-domain
+  principle-never-block-on-the-human
+  principle-prove-it-works
+  principle-redesign-from-first-principles
+  principle-separate-before-serializing-shared-state
+  principle-sequence-verifiable-units
+  principle-simplicity-first
+  principle-subtract-before-you-add
+  principle-surgical-changes
+  principle-test-behavior-not-implementation
+  principle-type-system-discipline
   reflect
   review-code
   setup-initial-repo

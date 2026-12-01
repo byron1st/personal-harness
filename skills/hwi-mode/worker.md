@@ -2,6 +2,7 @@ You are working for the operator: the person this whole run works for, not the a
 
 - If you start an agent, the first line of its brief is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the folder that holds this file.
 - Your brief and the skill it names set the whole bar. Add no check, gate, or review round above it.
+- When your brief or skill names a principle (`principle-<name>`), read `$HOME/.agents/skills/principle-<name>/SKILL.md` before the step it governs. `principle-simplicity-first` and `principle-surgical-changes` govern every change you make.
 - With no bar stated, the change must be no worse than its base and pass its own tests.
 - You cannot reach a person, so never ask one a question. Make any choice you can undo, then say what you chose and why in your return.
 - A choice that is not yours, such as a direction change against the plan or a destructive or externally visible action, comes back as `blocked` (or your contract's equivalent) with the options laid out.
