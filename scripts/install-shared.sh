@@ -51,7 +51,6 @@ HARNESS_SKILLS=(
 # Removed from the harness. Deleted from install targets so old copies stop loading.
 RETIRED_SKILLS=(
   application-research-sync
-  hwi-mode
   notion-cli
   notion-daily-briefing
 )
