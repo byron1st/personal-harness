@@ -4,7 +4,7 @@
 
 A harness of Agent Skills, global instructions, and install scripts for personal use.
 
-Work usage burns quota in **Cursor → Claude → Codex** order (cheapest-approval-friction pool first; rationale in [docs/cost-effective/ANALYSIS_AND_PROPOSAL.md](docs/cost-effective/ANALYSIS_AND_PROPOSAL.md) §9.8). Personal projects use **Grok Build** (SuperGrok subscription quota).
+Work usage burns quota in **Claude → Codex** order (cheapest-approval-friction pool first). Personal projects use **Grok Build** (SuperGrok subscription quota).
 
 ## Usage
 
@@ -37,11 +37,11 @@ See [Development](#development) for the full cycle, gates, and resume rules.
 
 A skill frontmatter `model:` applies **only to that turn**, and `hwi-mode` and `plan-dev` run across many turns, so set the session to the model and effort below **when you start it**. Subagent models (implementer, reviewers, and so on) are pinned on the role files and the session model does not override them — see [Model Tier](#model-tier).
 
-| Invocation | Claude | Codex | Cursor | Grok Build |
-| --- | --- | --- | --- | --- |
-| `hwi-mode` | **Opus** | **Sol / high** | **Grok 4.7 / high** | **Grok 4.7 / high** |
-| `plan-dev` (direct) | **Opus** | **Sol / xhigh** | **Grok 4.7** (effort xhigh) | **Grok 4.7 / xhigh** |
-| `dev-loop` (direct) | **Opus** | **Sol / high** | **Grok 4.7 / high** | **Grok 4.7 / high** |
+| Invocation | Claude | Codex | Grok Build |
+| --- | --- | --- | --- |
+| `hwi-mode` | **Opus** | **Sol / high** | **Grok 4.7 / high** |
+| `plan-dev` (direct) | **Opus** | **Sol / xhigh** | **Grok 4.7 / xhigh** |
+| `dev-loop` (direct) | **Opus** | **Sol / high** | **Grok 4.7 / high** |
 
 - The loop session is no longer the cheap tier: it triages findings and records Accepts itself, which is T1 judgment. Persona roles stay on their file pins either way.
 - `noreview` has no reviewer reading the change; the loop's report points at the IMPL report's `## TODO Fulfillment` and AC evidence, and `hwi-mode` re-runs that evidence before committing.
@@ -52,16 +52,15 @@ A skill frontmatter `model:` applies **only to that turn**, and `hwi-mode` and `
 ```
 personal-harness/
 ├── skills/           # shared Agent Skills (one folder per skill; installed to ~/.agents/skills)
-├── agents/           # persona subagent definitions (claude/*.md · codex/*.toml · cursor/*.md · grok/*.md)
-├── hooks/            # per-platform hooks (claude: settings.json + *.sh · codex/cursor/grok: hooks.json + *.sh)
+├── agents/           # persona subagent definitions (claude/*.md · codex/*.toml · grok/*.md)
+├── hooks/            # per-platform hooks (claude: settings.json + *.sh · codex/grok: hooks.json + *.sh)
 ├── instructions/     # source for the global AGENTS.md instructions
-├── scripts/          # install and sync scripts (apply-to.sh · apply-to-{claude,codex,cursor,grok}.sh · apply-to-all.sh · setup-ctx7.sh) + runtime/: platform-neutral runtime scripts installed to ~/.agents/scripts/
-└── docs/             # harness docs (sync-harness/: SYNC_TO_* conversion rules · loop-engineering/: loop-engineering plans and research · cost-effective/: model-tiering cost analysis)
+└── scripts/          # install and sync scripts (apply-to.sh · apply-to-{claude,codex,grok}.sh · apply-to-all.sh · setup-ctx7.sh) + runtime/: platform-neutral runtime scripts installed to ~/.agents/scripts/
 ```
 
 Hook behavior is under [Harness > Hooks](#hooks). Hooks require `rg`/`fd`, so install [ripgrep](https://github.com/BurntSushi/ripgrep) and [fd](https://github.com/sharkdp/fd) (see Prerequisites).
 
-Product skills are shared (`skills/<name>/` → `~/.agents/skills`). Agents and hooks still migrate as **Claude ↔ Codex** (bidirectional) + **Claude → Cursor** (one-way) + **Claude → Grok Build** (one-way, pure path). Grok Build does not use Claude-compat paths. Cursor's agent/hook source is always the Claude variant; a change that starts in Cursor or Grok still lands in the Claude variant first, then is pushed down. There is no sync skill — the agent reads the relevant checklist and applies it directly. Conversion rules live in [SYNC_TO_CODEX.md](docs/sync-harness/SYNC_TO_CODEX.md), [SYNC_TO_CLAUDE.md](docs/sync-harness/SYNC_TO_CLAUDE.md), [SYNC_TO_CURSOR.md](docs/sync-harness/SYNC_TO_CURSOR.md), and [SYNC_TO_GROK.md](docs/sync-harness/SYNC_TO_GROK.md).
+Product skills are shared (`skills/<name>/` → `~/.agents/skills`). Agents and hooks still migrate as **Claude ↔ Codex** (bidirectional) + **Claude → Grok Build** (one-way, pure path). Grok Build does not use compat paths. A change that starts in Grok still lands in the Claude variant first, then is pushed down. There is no sync skill: [agents/AGENTS.md](agents/AGENTS.md) (Keeping the variants in step) says what changes between variants.
 
 ## Prerequisites
 
@@ -79,7 +78,6 @@ These CLI tools must be on PATH for this harness's skills, hooks, and install sc
 | `gh` | `commit-code` (personal PR path), `setup-initial-repo` (personal remote create) | create/update GitHub PRs, auto-create personal private repos | `brew install gh` then `gh auth login` |
 | `glab` | `commit-code` (work MR path) | create/update GitLab MRs | `brew install glab` then `glab auth login` |
 | `gcx` | `loki-log-search` | Grafana Loki log lookup via `gcx api` passthrough | install a `gcx` distribution, then configure context with `gcx config current-context` |
-| Cursor 2.4+ | entire Cursor variant | subagent `model`/`readonly` frontmatter, Agent Skills, `hooks.json` (including `subagentStart`) | update the Cursor app |
 | `grok` (Grok Build 0.2+) | entire Grok variant | `~/.grok/{agents,skills,hooks,scripts,rules}`; SuperGrok subscription recommended | [install Grok Build CLI](https://x.ai/cli) then `grok login` |
 
 Notes:
@@ -87,19 +85,13 @@ Notes:
 - `gh` and `glab` are only called on personal and work repos respectively, so you can omit the tool for a repo type you never use.
 - Project templates (`skills/*/setup-initial-repo/references/{go-makefile.md,golangci-yml.md,swift-makefile.md,ts-nextjs-packagejson.md}`) pull along `go`, `golangci-lint`, `mockery`, `gremlins`, `swag`, `swiftlint`, `swiftformat`, `eslint`, `vitest`, `playwright`, `stryker`, and so on when `setup-initial-repo` references them. Those are build tools of the generated project, not prerequisites of this harness.
 
-### One-time required setup (Cursor · Grok Build)
+### One-time required setup (Grok Build)
 
 These are UI/config-file steps the install scripts cannot take for you. Recheck them on a new machine, a reinstall, or a settings reset.
 
-#### Cursor — turn off `~/.claude` / `~/.codex` compat paths
+#### Grok Build — turn off `[compat.*]`
 
-Besides `~/.cursor/`, Cursor also **reads agents and skills from `~/.claude/` and `~/.codex/` at user scope.** `~/.cursor/` wins, but the compat-path read is a **Cursor setting (UI)**, so the install script cannot guarantee it stays off. If it comes back, **there is no error.** A Claude variant that gets adopted silently ignores `tools:` and `effort:`, so all four reviewers gain write access and model pins can drift. If it does come back, `model-pin-guard.sh` catches it on the first T1 dispatch.
-
-**Do this:** In Cursor settings, **turn off** Claude / Codex compat (or “read from `~/.claude` / `~/.codex`”). The UI label varies by Cursor version; look under Agents / Skills settings for the compat-path option and switch it off.
-
-#### Grok Build — turn off `[compat.claude]` · `[compat.cursor]`
-
-Grok Build can read Claude/Cursor paths via `[compat.*]` by default. This harness uses **pure `~/.grok/{agents,skills,hooks,scripts,rules}` only**. With compat on, `~/.claude/agents` and the rest mix in and frontmatter silently drifts.
+Grok Build can read other agents' paths via `[compat.*]` by default. This harness uses **pure `~/.grok/{agents,skills,hooks,scripts,rules}` only**. With compat on, `~/.claude/agents` and the rest mix in and frontmatter silently drifts.
 
 Paste the following into `~/.grok/config.toml`, or if the blocks already exist set every value to `false`.
 
@@ -242,9 +234,9 @@ Each skill lives once under `skills/<name>/` and installs to `~/.agents/skills`.
 
 ### Custom Agents
 
-Persona subagent definitions under `agents/<platform>/`. Format is Markdown (YAML frontmatter) for Claude, Cursor, and Grok, and TOML for Codex. Direct user invocation is not the norm; `dev-loop` starts them.
+Persona subagent definitions under `agents/<platform>/`. Format is Markdown (YAML frontmatter) for Claude and Grok, and TOML for Codex. Direct user invocation is not the norm; `dev-loop` starts them.
 
-Each agent pins its model in its own frontmatter (or Codex TOML) — Claude uses `model` · `effort`, Codex uses `model` · `model_reasoning_effort` (plus read-only `sandbox_mode`), Cursor folds effort into a single `model` string. Placement and rationale: [Model Tier](#model-tier). `inherit` appears nowhere in this harness.
+Each agent pins its model in its own frontmatter (or Codex TOML) — Claude uses `model` · `effort`, Codex uses `model` · `model_reasoning_effort` (plus read-only `sandbox_mode`), Grok Build uses `model` · `effort`. Placement and rationale: [Model Tier](#model-tier). `inherit` appears nowhere in this harness.
 
 | Agent | Persona · scope | Dispatched by | Access |
 | --- | --- | --- | --- |
@@ -268,9 +260,8 @@ Hook definitions and scripts under `hooks/<platform>/`. Common shell hooks (`hoo
 | `enforce-rg.sh` | Before Bash | Forces `rg` instead of recursive `grep` for code search |
 | `enforce-fd.sh` | Before Bash | Forces `fd` instead of `find` for file/path search |
 | `auto-format.sh` | After file edits | Runs the project's Makefile `fmt`/`format` target |
-| `model-pin-guard.sh` | Just before a subagent spawn | **Cursor only.** If the resolved model is not the frontmatter pin, refuse T1 and log T2 |
 
-Platform-specific config: Claude Code uses the `hooks` block in `hooks/claude/settings.json`; Codex, Cursor, and Grok each use `hooks.json` (schemas differ — Cursor's is a flat array, see [SYNC_TO_CURSOR.md](docs/sync-harness/SYNC_TO_CURSOR.md); Grok installs as `~/.grok/hooks/harness.json` and merges `~/.grok/hooks/*.json`). Hooks are guardrails that enforce policy; they take no part in `dev-loop` stage transitions, retries, or completion decisions. `model-pin-guard.sh` is the first hook here that can block, and it stays inside that invariant: it refuses a spawn on the wrong model, it does not decide a stage transition.
+Platform-specific config: Claude Code uses the `hooks` block in `hooks/claude/settings.json`; Codex and Grok each use `hooks.json` (schemas differ; Grok installs as `~/.grok/hooks/harness.json` and merges `~/.grok/hooks/*.json`). Hooks are guardrails that enforce policy; they take no part in `dev-loop` stage transitions, retries, or completion decisions.
 
 ### Runtime Scripts
 
@@ -290,52 +281,46 @@ Every agent pins its model and effort in its own frontmatter (or Codex TOML). `i
 
 The tier of a role is a property of the **work**, not of the model generation. Each agent body therefore carries a one-line `Tier:` rationale so the reasoning survives when the model names change.
 
-| Tier | Definition | Claude | Codex | Cursor | Grok Build |
-| --- | --- | --- | --- | --- | --- |
-| **T1 judgment** | Irreversible decisions that cannot be machine-verified | `opus` | `gpt-6.1-sol` | `grok-4.7` | `grok-4.7` |
-| **T2 execution** | Specified work whose result is machine-checkable | `sonnet`, except the two write-heavy roles (`opus` / `medium`) | Sol (effort distinguishes T1 vs T2) | `grok-4.7` (effort distinguishes T1 vs T2) | `grok-4.7` (effort distinguishes T1 vs T2) |
-| **T3 mechanical** | Transformation and aggregation with no real judgement | *(unused — see below)* | *(unused)* | *(unused)* | *(unused)* |
+| Tier | Definition | Claude | Codex | Grok Build |
+| --- | --- | --- | --- | --- |
+| **T1 judgment** | Irreversible decisions that cannot be machine-verified | `opus` | `gpt-6.1-sol` | `grok-4.7` |
+| **T2 execution** | Specified work whose result is machine-checkable | `sonnet`, except the two write-heavy roles (`opus` / `medium`) | Sol (effort distinguishes T1 vs T2) | `grok-4.7` (effort distinguishes T1 vs T2) |
+| **T3 mechanical** | Transformation and aggregation with no real judgement | *(unused — see below)* | *(unused)* | *(unused)* |
 
-**T3 is empty on purpose.** Haiku's 200K context, 4096-token minimum cache prefix, and lack of model-level effort make it a poor fit for this harness, whose T2 work is mostly repo-slice reasoning — the thing the smallest tier is worst at. Luna's long-context cliff (MRCR 41.3%) puts it out for the same reason — no Codex agent role uses it, and the `dev-loop` controller session does not either (it holds the LOOP, the plan, and stage returns; Luna dropped the loop early and misread subagent results). **Cursor and Grok Build use `grok-4.7` only.** `grok-4.5` is unused — it has no meaningful price advantage over 4.7. Composer 2.5 is unused. Tiers are effort, not model. Genuinely mechanical work goes to the shell (Runtime Scripts above). Billing is SuperGrok **subscription quota**.
+**T3 is empty on purpose.** Haiku's 200K context, 4096-token minimum cache prefix, and lack of model-level effort make it a poor fit for this harness, whose T2 work is mostly repo-slice reasoning — the thing the smallest tier is worst at. Luna's long-context cliff (MRCR 41.3%) puts it out for the same reason — no Codex agent role uses it, and the `dev-loop` controller session does not either (it holds the LOOP, the plan, and stage returns; Luna dropped the loop early and misread subagent results). **Grok Build uses `grok-4.7` only.** `grok-4.5` is unused — it has no meaningful price advantage over 4.7. Tiers are effort, not model. Genuinely mechanical work goes to the shell (Runtime Scripts above). Billing is SuperGrok **subscription quota**.
 
 ### Agent placement
 
-Claude uses the two fields `model` and `effort`. **Codex** uses TOML `model` + `model_reasoning_effort` (plus read-only `sandbox_mode`). **Cursor has neither `effort` nor `tools`** — effort is folded into the model string, and read-only is a single `readonly` boolean. **Grok Build** uses `model` + `effort` + `permission_mode` (plan = no edits, read-only shell allowed).
+Claude uses the two fields `model` and `effort`. **Codex** uses TOML `model` + `model_reasoning_effort` (plus read-only `sandbox_mode`). **Grok Build** uses `model` + `effort` + `permission_mode` (plan = no edits, read-only shell allowed).
 
-| Agent | Claude | Codex | Cursor | Grok Build | Rationale |
-| --- | --- | --- | --- | --- | --- |
-| `architect` | `opus` / `high` | Sol / high | `grok-4.7[effort=high]` | `grok-4.7` / high (plan) | Architecture judgement and design-bearing forks. **Grok: the main session spawns it for forks** (depth 1) |
-| `security-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7[effort=high]` | `grok-4.7` / high (plan) | Highest miss cost |
-| `reliability-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7[effort=high]` | `grok-4.7` / high (plan) | Counterfactual simulation |
-| `implementer` | **`opus` / `medium`** | **Sol / medium** | `grok-4.7[effort=medium]` | `grok-4.7` / **medium** | Long context; T1 model + T2 effort |
-| `tester` | `sonnet` / `medium` | Sol / medium | `grok-4.7[effort=medium]` | `grok-4.7` / medium | Machine-checkable goal; quality gate alongside `light`'s two T2 reviewers |
-| `maintainability-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7[effort=medium]` | `grok-4.7` / medium (plan) | Pattern matching |
-| `senior-generalist-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7[effort=medium]` | `grok-4.7` / medium (plan) | Catch-all |
+| Agent | Claude | Codex | Grok Build | Rationale |
+| --- | --- | --- | --- | --- |
+| `architect` | `opus` / `high` | Sol / high | `grok-4.7` / high (plan) | Architecture judgement and design-bearing forks. **Grok: the main session spawns it for forks** (depth 1) |
+| `security-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7` / high (plan) | Highest miss cost |
+| `reliability-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7` / high (plan) | Counterfactual simulation |
+| `implementer` | **`opus` / `medium`** | **Sol / medium** | `grok-4.7` / **medium** | Long context; T1 model + T2 effort |
+| `tester` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium | Machine-checkable goal; quality gate alongside `light`'s two T2 reviewers |
+| `maintainability-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium (plan) | Pattern matching |
+| `senior-generalist-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium (plan) | Catch-all |
 
 **Effort: do not buy the top of the ladder.** Even raising default effort to `max` is only a few points across tiers, so `xhigh` is reserved for irreversible decisions. Every T2 row sits at `medium` on every platform.
 
-**Fixes run on `implementer` too.** Writing a fix has the same input shape as writing a change (brief · report · surrounding code), and cheaper models gave the price advantage back in extra turns. So Codex uses Sol, Cursor uses Grok 4.7, Claude uses Opus. Cursor and Grok Build `tester` is also 4.7 medium — default loop mode is `light`, so tester sits next to the two T2 reviewers, and Composer often ignored instructions. `maintainability-reviewer` and `senior-generalist-reviewer` are 4.7 medium too — `grok-4.5` has no price advantage.
+**Fixes run on `implementer` too.** Writing a fix has the same input shape as writing a change (brief · report · surrounding code), and cheaper models gave the price advantage back in extra turns. So Codex uses Sol, Grok Build uses Grok 4.7, Claude uses Opus. Grok Build `tester` is also 4.7 medium — default loop mode is `light`, so tester sits next to the two T2 reviewers. `maintainability-reviewer` and `senior-generalist-reviewer` are 4.7 medium too — `grok-4.5` has no price advantage.
 
 **Claude's write role runs a T1 model at T2 effort.** `implementer` is `opus` / `medium`, not `sonnet` — re-running this harness, Sonnet spent extra turns on the same work and gave back (or more than) the 1.67× price gap, rereading the plan and repo slice on every one of those turns. The tier is still T2; effort is what expresses that. The rest of T2 (`tester` · `maintainability-reviewer` · `senior-generalist-reviewer`) stays on `sonnet` because output is bounded and re-verified. Codex does not split T2 by model: every T2 role runs Sol / `medium`, so effort alone distinguishes T1 from T2 there.
 
 **Codex-only.** Do not use `model_reasoning_effort = "ultra"` — automatic task delegation collides with this harness's dispatch. Do not use Luna on any agent role or on the `dev-loop` controller session — its long-context cliff hits reviewers, `tester`, and the accumulating LOOP + stage returns. The shared default loop mode is **`light`**.
 
-**Grok Build-only.** The catalog in use is `grok-4.7` only (SuperGrok subscription quota). `grok-4.5` is unused. 4.7 effort is `low|medium|high|xhigh`. Subagent depth is 1, so design-bearing work has the loop start `architect` on `needs-design-decision`. Default loop mode is **`light`**. Turn off `[compat.claude]` and `[compat.cursor]`.
-
-**Cursor's effort values are not Claude's.** Grok 4.7 is `low/medium/high/xhigh` (default `high`). T1 reviewers use `high` — one step below reserved `xhigh`, the same shape as Claude/Codex T1 reviewers. Cursor T2 matches Grok Build: every role `grok-4.7`, T2 is `[effort=medium]`. Composer 2.5 and `grok-4.5` are unused.
-
-`implementer` keeps a T1 **model** on Cursor. The agentic gap between the two models lands exactly on this work, and a 200K window does not fit a role that loads plan + research + conventions + code together — so effort was dropped instead of the model.
-
-**The Cursor table rows and `hooks/cursor/hooks/model-pin-guard.sh` are one fact in two files.** Change a Cursor row and change the guard's `case` statement with it. If they diverge, the guard starts rejecting healthy dispatches. Codex has no equivalent guard — the role file is the pin's source of authority.
+**Grok Build-only.** The catalog in use is `grok-4.7` only (SuperGrok subscription quota). `grok-4.5` is unused. 4.7 effort is `low|medium|high|xhigh` (default `high`). T1 reviewers use `high`, one step below `xhigh`, which is reserved for plan-dev sessions. Subagent depth is 1, so design-bearing work has the loop start `architect` on `needs-design-decision`. Default loop mode is **`light`**. Turn off the `[compat.*]` scanners.
 
 ### Session operating rules
 
 A skill frontmatter `model:` applies **only to that turn** and reverts to the session model at the next prompt. `plan-dev` is a multi-turn interview and `hwi-mode` runs planning and the loop in one session, so neither can be pinned that way. The invocation boundary is therefore the **session** boundary:
 
-| Session | Claude | Codex | Cursor | Grok Build | Why |
-| --- | --- | --- | --- | --- | --- |
-| `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7** xhigh | **Grok 4.7 / xhigh** | Direction, boundaries, and ACs are irreversible |
-| **`hwi-mode`, and every `dev-loop` run** | **Opus** | **Sol / high** | **Grok 4.7 / high** | **Grok 4.7 / high** | The controller plans, triages findings, and verifies on its own — judgment that used to be the human's. T1 stays on role pins |
+| Session | Claude | Codex | Grok Build | Why |
+| --- | --- | --- | --- | --- |
+| `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7 / xhigh** | Direction, boundaries, and ACs are irreversible |
+| **`hwi-mode`, and every `dev-loop` run** | **Opus** | **Sol / high** | **Grok 4.7 / high** | The controller plans, triages findings, and verifies on its own — judgment that used to be the human's. T1 stays on role pins |
 
 This applies to `full` too — every reviewer's model is pinned on the agent file, so the session model no longer decides any agent's tier.
 
@@ -347,8 +332,6 @@ This applies to `full` too — every reviewer's model is pinned on the agent fil
 
 **Codex's `[agents] default_subagent_model` / `default_subagent_reasoning_effort` are fallbacks only** — they apply when neither the spawn call nor the role file sets a value, so they do not destroy role pins. Safer than Claude's env override.
 
-**Cursor has no such switch — and that is worse, not better.** What takes its place is an *unintended* override: an admin model restriction, a plan limitation, or a model ID Cursor does not recognise all make it fall back to a "compatible model" without erroring. Nobody turns that on, so nobody remembers to turn it off. `hooks/cursor/hooks/model-pin-guard.sh` exists for exactly this: it reads the resolved model at `subagentStart`, refuses the spawn for T1 agents, and logs it for T2. The same guard is what catches a wrong model ID in `agents/cursor/*.md` and Cursor quietly reading `~/.claude/agents/` again.
-
 ## Scripts
 
 `scripts/` holds install and sync scripts. `apply-to-*.sh` deploys this repo's source variants into the real agent environment under the user's home; `setup-ctx7.sh` does the reverse, writing an external product back into the repo source. Install target directories are emptied then refilled, so skills, agents, and hooks edited directly under home are overwritten from source on the next run.
@@ -359,11 +342,11 @@ Common entry point: takes agent names as arguments and runs only those install s
 
 ```bash
 scripts/apply-to.sh claude
-scripts/apply-to.sh claude cursor
-scripts/apply-to.sh claude codex cursor grok
+scripts/apply-to.sh claude grok
+scripts/apply-to.sh claude codex grok
 ```
 
-Allowed arguments: `claude` · `codex` · `cursor` · `grok` (case-insensitive, duplicates dropped). Legacy names `personal`/`work` are rejected with a pointer to `claude`/`codex`.
+Allowed arguments: `claude` · `codex` · `grok` (case-insensitive, duplicates dropped). Legacy names `personal`/`work` are rejected with a pointer to `claude`/`codex`.
 
 ### apply-to-claude.sh
 
@@ -383,35 +366,26 @@ Codex install script.
 - Empties `~/.codex/hooks/`, copies `hooks/codex/hooks/*`, and copies `hooks/codex/hooks.json` to `~/.codex/hooks.json`.
 - Prints a per-item install count and status summary at the end.
 
-### apply-to-cursor.sh
-
-Cursor install script.
-
-- Copies `instructions/AGENTS.md` to `~/.cursor/AGENTS.md`. **Cursor does not read this file** — `session-context.sh` reads it and injects it as `additional_context`. Cursor has no user-global instructions file, and User Rules are UI state the install script cannot write.
-- Installs runtime scripts to `~/.agents/scripts`. Removes harness skill names from `~/.cursor/skills`. Empties and refills `~/.cursor/agents` and `~/.cursor/hooks` from `agents/cursor/` · `hooks/cursor/hooks/`.
-- Copies `hooks/cursor/hooks.json` to `~/.cursor/hooks.json` as a **replace, not a merge**. Claude's `settings.json` is shared with other settings; Cursor's `hooks.json` is hooks-only.
-- Prints an install summary and reminds you of the one-time manual step the script cannot take (turn off `~/.claude` compat paths).
-
 ### apply-to-grok.sh
 
-Install script for the Grok Build-only variant (does not use Claude/Cursor compat paths).
+Install script for the Grok Build-only variant (does not use compat paths).
 
 - Copies `instructions/AGENTS.md` to **`~/.grok/rules/AGENTS.md`** (native rules load, not SessionStart injection).
 - Installs runtime scripts to `~/.agents/scripts`. Removes harness skill names from `~/.grok/skills`.
 - Empties `~/.grok/agents/` and copies `agents/grok/*.md`.
 - Places hook scripts under `~/.grok/hooks/` and copies `hooks/grok/hooks.json` to **`~/.grok/hooks/harness.json`** (Grok merges `~/.grok/hooks/*.json`).
-- On exit, reminds you to **turn off `[compat.claude]` · `[compat.cursor]`** and of the session habit (plan-dev xhigh / hwi-mode and dev-loop high).
+- On exit, reminds you to **turn off `[compat.*]`** and of the session habit (plan-dev xhigh / hwi-mode and dev-loop high).
 
 ### apply-to-all.sh
 
-Wrapper that calls `apply-to.sh claude codex cursor grok` and runs all four agent installs in order. Runnable from anywhere (the script resolves paths from its own location).
+Wrapper that calls `apply-to.sh claude codex grok` and runs all three agent installs in order. Runnable from anywhere (the script resolves paths from its own location).
 
 ### setup-ctx7.sh
 
 Regenerates the Context7-shipped context7 instruction block to the latest version and writes it into the repo source. It updates source in the repo, not the install environment (`~/.claude` and so on); later `apply-to-*.sh` runs deploy the result (`ctx7` CLI required).
 
 - Runs `ctx7 upgrade` first to check for a CLI update (if one is available it only prints a notice; it does not auto-install).
-- Runs `ctx7 setup --cli --claude -y -p` in a temp directory to generate the context7 rules. `ctx7` also emits a `find-docs` skill; this harness does not vendor it — the same instructions already live in the context7 block of `instructions/AGENTS.md`, and installing the skill as well would burn skill-list budget twice on all four platforms.
+- Runs `ctx7 setup --cli --claude -y -p` in a temp directory to generate the context7 rules. `ctx7` also emits a `find-docs` skill; this harness does not vendor it — the same instructions already live in the context7 block of `instructions/AGENTS.md`, and installing the skill as well would burn skill-list budget twice on every platform.
 - Rewrites generated `npx ctx7@latest` invocations to the globally installed `ctx7` command.
 - Demotes `ctx7`'s `## Steps` heading to `### Context7 Steps`. If it stayed H2 when appended to AGENTS.md it would sit as a top-level section next to `## Key Principles` and would not read as ctx7-only steps.
-- Replaces the `<!-- context7 -->` block in `instructions/AGENTS.md` with the Claude rule content (the four platforms share this instructions file, so the platform-neutral Claude rule is used).
+- Replaces the `<!-- context7 -->` block in `instructions/AGENTS.md` with the Claude rule content (every platform shares this instructions file, so the platform-neutral Claude rule is used).

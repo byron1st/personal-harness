@@ -19,7 +19,7 @@ Look for corrections the user gave, commands and quirks an agent had to discover
 Keep a finding only when it will still hold in six months, would change what a future agent does, and routes to something the session used:
 
 - **A harness skill or playbook** (`skills/<name>/` in the harness repository).
-- **A harness agent** (`agents/<platform>/<name>.*`). An agent edit applies to every platform variant, per the checklists in the harness repository's `docs/sync-harness/`.
+- **A harness agent** (`agents/<platform>/<name>.*`). An agent edit applies to every platform variant (Claude, Codex, Grok Build), in each platform's format as the harness repository's `agents/AGENTS.md` describes.
 - **The project's verification skill** (`.agents/skills/verify-*/`) for drive recipes and gotchas.
 
 Read the target first and drop what it already says clearly. Drop one-offs and details that drift, such as SHAs, versions, and counts. A skill that should have fired gets its `description` tuned, not its body. A style preference the user showed by editing code belongs to `learn-from-manual-edits`, not here. Anything a lint, a script, or a check could enforce goes to the Backlog as a `correct` candidate, not into prose.

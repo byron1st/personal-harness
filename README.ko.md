@@ -4,7 +4,7 @@
 
 개인 사용 목적의 Agent Skills · 전역 지침 · 설치 스크립트 하네스.
 
-회사 업무는 쿼터를 **Cursor → Claude → Codex** 순으로 소진한다(승인 마찰이 가벼운 풀부터; 근거는 [docs/cost-effective/ANALYSIS_AND_PROPOSAL.md](docs/cost-effective/ANALYSIS_AND_PROPOSAL.md) §9.8). 개인 프로젝트는 **Grok Build**(SuperGrok 구독 쿼터)를 쓴다.
+회사 업무는 쿼터를 **Claude → Codex** 순으로 소진한다(승인 마찰이 가벼운 풀부터). 개인 프로젝트는 **Grok Build**(SuperGrok 구독 쿼터)를 쓴다.
 
 ## 사용법
 
@@ -37,11 +37,11 @@ plan-dev (autonomous) → dev-loop → commit-code
 
 스킬 프론트매터의 `model:`은 **그 턴에만** 먹고, `hwi-mode`와 `plan-dev`는 여러 턴에 걸쳐 돈다. 그래서 **세션을 시작할 때** 아래 모델·effort로 둔다. 서브에이전트(implementer, 리뷰어 등) 모델은 역할 파일에 핀되어 있어 세션 모델이 덮어쓰지 않는다 — 표는 [Model Tier](#model-tier).
 
-| 호출 | Claude | Codex | Cursor | Grok Build |
-| --- | --- | --- | --- | --- |
-| `hwi-mode` | **Opus** | **Sol / high** | **Grok 4.7 / high** | **Grok 4.7 / high** |
-| `plan-dev` (직접 호출) | **Opus** | **Sol / xhigh** | **Grok 4.7** (effort xhigh) | **Grok 4.7 / xhigh** |
-| `dev-loop` (직접 호출) | **Opus** | **Sol / high** | **Grok 4.7 / high** | **Grok 4.7 / high** |
+| 호출 | Claude | Codex | Grok Build |
+| --- | --- | --- | --- |
+| `hwi-mode` | **Opus** | **Sol / high** | **Grok 4.7 / high** |
+| `plan-dev` (직접 호출) | **Opus** | **Sol / xhigh** | **Grok 4.7 / xhigh** |
+| `dev-loop` (직접 호출) | **Opus** | **Sol / high** | **Grok 4.7 / high** |
 
 - 루프 세션은 더 이상 싼 티어가 아니다. finding 트리아지와 Accept 기록을 컨트롤러가 직접 하므로 T1 판단이다. 페르소나 역할은 어느 쪽이든 파일 핀을 따른다.
 - `noreview`는 리뷰어가 변경을 읽지 않는다. 루프 보고서가 IMPL 리포트의 `## TODO Fulfillment`와 AC 증거를 가리키고, `hwi-mode`는 커밋 전에 그 증거를 다시 돌린다.
@@ -52,16 +52,15 @@ plan-dev (autonomous) → dev-loop → commit-code
 ```
 personal-harness/
 ├── skills/           # 공유 Agent Skills (스킬마다 별도 폴더; ~/.agents/skills 로 설치)
-├── agents/           # persona 서브에이전트 정의 (claude/*.md · codex/*.toml · cursor/*.md · grok/*.md)
-├── hooks/            # 플랫폼별 훅 (claude: settings.json + *.sh · codex/cursor/grok: hooks.json + *.sh)
+├── agents/           # persona 서브에이전트 정의 (claude/*.md · codex/*.toml · grok/*.md)
+├── hooks/            # 플랫폼별 훅 (claude: settings.json + *.sh · codex/grok: hooks.json + *.sh)
 ├── instructions/     # 전역 지침 AGENTS.md 배포 소스
-├── scripts/          # 설치·동기화 스크립트 (apply-to.sh · apply-to-{claude,codex,cursor,grok}.sh · apply-to-all.sh · setup-ctx7.sh) + runtime/: ~/.agents/scripts/로 설치되는 플랫폼 무관 런타임 스크립트
-└── docs/             # 하네스 문서 (sync-harness/: SYNC_TO_* 변환 규칙 · loop-engineering/: 루프 엔지니어링 계획·조사 문서 · cost-effective/: 모델 티어링 비용 분석)
+└── scripts/          # 설치·동기화 스크립트 (apply-to.sh · apply-to-{claude,codex,grok}.sh · apply-to-all.sh · setup-ctx7.sh) + runtime/: ~/.agents/scripts/로 설치되는 플랫폼 무관 런타임 스크립트
 ```
 
 훅의 상세 동작은 [Harness > Hooks](#hooks) 참조. 훅이 `rg`/`fd` 사용을 강제하므로 [ripgrep](https://github.com/BurntSushi/ripgrep)과 [fd](https://github.com/sharkdp/fd) 설치가 필요하다(Prerequisites 참조).
 
-제품 스킬은 공유한다 (`skills/<name>/` → `~/.agents/skills`). 에이전트·훅은 **Claude ↔ Codex**(양방향) + **Claude → Cursor**(단방향) + **Claude → Grok Build**(단방향, pure 경로)로 마이그레이션한다. Grok Build는 Claude 호환 경로를 쓰지 않는다. Cursor 에이전트·훅의 소스는 항상 Claude 변형이며, Cursor·Grok에서 시작한 변경도 Claude 변형에 먼저 반영한 뒤 내려보낸다. 별도의 동기화 스킬은 없다 — 에이전트가 해당 체크리스트를 읽고 직접 적용한다. 변환 규칙은 [SYNC_TO_CODEX.md](docs/sync-harness/SYNC_TO_CODEX.md), [SYNC_TO_CLAUDE.md](docs/sync-harness/SYNC_TO_CLAUDE.md), [SYNC_TO_CURSOR.md](docs/sync-harness/SYNC_TO_CURSOR.md), [SYNC_TO_GROK.md](docs/sync-harness/SYNC_TO_GROK.md)에 정리되어 있다.
+제품 스킬은 공유한다 (`skills/<name>/` → `~/.agents/skills`). 에이전트·훅은 **Claude ↔ Codex**(양방향) + **Claude → Grok Build**(단방향, pure 경로)로 마이그레이션한다. Grok Build는 호환 경로를 쓰지 않는다. Grok에서 시작한 변경도 Claude 변형에 먼저 반영한 뒤 내려보낸다. 별도의 동기화 스킬은 없다. 변형 사이에 무엇이 바뀌는지는 [agents/AGENTS.md](agents/AGENTS.md)(Keeping the variants in step)에 있다.
 
 ## Prerequisites
 
@@ -79,7 +78,6 @@ personal-harness/
 | `gh` | `commit-code`(personal PR 경로), `setup-initial-repo`(personal 원격 생성) | GitHub PR 생성/업데이트, 개인 private repo 자동 생성 | `brew install gh` 후 `gh auth login` |
 | `glab` | `commit-code`(work MR 경로) | GitLab MR 생성/업데이트 | `brew install glab` 후 `glab auth login` |
 | `gcx` | `loki-log-search` | Grafana Loki 로그 조회용 `gcx api` passthrough | `gcx` 배포본 설치 후 `gcx config current-context`로 컨텍스트 구성 |
-| Cursor 2.4+ | Cursor 변형 전체 | 서브에이전트 `model`·`readonly` 프론트매터, Agent Skills, `hooks.json`(`subagentStart` 포함) | Cursor 앱 업데이트 |
 | `grok` (Grok Build 0.2+) | Grok 변형 전체 | `~/.grok/{agents,skills,hooks,scripts,rules}`, SuperGrok 구독 권장 | [Grok Build CLI 설치](https://x.ai/cli) 후 `grok login` |
 
 참고:
@@ -87,19 +85,13 @@ personal-harness/
 - `gh`·`glab`는 각각 personal/work 저장소에서만 호출되므로, 사용하지 않는 저장소 유형의 도구는 생략 가능하다.
 - 프로젝트 템플릿(`skills/*/setup-initial-repo/references/{go-makefile.md,swift-makefile.md,ts-nextjs-packagejson.md}`)이 `setup-initial-repo`로 참조될 때 함께 따라가는 `go`, `golangci-lint`, `mockery`, `gremlins`, `swag`, `swiftlint`, `swiftformat`, `eslint`, `vitest`, `playwright`, `stryker` 등은 생성되는 프로젝트의 빌드 도구이지 이 harness 자체의 prerequisite은 아니다.
 
-### 1회성 필수 설정 (Cursor · Grok Build)
+### 1회성 필수 설정 (Grok Build)
 
 설치 스크립트가 대신 쓸 수 없는 UI/설정 파일 단계다. 새 머신·재설치·설정 초기화 때마다 다시 확인한다.
 
-#### Cursor — `~/.claude` / `~/.codex` 호환 경로 끄기
+#### Grok Build — `[compat.*]` 끄기
 
-Cursor는 `~/.cursor/` 외에 **`~/.claude/`·`~/.codex/`의 에이전트·스킬도 사용자 스코프로 읽는다.** `~/.cursor/`가 우선하지만, 호환 경로 읽기는 **Cursor 설정(UI)** 이라 설치 스크립트가 보장할 수 없다. 되살아나도 **에러가 나지 않는다.** Claude 판이 채택되면 `tools:`·`effort:`가 조용히 무시되어 리뷰어 4종이 쓰기 권한을 얻고, 모델 핀도 어긋날 수 있다. 되살아난 경우 `model-pin-guard.sh`가 첫 T1 dispatch에서 잡는다.
-
-**할 일:** Cursor 설정에서 Claude / Codex 호환(또는 “read from `~/.claude` / `~/.codex`”) 경로를 **끈다.** 설정 위치는 Cursor 버전에 따라 UI 라벨이 다를 수 있으니, Agents / Skills 관련 설정에서 호환 경로 옵션을 찾아 off 한다.
-
-#### Grok Build — `[compat.claude]` · `[compat.cursor]` 끄기
-
-Grok Build는 기본적으로 Claude/Cursor 경로를 `[compat.*]`로 읽을 수 있다. 이 harness는 **pure `~/.grok/{agents,skills,hooks,scripts,rules}` 만** 쓴다. compat가 켜져 있으면 `~/.claude/agents` 등이 섞여 frontmatter가 조용히 어긋난다.
+Grok Build는 기본적으로 다른 에이전트의 경로를 `[compat.*]`로 읽을 수 있다. 이 harness는 **pure `~/.grok/{agents,skills,hooks,scripts,rules}` 만** 쓴다. compat가 켜져 있으면 `~/.claude/agents` 등이 섞여 frontmatter가 조용히 어긋난다.
 
 `~/.grok/config.toml`에 아래를 붙여 넣거나, 기존 블록이 있으면 값을 전부 `false`로 맞춘다.
 
@@ -152,8 +144,8 @@ plan-dev → dev-loop( implement-dev → test-dev → [review-code] → (fix-dev
 
 **어느 모드도 트리아지가 없지는 않다.** 셋 다 TESTING의 suspected defect를 리뷰 finding과 같은 **Fix/Accept** 규칙으로 분류한다. 리뷰를 끄면 사라지는 것은 리뷰어 4종이지 트리아지가 아니다.
 
-1. **계획 수립**: `plan-dev`가 TODO별 완료 조건·증거(`Acceptance Contract`)와 권한 경계·루프 예산(`Authority Boundaries`)을 확정하고 PLAN과 research 파일을 run 디렉터리에 저장한다. `hwi-mode` 아래에서는 자율 모드로, 직접 부르면 인터뷰 후 승인을 기다린다. **`plan-dev` 세션 모델은 플랫폼별로 다르다** — Claude Opus · Codex Sol/xhigh · Cursor Grok 4.7 xhigh · Grok Build Grok 4.7 xhigh([Model Tier](#model-tier)).
-2. **루프 실행**: 위 표의 모드로 `dev-loop`를 호출한다(기본값 `light`). 이후 종료 술어(TODO 완료 ∧ AC 증거 충족 ∧ 검증 green ∧ 차단 finding 0)를 만족할 때까지 자율 반복된다. 멀티스텝 플랜은 sub-plan(`-STEP-N`) 단위로 호출한다. **루프 실행 세션도 플랫폼별** — Claude Opus · Codex Sol/high · Cursor Grok 4.7 high · Grok Build Grok 4.7 high. 컨트롤러가 트리아지를 하기 때문이다. T1 에이전트는 역할 핀으로 T1에서 돈다.
+1. **계획 수립**: `plan-dev`가 TODO별 완료 조건·증거(`Acceptance Contract`)와 권한 경계·루프 예산(`Authority Boundaries`)을 확정하고 PLAN과 research 파일을 run 디렉터리에 저장한다. `hwi-mode` 아래에서는 자율 모드로, 직접 부르면 인터뷰 후 승인을 기다린다. **`plan-dev` 세션 모델은 플랫폼별로 다르다** — Claude Opus · Codex Sol/xhigh · Grok Build Grok 4.7 xhigh([Model Tier](#model-tier)).
+2. **루프 실행**: 위 표의 모드로 `dev-loop`를 호출한다(기본값 `light`). 이후 종료 술어(TODO 완료 ∧ AC 증거 충족 ∧ 검증 green ∧ 차단 finding 0)를 만족할 때까지 자율 반복된다. 멀티스텝 플랜은 sub-plan(`-STEP-N`) 단위로 호출한다. **루프 실행 세션도 플랫폼별** — Claude Opus · Codex Sol/high · Grok Build Grok 4.7 high. 컨트롤러가 트리아지를 하기 때문이다. T1 에이전트는 역할 핀으로 T1에서 돈다.
 3. **트리아지는 루프 몫**: 차단 finding마다 코드로 주장을 확인한 뒤 Fix(기본값) 또는 근거(`disproven`, `pre-existing`, `out-of-scope`)가 있는 Accept로 분류한다. Accept는 `AGENTS.md`의 `Accepted Review Exceptions`에 기록되고 다음 리뷰부터 Waived로 강등된다. authn/authz·비밀·데이터 손실 `[CRITICAL]`은 out-of-scope로 Accept하지 않는다. 루프는 방향 충돌, 막다른 길(예산·no-progress·반복 실패), 파괴적이거나 외부에 보이는 단계에서만 멈추며, 방향 문제면 `plan-dev`로 재진입한다.
 4. **커밋**: 루프는 READY_TO_COMMIT에서 보고서와 함께 끝나며 커밋하지 않는다. `hwi-mode`는 AC 증거를 다시 돌린 뒤 `commit-code`를 commit-only로 부르고, 직접 쓸 때는 사용자가 부른다(같은 호출에서 PR/MR을 원하면 말하면 된다 — `request-merge`는 라우팅 별칭). **`noreview`에서는 리뷰어가 아무도 변경을 읽지 않았으므로** IMPL 리포트의 `## TODO Fulfillment`와 AC 증거가 구현 내용의 유일한 기록이다.
 5. **중단·재개**: 루프가 중간에 끊겨도 상태는 run 디렉터리의 `LOOP.md`에 남으므로(LOOP 포맷은 공유, `Mode:`는 프론트매터에 고정), 같은 플랜으로 `dev-loop`를 다시 호출하면 그 모드의 마지막 라운드에서 이어서 진행한다.
@@ -242,9 +234,9 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 ### Custom Agents
 
-`agents/<platform>/`의 persona 서브에이전트 정의. 포맷은 Claude · Cursor · Grok이 Markdown(YAML frontmatter), Codex가 TOML이다. 사용자가 직접 호출하기보다 `dev-loop`가 시작하는 것이 기본이다.
+`agents/<platform>/`의 persona 서브에이전트 정의. 포맷은 Claude · Grok이 Markdown(YAML frontmatter), Codex가 TOML이다. 사용자가 직접 호출하기보다 `dev-loop`가 시작하는 것이 기본이다.
 
-에이전트마다 모델을 프론트매터(또는 Codex TOML)에 직접 핀한다 — Claude는 `model`·`effort`, Codex는 `model`·`model_reasoning_effort`(+ 읽기 전용 `sandbox_mode`), Cursor는 effort를 접어 넣은 `model` 문자열 하나. 배치와 근거는 [Model Tier](#model-tier) 참조. `inherit`은 이 하네스 어디에도 없다.
+에이전트마다 모델을 프론트매터(또는 Codex TOML)에 직접 핀한다 — Claude는 `model`·`effort`, Codex는 `model`·`model_reasoning_effort`(+ 읽기 전용 `sandbox_mode`), Grok Build는 `model`·`effort`. 배치와 근거는 [Model Tier](#model-tier) 참조. `inherit`은 이 하네스 어디에도 없다.
 
 | 에이전트 | 페르소나 · 담당 | 호출 스킬 | 권한 |
 | --- | --- | --- | --- |
@@ -268,9 +260,8 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | `enforce-rg.sh` | Bash 실행 전 | 코드 검색에 재귀 `grep` 대신 `rg` 강제 |
 | `enforce-fd.sh` | Bash 실행 전 | 파일/경로 검색에 `find` 대신 `fd` 강제 |
 | `auto-format.sh` | 파일 편집 후 | 프로젝트 Makefile의 `fmt`/`format` 타겟 실행 |
-| `model-pin-guard.sh` | 서브에이전트 스폰 직전 | **Cursor 전용.** 해석된 모델이 프론트매터 핀과 다르면 T1은 거부, T2는 로그 |
 
-플랫폼별 설정 형식: Claude Code는 `hooks/claude/settings.json`의 `hooks` 블록, Codex·Cursor·Grok은 각각 `hooks.json`을 사용한다(스키마가 다르다 — Cursor는 평평한 배열, [SYNC_TO_CURSOR.md](docs/sync-harness/SYNC_TO_CURSOR.md) 참조; Grok은 `~/.grok/hooks/harness.json`으로 설치되고 `~/.grok/hooks/*.json`을 머지). 훅은 정책을 강제하는 가드레일이며 `dev-loop`의 단계 전환·재시도·완료 판정에는 관여하지 않는다. `model-pin-guard.sh`는 이 하네스에서 처음으로 차단하는 훅이지만 이 불변식 안에 있다 — 잘못된 모델로의 스폰을 거부할 뿐 단계 전이를 결정하지 않는다.
+플랫폼별 설정 형식: Claude Code는 `hooks/claude/settings.json`의 `hooks` 블록, Codex·Grok은 각각 `hooks.json`을 사용한다(스키마가 다르다; Grok은 `~/.grok/hooks/harness.json`으로 설치되고 `~/.grok/hooks/*.json`을 머지). 훅은 정책을 강제하는 가드레일이며 `dev-loop`의 단계 전환·재시도·완료 판정에는 관여하지 않는다.
 
 ### Runtime Scripts
 
@@ -290,52 +281,46 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 역할의 티어는 모델 세대가 아니라 **일의 성질**이다. 그래서 각 에이전트 본문에 `Tier:` 근거 한 줄을 남긴다 — 모델명이 바뀌어도 판단 근거는 살아남는다.
 
-| 티어 | 정의 | Claude | Codex | Cursor | Grok Build |
-| --- | --- | --- | --- | --- | --- |
-| **T1 judgment** | 되돌릴 수 없고 기계 검증이 불가능한 결정 | `opus` | `gpt-6.1-sol` | `grok-4.7` | `grok-4.7` |
-| **T2 execution** | 명세가 있고 결과가 기계로 검증 가능한 작업 | `sonnet`, 단 쓰기 역할 둘은 `opus` / `medium` | Sol (T1/T2는 effort) | `grok-4.7` (T1/T2는 effort) | `grok-4.7` (T1/T2는 effort) |
-| **T3 mechanical** | 판단이 사실상 없는 변환·집계 | *(미사용 — 아래 참조)* | *(미사용)* | *(미사용)* | *(미사용)* |
+| 티어 | 정의 | Claude | Codex | Grok Build |
+| --- | --- | --- | --- | --- |
+| **T1 judgment** | 되돌릴 수 없고 기계 검증이 불가능한 결정 | `opus` | `gpt-6.1-sol` | `grok-4.7` |
+| **T2 execution** | 명세가 있고 결과가 기계로 검증 가능한 작업 | `sonnet`, 단 쓰기 역할 둘은 `opus` / `medium` | Sol (T1/T2는 effort) | `grok-4.7` (T1/T2는 effort) |
+| **T3 mechanical** | 판단이 사실상 없는 변환·집계 | *(미사용 — 아래 참조)* | *(미사용)* | *(미사용)* |
 
-**T3는 의도적으로 비어 있다.** Haiku는 컨텍스트 200K·캐시 최소 프리픽스 4096 tok·모델 레벨 effort 미지원인데, 이 하네스의 T2 작업은 대부분 repo-slice 추론이라 최저 티어가 가장 못하는 일이다. Luna의 긴 컨텍스트 절벽(MRCR 41.3%) 때문에 같은 이유로 탈락한다 — Codex 에이전트 역할에도, `dev-loop` 컨트롤러 세션에도 쓰지 않는다(컨트롤러는 LOOP·플랜·단계 반환을 쌓아 들고, Luna는 루프를 일찍 끊거나 서브에이전트 결과를 잘못 읽었다). **Cursor와 Grok Build는 `grok-4.7`만 쓴다.** `grok-4.5`는 4.7 대비 가격 메리트가 없어 쓰지 않는다. Composer 2.5도 쓰지 않는다. 티어는 모델이 아니라 effort다. 진짜 기계적인 일은 셸로 내린다(위 Runtime Scripts). 과금은 SuperGrok **구독 쿼터**다.
+**T3는 의도적으로 비어 있다.** Haiku는 컨텍스트 200K·캐시 최소 프리픽스 4096 tok·모델 레벨 effort 미지원인데, 이 하네스의 T2 작업은 대부분 repo-slice 추론이라 최저 티어가 가장 못하는 일이다. Luna의 긴 컨텍스트 절벽(MRCR 41.3%) 때문에 같은 이유로 탈락한다 — Codex 에이전트 역할에도, `dev-loop` 컨트롤러 세션에도 쓰지 않는다(컨트롤러는 LOOP·플랜·단계 반환을 쌓아 들고, Luna는 루프를 일찍 끊거나 서브에이전트 결과를 잘못 읽었다). **Grok Build는 `grok-4.7`만 쓴다.** `grok-4.5`는 4.7 대비 가격 메리트가 없어 쓰지 않는다. 티어는 모델이 아니라 effort다. 진짜 기계적인 일은 셸로 내린다(위 Runtime Scripts). 과금은 SuperGrok **구독 쿼터**다.
 
 ### 에이전트 배치
 
-Claude는 `model`·`effort` 두 필드를 쓴다. **Codex**는 TOML `model` + `model_reasoning_effort`(+ 읽기 전용 `sandbox_mode`). **Cursor에는 `effort`도 `tools`도 없다** — effort는 모델 문자열 안으로 접히고, read-only는 `readonly` 불리언 하나다. **Grok Build**는 `model` + `effort` + `permission_mode`(plan = 편집 금지·읽기 셸 허용).
+Claude는 `model`·`effort` 두 필드를 쓴다. **Codex**는 TOML `model` + `model_reasoning_effort`(+ 읽기 전용 `sandbox_mode`). **Grok Build**는 `model` + `effort` + `permission_mode`(plan = 편집 금지·읽기 셸 허용).
 
-| 에이전트 | Claude | Codex | Cursor | Grok Build | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| `architect` | `opus` / `high` | Sol / high | `grok-4.7[effort=high]` | `grok-4.7` / high (plan) | 아키텍처 판단과 design-bearing 분기 결정. **Grok: 분기 결정은 메인 세션이 띄운다** (깊이 1) |
-| `security-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7[effort=high]` | `grok-4.7` / high (plan) | miss 비용 최대 |
-| `reliability-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7[effort=high]` | `grok-4.7` / high (plan) | 반사실 시뮬레이션 |
-| `implementer` | **`opus` / `medium`** | **Sol / medium** | `grok-4.7[effort=medium]` | `grok-4.7` / **medium** | 장문맥; T1 모델 + T2 effort |
-| `tester` | `sonnet` / `medium` | Sol / medium | `grok-4.7[effort=medium]` | `grok-4.7` / medium | 기계 목표; Cursor·Grok noreview 품질 게이트 |
-| `maintainability-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7[effort=medium]` | `grok-4.7` / medium (plan) | 패턴 매칭 |
-| `senior-generalist-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7[effort=medium]` | `grok-4.7` / medium (plan) | catch-all |
+| 에이전트 | Claude | Codex | Grok Build | 근거 |
+| --- | --- | --- | --- | --- |
+| `architect` | `opus` / `high` | Sol / high | `grok-4.7` / high (plan) | 아키텍처 판단과 design-bearing 분기 결정. **Grok: 분기 결정은 메인 세션이 띄운다** (깊이 1) |
+| `security-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7` / high (plan) | miss 비용 최대 |
+| `reliability-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7` / high (plan) | 반사실 시뮬레이션 |
+| `implementer` | **`opus` / `medium`** | **Sol / medium** | `grok-4.7` / **medium** | 장문맥; T1 모델 + T2 effort |
+| `tester` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium | 기계 목표; Grok noreview 품질 게이트 |
+| `maintainability-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium (plan) | 패턴 매칭 |
+| `senior-generalist-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium (plan) | catch-all |
 
 **effort: 최상단은 사지 않는다.** 기본 effort에서 `max`까지 올려도 티어 전반에서 몇 점 차이라, `xhigh`는 되돌릴 수 없는 결정에만 쓴다. T2 행은 모든 플랫폼에서 `medium`이다.
 
-**수정도 `implementer`가 맡는다.** 수정을 쓰는 일은 변경을 쓰는 일과 입력 모양이 같다(브리프 · 리포트 · 주변 코드), 그리고 싼 모델은 그 가격 이점을 턴 수로 반납했다. 그래서 Codex는 Sol, Cursor는 Grok 4.7, Claude는 Opus에 둔다. Cursor와 Grok Build의 `tester`도 4.7 medium이다 — 기본 루프 모드는 `light`이라 tester가 T2 리뷰어 2종 옆에 있고, Composer는 지시를 자주 무시했다. `maintainability-reviewer`와 `senior-generalist-reviewer`도 4.7 medium이다 — `grok-4.5`는 가격 메리트가 없다.
+**수정도 `implementer`가 맡는다.** 수정을 쓰는 일은 변경을 쓰는 일과 입력 모양이 같다(브리프 · 리포트 · 주변 코드), 그리고 싼 모델은 그 가격 이점을 턴 수로 반납했다. 그래서 Codex는 Sol, Grok Build는 Grok 4.7, Claude는 Opus에 둔다. Grok Build의 `tester`도 4.7 medium이다 — 기본 루프 모드는 `light`이라 tester가 T2 리뷰어 2종 옆에 있다. `maintainability-reviewer`와 `senior-generalist-reviewer`도 4.7 medium이다 — `grok-4.5`는 가격 메리트가 없다.
 
 **Claude의 쓰기 역할은 T1 모델을 T2 effort로 돌린다.** `implementer`는 `sonnet`이 아니라 `opus` / `medium`이다 — 이 하네스에서 재보니 Sonnet은 같은 작업에 턴을 더 써서 1.67배 가격 차를 그대로(그 이상) 반납했고, 그 턴마다 플랜과 repo slice를 다시 읽었다. 티어는 여전히 T2이고 그걸 표현하는 건 effort다. T2의 나머지(`tester`·`maintainability-reviewer`·`senior-generalist-reviewer`)는 출력이 한정되고 재검증되므로 `sonnet`에 남는다. Codex는 T2를 모델로 나누지 않는다 — T2 역할은 모두 Sol / `medium`이고, T1/T2는 effort로만 구분된다.
 
 **Codex 전용.** `model_reasoning_effort = "ultra"`는 쓰지 않는다 — 자동 태스크 위임이 이 하네스의 dispatch와 충돌한다. Luna는 어떤 에이전트 역할에도, `dev-loop` 컨트롤러 세션에도 두지 않는다 — 리뷰어·`tester`의 diff+주변 코드와, 컨트롤러가 쌓는 LOOP·단계 반환이 모두 긴 컨텍스트 절벽에 걸린다. 공유 기본 루프 모드는 **`light`**다.
 
-**Grok Build 전용.** 쓰는 카탈로그는 `grok-4.7`만(SuperGrok 구독 쿼터). `grok-4.5`는 쓰지 않는다. 4.7 effort는 `low|medium|high|xhigh`. 서브에이전트 깊이 1이라 design-bearing은 루프가 `needs-design-decision`에서 `architect`를 시작한다. 기본 루프 모드는 **`light`**. `[compat.claude]`·`[compat.cursor]`를 끈다.
-
-**Cursor의 effort 값은 Claude 값이 아니다.** Grok 4.7은 `low/medium/high/xhigh`(기본 `high`)다. T1 리뷰어는 `high` — 예약된 `xhigh` 바로 아래이며 Claude/Codex T1 리뷰어와 같은 모양이다. Cursor T2는 Grok Build와 같다: 전 역할 `grok-4.7`, T2는 `[effort=medium]`. Composer 2.5와 `grok-4.5`는 쓰지 않는다.
-
-`implementer`는 Cursor에서 T1 **모델**을 유지한다. 두 모델의 agentic 격차가 정확히 이 일에 떨어지고, plan+research+컨벤션+코드를 함께 싣는 역할에 200K 창은 맞지 않는다 — 그래서 모델 대신 effort를 내렸다.
-
-**Cursor 표 행과 `hooks/cursor/hooks/model-pin-guard.sh`는 한 사실이 두 파일에 있는 것이다.** Cursor 행을 고치면 가드의 `case` 문도 같이 고친다. 갈라지면 가드가 정상 dispatch를 거부한다. Codex에는 해당 가드가 없다 — 역할 파일이 핀의 권위 소스다.
+**Grok Build 전용.** 쓰는 카탈로그는 `grok-4.7`만(SuperGrok 구독 쿼터). `grok-4.5`는 쓰지 않는다. 4.7 effort는 `low|medium|high|xhigh`(기본 `high`). T1 리뷰어는 `high`로, plan-dev 세션용으로 남겨둔 `xhigh` 바로 아래다. 서브에이전트 깊이 1이라 design-bearing은 루프가 `needs-design-decision`에서 `architect`를 시작한다. 기본 루프 모드는 **`light`**. `[compat.*]` 스캐너를 끈다.
 
 ### 세션 운용 규칙
 
 스킬 프론트매터의 `model:`은 **해당 턴에만** 적용되고 다음 프롬프트에서 세션 모델로 복귀한다. `plan-dev`는 멀티턴 인터뷰이고 `hwi-mode`는 계획과 루프를 한 세션에서 돌리므로, 둘 다 이 필드로 고정할 수 없다. 따라서 **호출 경계 = 세션 경계**로 운용한다:
 
-| 세션 | Claude | Codex | Cursor | Grok Build | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7** xhigh | **Grok 4.7 / xhigh** | 방향·경계·AC는 되돌릴 수 없음 |
-| **`hwi-mode`와 모든 `dev-loop` 실행** | **Opus** | **Sol / high** | **Grok 4.7 / high** | **Grok 4.7 / high** | 컨트롤러가 계획·트리아지·검증을 직접 한다. 예전엔 사람 몫이던 판단이다. T1은 역할 핀 |
+| 세션 | Claude | Codex | Grok Build | 근거 |
+| --- | --- | --- | --- | --- |
+| `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7 / xhigh** | 방향·경계·AC는 되돌릴 수 없음 |
+| **`hwi-mode`와 모든 `dev-loop` 실행** | **Opus** | **Sol / high** | **Grok 4.7 / high** | 컨트롤러가 계획·트리아지·검증을 직접 한다. 예전엔 사람 몫이던 판단이다. T1은 역할 핀 |
 
 `full`(4축)도 예외가 아니다 — 리뷰어 4종의 모델이 전부 파일에 명시돼 있으므로 세션 모델이 어떤 에이전트의 티어도 바꾸지 못한다.
 
@@ -347,8 +332,6 @@ Claude는 `model`·`effort` 두 필드를 쓴다. **Codex**는 TOML `model` + `m
 
 **Codex의 `[agents] default_subagent_model` / `default_subagent_reasoning_effort`는 폴백일 뿐이다** — spawn 호출과 역할 파일 어느 쪽도 값을 안 줄 때만 적용되므로 역할 핀을 깨지 않는다. Claude env override보다 안전하다.
 
-**Cursor에는 이런 스위치가 없다 — 그게 더 나쁘다.** 그 자리를 대신하는 건 *의도치 않은* override다. 관리자 모델 제한, 플랜 제약, Cursor가 모르는 모델 ID 셋 중 하나면 "호환 모델"로 조용히 폴백한다. 아무도 켠 적이 없으니 아무도 끌 생각을 못 한다. `hooks/cursor/hooks/model-pin-guard.sh`가 정확히 이걸 위해 있다 — `subagentStart`에서 해석된 모델을 읽어 T1은 거부하고 T2는 기록한다. `agents/cursor/*.md`의 모델 ID 오타와 Cursor가 `~/.claude/agents/`를 다시 읽는 상황도 같은 가드가 잡는다.
-
 ## Scripts
 
 `scripts/`에는 설치·동기화 스크립트가 있다. `apply-to-*.sh`는 이 레포의 소스 변형을 사용자 홈의 실제 에이전트 환경으로 배포하고, `setup-ctx7.sh`는 반대로 외부 생성물을 레포 소스에 반영한다. 설치 대상 디렉토리는 기존 내용을 비운 뒤 다시 채우는 방식이라, 홈 디렉토리에서 직접 수정한 스킬·에이전트·훅은 다음 실행 때 소스 기준으로 덮어써진다.
@@ -359,11 +342,11 @@ Claude는 `model`·`effort` 두 필드를 쓴다. **Codex**는 TOML `model` + `m
 
 ```bash
 scripts/apply-to.sh claude
-scripts/apply-to.sh claude cursor
-scripts/apply-to.sh claude codex cursor grok
+scripts/apply-to.sh claude grok
+scripts/apply-to.sh claude codex grok
 ```
 
-허용 인자: `claude` · `codex` · `cursor` · `grok` (대소문자 무시, 중복 제거). 구 이름 `personal`/`work`는 거부하고 `claude`/`codex`로 안내한다.
+허용 인자: `claude` · `codex` · `grok` (대소문자 무시, 중복 제거). 구 이름 `personal`/`work`는 거부하고 `claude`/`codex`로 안내한다.
 
 ### apply-to-claude.sh
 
@@ -383,35 +366,26 @@ Codex 설치 스크립트다.
 - `~/.codex/hooks/`를 비운 뒤 `hooks/codex/hooks/*`를 복사하고, `hooks/codex/hooks.json`을 `~/.codex/hooks.json`으로 복사한다.
 - 마지막에 항목별 설치 개수와 상태 요약을 출력한다.
 
-### apply-to-cursor.sh
-
-Cursor 설치 스크립트다.
-
-- `instructions/AGENTS.md`를 `~/.cursor/AGENTS.md`로 복사한다. **Cursor는 이 파일을 읽지 않는다** — `session-context.sh`가 읽어서 `additional_context`로 주입한다. Cursor에 사용자 전역 지침 파일이 없고 User Rules는 설치 스크립트가 쓸 수 없는 UI 상태이기 때문이다.
-- 런타임 스크립트를 `~/.agents/scripts`에 설치하고 `~/.cursor/skills`에서 harness 이름을 제거한다. `~/.cursor/agents`와 `~/.cursor/hooks`는 `agents/cursor/` · `hooks/cursor/hooks/`로 다시 채운다.
-- `hooks/cursor/hooks.json`을 `~/.cursor/hooks.json`으로 **머지가 아니라 교체**한다. Claude의 `settings.json`은 다른 설정과 파일을 공유하지만 Cursor의 `hooks.json`은 훅 전용이다.
-- 마지막에 설치 요약과 함께, 스크립트가 대신할 수 없는 1회성 수동 단계(`~/.claude` 호환 경로 끄기)를 안내한다.
-
 ### apply-to-grok.sh
 
-Grok Build 전용 변형 설치 스크립트다(Claude/Cursor compat 경로를 쓰지 않는다).
+Grok Build 전용 변형 설치 스크립트다(compat 경로를 쓰지 않는다).
 
 - `instructions/AGENTS.md`를 **`~/.grok/rules/AGENTS.md`**로 복사한다(SessionStart 주입이 아니라 네이티브 rules 로드).
 - 런타임 스크립트를 `~/.agents/scripts`에 설치하고 `~/.grok/skills`에서 harness 이름을 제거한다.
 - `~/.grok/agents/`를 비운 뒤 `agents/grok/*.md`를 복사한다.
 - 훅 스크립트를 `~/.grok/hooks/`에 두고, `hooks/grok/hooks.json`을 **`~/.grok/hooks/harness.json`**으로 복사한다(Grok은 `~/.grok/hooks/*.json`을 머지).
-- 종료 시 **`[compat.claude]`·`[compat.cursor]` 끄기**와 세션 습관(plan-dev xhigh / hwi-mode·dev-loop high)을 안내한다.
+- 종료 시 **`[compat.*]` 끄기**와 세션 습관(plan-dev xhigh / hwi-mode·dev-loop high)을 안내한다.
 
 ### apply-to-all.sh
 
-`apply-to.sh claude codex cursor grok`를 호출해 네 에이전트 설치를 순서대로 실행하는 래퍼다. 어디서 실행해도 된다(스크립트가 자체 경로 기준으로 해석한다).
+`apply-to.sh claude codex grok`를 호출해 세 에이전트 설치를 순서대로 실행하는 래퍼다. 어디서 실행해도 된다(스크립트가 자체 경로 기준으로 해석한다).
 
 ### setup-ctx7.sh
 
 Context7이 배포하는 context7 지침 블록을 최신 버전으로 재생성해 레포 소스에 반영한다. 설치 환경(`~/.claude` 등)이 아니라 레포 안의 소스를 갱신하는 스크립트이며, 갱신 결과는 이후 `apply-to-*.sh` 실행 시 배포된다 (`ctx7` CLI 필요).
 
 - `ctx7 upgrade`로 CLI 업데이트 여부를 먼저 확인한다 (업데이트가 있으면 안내만 출력하고 자동 설치하지는 않는다).
-- 임시 디렉토리에서 `ctx7 setup --cli --claude -y -p`를 실행해 context7 룰을 생성한다. `ctx7`은 `find-docs` 스킬도 함께 내놓지만 이 harness는 그것을 벤더링하지 않는다 — 같은 지침이 `instructions/AGENTS.md`의 context7 블록에 이미 들어 있어, 스킬까지 설치하면 네 플랫폼 모두에서 스킬 목록 예산만 중복으로 소모한다.
+- 임시 디렉토리에서 `ctx7 setup --cli --claude -y -p`를 실행해 context7 룰을 생성한다. `ctx7`은 `find-docs` 스킬도 함께 내놓지만 이 harness는 그것을 벤더링하지 않는다 — 같은 지침이 `instructions/AGENTS.md`의 context7 블록에 이미 들어 있어, 스킬까지 설치하면 모든 플랫폼에서 스킬 목록 예산만 중복으로 소모한다.
 - 생성물의 `npx ctx7@latest` 호출을 전역 설치된 `ctx7` 명령으로 치환한다.
 - `ctx7`이 내보내는 `## Steps` 헤딩을 `### Context7 Steps`로 강등한다. AGENTS.md에 붙으면 H2가 `## Key Principles` 등과 동급 최상위 섹션이 되어 ctx7 전용 단계로 읽히지 않기 때문이다.
-- `instructions/AGENTS.md`의 `<!-- context7 -->` 블록을 Claude 룰 내용으로 교체한다 (네 플랫폼이 공유하는 지침 파일이므로 플랫폼 중립적인 Claude 룰을 쓴다).
+- `instructions/AGENTS.md`의 `<!-- context7 -->` 블록을 Claude 룰 내용으로 교체한다 (모든 플랫폼이 공유하는 지침 파일이므로 플랫폼 중립적인 Claude 룰을 쓴다).

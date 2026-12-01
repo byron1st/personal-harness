@@ -35,7 +35,7 @@ Once located, read the file fully. The Tech Stack section drives language detect
 Different coding agents read different filenames. Pick one — never both — to avoid drift.
 
 1. If exactly one of `CLAUDE.md` or `AGENTS.md` already exists in the project root, use that one and warn the user before any modification.
-2. If neither exists, ask the user which agent file they want. Frame the choice as: "Which AI coding agent will primarily use this repo? Claude Code → CLAUDE.md; Grok Build / Codex / Cursor → AGENTS.md."
+2. If neither exists, ask the user which agent file they want. Frame the choice as: "Which AI coding agent will primarily use this repo? Claude Code → CLAUDE.md; Grok Build / Codex → AGENTS.md."
 3. If both exist, ask the user which to keep as the canonical file and recommend deleting the other to prevent duplicated instructions.
 
 Hold the chosen path as `${AGENT_FILE}` for the rest of the run.

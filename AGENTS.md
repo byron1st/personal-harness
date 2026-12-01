@@ -1,12 +1,11 @@
 # personal-harness
 
-A harness of Agent Skills, global instructions, and install scripts for personal use. It supports four platforms — Claude Code, Codex, Cursor, and Grok Build. Product skills are shared (`skills/<name>/` → `~/.agents/skills`). Agents and hooks still migrate using the topology below.
+A harness of Agent Skills, global instructions, and install scripts for personal use. It supports three platforms — Claude Code, Codex, and Grok Build. Product skills are shared (`skills/<name>/` → `~/.agents/skills`). Agents and hooks still migrate using the topology below.
 
 - Claude ↔ Codex (bidirectional; agents and hooks)
-- Claude → Cursor (one-way; a change that starts in Cursor lands in the Claude variant first)
-- Claude → Grok Build (one-way; pure Grok paths only — do not rely on Grok's Claude/Cursor compat scanners)
+- Claude → Grok Build (one-way; pure Grok paths only — do not rely on Grok's compat scanners)
 
-Per-stage conversion rules are defined in `docs/sync-harness/` (`SYNC_TO_CODEX.md`, `SYNC_TO_CLAUDE.md`, `SYNC_TO_CURSOR.md`, and `SYNC_TO_GROK.md`). There is no sync skill — read the relevant checklist and apply it directly.
+There is no sync skill. `agents/AGENTS.md` (Keeping the variants in step) says what changes between platform variants of an agent; the Hooks section below says which config file each platform uses.
 
 ## Development
 
@@ -50,7 +49,7 @@ Each skill can be used standalone; typically the output of the previous skill (p
 
 ### Skills
 
-Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKILL.md` for the full contract. Install lives in `~/.agents/skills`; Claude uses per-skill symlinks from `~/.claude/skills`. **Invocation follows pstack's rule:** a skill the user types by name or a harness step names sets `disable-model-invocation: true` (Claude Code, Grok Build) plus `agents/openai.yaml` with `policy.allow_implicit_invocation: false` (Codex), so it never loads on its own and its description stays out of every session's context. Steps read such a skill at `$HOME/.agents/skills/<name>/SKILL.md`. Only the skills the user reaches with plain words keep automatic loading: `commit-code`, `learn-from-manual-edits`, `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`. The installer stops when the two switches disagree.
+Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKILL.md` for the full contract. Install lives in `~/.agents/skills`; Claude uses per-skill symlinks from `~/.claude/skills`. **Invocation follows pstack's rule:** a skill the user types by name or a harness step names sets `disable-model-invocation: true` (Claude Code, Grok Build) plus `agents/openai.yaml` with `policy.allow_implicit_invocation: false` (Codex), so it never loads on its own and its description stays out of every session's context. Steps read such a skill at `$HOME/.agents/skills/<name>/SKILL.md`. Only the skills the user reaches with plain words keep automatic loading: `commit-code`, `learn-from-manual-edits`, `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`. The installer stops when the two switches disagree. Every skill also keeps these invariants: frontmatter holds only `name`, `description`, and that one switch; the body is in English and names no host tool (`Agent`, `Task`, `AskUserQuestion`, `ExitPlanMode`, `subagent_type`, and the like); a question to the user is written as "ask the user".
 
 **Core Development Process:**
 
@@ -104,7 +103,7 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 
 ### Custom Agents
 
-Persona sub-agent definitions under `agents/<platform>/`. Formats differ by platform (Claude / Cursor / Grok: `.md`, Codex: `.toml`). `dev-loop` starts them; standalone stage skills run in-place. Direct user invocation is not the norm.
+Persona sub-agent definitions under `agents/<platform>/`. Formats differ by platform (Claude / Grok: `.md`, Codex: `.toml`). `dev-loop` starts them; standalone stage skills run in-place. Direct user invocation is not the norm.
 
 Every agent pins its own `model` and `effort` — see [Model Tier](#model-tier). `inherit` appears nowhere in this harness by design.
 
@@ -130,9 +129,8 @@ Hook definitions and scripts under `hooks/<platform>/`. Common shell hooks (`hoo
 | `enforce-rg.sh` | Before Bash | Enforces `rg` over recursive `grep` |
 | `enforce-fd.sh` | Before Bash | Enforces `fd` over `find` |
 | `auto-format.sh` | After file edits | Runs the project Makefile's `fmt`/`format` target |
-| `model-pin-guard.sh` | Before a subagent spawns | **Cursor only.** Rejects a T1 agent whose resolved model is not the one its frontmatter pins; logs the same for T2 |
 
-Platform-specific config files: Claude Code uses the `hooks` block in `settings.json`; Codex, Cursor, and Grok use `hooks.json` (schemas differ — Cursor's is flat, see `SYNC_TO_CURSOR.md`; Grok installs as `~/.grok/hooks/harness.json` and merges all `~/.grok/hooks/*.json`). Hooks are guardrails; they take no part in `dev-loop` stage transitions or completion decisions. `model-pin-guard.sh` is the first hook here that can block, and it stays inside that invariant: it refuses a spawn on the wrong model, it does not decide a stage transition. `jq`·`git`·`make`·`rg`·`fd` are required (see README.md Prerequisites for details).
+Platform-specific config files: Claude Code uses the `hooks` block in `settings.json`; Codex and Grok use `hooks.json` (schemas differ; Grok installs as `~/.grok/hooks/harness.json` and merges all `~/.grok/hooks/*.json`). Hooks are guardrails; they take no part in `dev-loop` stage transitions or completion decisions. `jq`·`git`·`make`·`rg`·`fd` are required (see README.md Prerequisites for details).
 
 ### Runtime Scripts
 
@@ -152,28 +150,26 @@ Every agent's model and effort is pinned in its own frontmatter. `inherit` is no
 
 The tier of a role is a property of the work, not of the model generation. Each agent body carries a one-line `Tier:` rationale so the reasoning survives when the model names change.
 
-| Tier | Definition | Claude | Codex | Cursor | Grok Build |
-| --- | --- | --- | --- | --- | --- |
-| **T1 judgment** | Irreversible decisions that cannot be machine-verified | `opus` | `gpt-6.1-sol` | `grok-4.7` | `grok-4.7` |
-| **T2 execution** | Specified work whose result is machine-checkable | `sonnet`, except the two write-heavy roles (`opus` / `medium`) | `gpt-6.1-sol` (effort distinguishes T1 vs T2) | `grok-4.7` (effort distinguishes T1 vs T2) | `grok-4.7` (effort distinguishes T1 vs T2) |
-| **T3 mechanical** | Transformation and aggregation with no real judgement | *(unused — see below)* | *(unused)* | *(unused)* | *(unused)* |
+| Tier | Definition | Claude | Codex | Grok Build |
+| --- | --- | --- | --- | --- |
+| **T1 judgment** | Irreversible decisions that cannot be machine-verified | `opus` | `gpt-6.1-sol` | `grok-4.7` |
+| **T2 execution** | Specified work whose result is machine-checkable | `sonnet`, except the two write-heavy roles (`opus` / `medium`) | `gpt-6.1-sol` (effort distinguishes T1 vs T2) | `grok-4.7` (effort distinguishes T1 vs T2) |
+| **T3 mechanical** | Transformation and aggregation with no real judgement | *(unused — see below)* | *(unused)* | *(unused)* |
 
-**T3 is empty on purpose.** Haiku's 200K context, 4096-token minimum cache prefix, and lack of model-level effort make it a poor fit for this harness, whose T2 work is mostly repo-slice reasoning — the thing the smallest tier is worst at. `gpt-6-luna`'s long-context cliff (MRCR 41.3%) puts it out for the same reason — no Codex agent role uses it, and the `dev-loop` controller session does not either (it holds the LOOP, the plan, and stage returns; Luna dropped the loop early and misread subagent results). **Cursor and Grok Build use `grok-4.7` only.** `grok-4.5` is unused — it has no meaningful price advantage over 4.7. Composer 2.5 is unused. Tiers are effort, not model. Genuinely mechanical work goes to the shell (Runtime Scripts above), not to a smaller model.
+**T3 is empty on purpose.** Haiku's 200K context, 4096-token minimum cache prefix, and lack of model-level effort make it a poor fit for this harness, whose T2 work is mostly repo-slice reasoning — the thing the smallest tier is worst at. `gpt-6-luna`'s long-context cliff (MRCR 41.3%) puts it out for the same reason — no Codex agent role uses it, and the `dev-loop` controller session does not either (it holds the LOOP, the plan, and stage returns; Luna dropped the loop early and misread subagent results). **Grok Build uses `grok-4.7` only.** `grok-4.5` is unused — it has no meaningful price advantage over 4.7. Tiers are effort, not model. Genuinely mechanical work goes to the shell (Runtime Scripts above), not to a smaller model.
 
 ### Agent placement
 
 Which `model` / `effort` each role gets on each platform, and why, lives in [`agents/AGENTS.md`](agents/AGENTS.md) — it loads automatically when working with files under `agents/`, so it is not resident in every session. Read it before adding an agent, changing a pin, or syncing agent definitions to another platform.
 
-**The Cursor table rows and `hooks/cursor/hooks/model-pin-guard.sh` are one fact in two files.** Change a Cursor row and change the guard's `case` statement with it, or the guard starts rejecting healthy dispatches. That coupling is repeated here because editing the guard does not load `agents/AGENTS.md`.
-
 ### Session operating rules
 
 A skill's `model:` frontmatter applies **only to the current turn** and reverts to the session model at the next prompt. `plan-dev` is a multi-turn interview and `hwi-mode` runs planning and the loop in one session, so neither can be pinned that way. The invocation boundary is therefore the **session** boundary:
 
-| Session | Claude | Codex | Cursor | Grok Build | Why |
-| --- | --- | --- | --- | --- | --- |
-| `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7** (effort xhigh) | **Grok 4.7 / xhigh** | Direction, boundaries, and ACs are irreversible |
-| **`hwi-mode`, and every `dev-loop` run** | **Opus** | **Sol / high** | **Grok 4.7 / high** | **Grok 4.7 / high** | The controller plans, triages findings, and verifies on its own — judgment that used to be the human's. T1 agents stay on role pins |
+| Session | Claude | Codex | Grok Build | Why |
+| --- | --- | --- | --- | --- |
+| `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7 / xhigh** | Direction, boundaries, and ACs are irreversible |
+| **`hwi-mode`, and every `dev-loop` run** | **Opus** | **Sol / high** | **Grok 4.7 / high** | The controller plans, triages findings, and verifies on its own — judgment that used to be the human's. T1 agents stay on role pins |
 
 This applies to `full` too, four axes and all — every reviewer's model is pinned on the agent file, so the session model no longer decides any agent's tier.
 
@@ -185,9 +181,7 @@ This applies to `full` too, four axes and all — every reviewer's model is pinn
 
 **Codex's `[agents] default_subagent_model` / `default_subagent_reasoning_effort` are fallbacks only** — they apply when neither the spawn call nor the role file sets a value, so they do not destroy role pins. Safer than Claude's env override.
 
-**Cursor has no such switch — and that is worse, not better.** What takes its place is an *unintended* override: an admin model restriction, a plan limitation, or a model ID Cursor does not recognise all make it fall back to a "compatible model" without erroring. Nobody turns that on, so nobody remembers to turn it off. `hooks/cursor/hooks/model-pin-guard.sh` exists for exactly this: it reads the resolved model at `subagentStart`, refuses the spawn for T1 agents, and logs it for T2. The same guard is what catches a wrong model ID in `agents/cursor/*.md` and Cursor quietly reading `~/.claude/agents/` again.
-
-**Grok Build has no env-wide subagent model override like Claude's.** Agent frontmatter `model` + `effort` is the pin; `[subagents.models]` is optional and this harness does not use it as a second source of truth. `SubagentStart` is non-blocking, so there is no Cursor-style pin guard in the default hook set.
+**Grok Build has no env-wide subagent model override like Claude's.** Agent frontmatter `model` + `effort` is the pin; `[subagents.models]` is optional and this harness does not use it as a second source of truth. `SubagentStart` is non-blocking, so no hook can refuse a spawn on the wrong model.
 
 ## Repository Settings
 

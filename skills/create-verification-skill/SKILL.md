@@ -1,6 +1,6 @@
 ---
 name: create-verification-skill
-description: Generate a project-local verification skill (`verify-<app>`) that launches the repository's app, drives it the way a user does, and captures evidence, for any language, framework, or platform. Installs it so Claude Code, Codex, Cursor, and Grok Build all load it. Use for /create-verification-skill, "make a verify skill for this repo", or when a project has no scripted way to prove UI, CLI, or service behavior.
+description: Generate a project-local verification skill (`verify-<app>`) that launches the repository's app, drives it the way a user does, and captures evidence, for any language, framework, or platform. Installs it so Claude Code, Codex, and Grok Build all load it. Use for /create-verification-skill, "make a verify skill for this repo", or when a project has no scripted way to prove UI, CLI, or service behavior.
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,7 @@ The harness relies on it. `hwi-mode`'s Prove it works principle, the Feature pla
 
 The skill is part of the repository and travels with it, so it is the one generated file that belongs in the working tree.
 
-- **Source:** `.agents/skills/verify-<app>/`. Codex and Cursor load project skills from there.
+- **Source:** `.agents/skills/verify-<app>/`. Codex loads project skills from there.
 - **Links:** `.claude/skills/verify-<app>` and `.grok/skills/verify-<app>`, each a relative symlink to `../../.agents/skills/verify-<app>`, because Claude Code and Grok Build read their own project directories. Never copy the skill into them; two copies drift.
 - **Evidence** never goes into the working tree. The caller names the evidence directory; with none named, the default is `$(git rev-parse --absolute-git-dir)/verify/<app>/<UTC timestamp>/`. A `hwi-mode` run passes `<run directory>/evidence/`.
 
