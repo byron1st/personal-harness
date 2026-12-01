@@ -1,50 +1,87 @@
 #!/usr/bin/env bash
-# Shared skill install helpers sourced by apply-to.sh and apply-to-{claude,codex,cursor,grok}.sh.
+# Shared skill/script install helpers sourced by apply-to.sh and apply-to-{claude,codex,grok}.sh.
 # Harness-owned skill names only — never wipe ~/.agents/skills or a platform skills dir.
 # install_shared_skills is called only from apply-to.sh (once per invocation).
 
 HARNESS_SKILLS=(
   chat-summary
   commit-code
+  correct
+  create-verification-skill
+  dev-loop
+  figure-it-out
+  fix-dev
+  go-best-practices
+  dev-mode
+  implement-dev
   learn-from-manual-edits
+  library-docs
   loki-log-search
-  notion-daily-briefing
+  maintain-verification-skill
+  mutation-test
   plan-dev
+  principle-attack-the-premise
+  principle-boundary-discipline
+  principle-encode-lessons-in-structure
+  principle-exhaust-the-design-space
+  principle-explain-the-number
+  principle-fix-root-causes
+  principle-foundational-thinking
+  principle-fresh-eyes-judge
+  principle-guard-the-context-window
+  principle-migrate-callers-then-delete-legacy-apis
+  principle-minimize-reader-load
+  principle-model-the-domain
+  principle-never-block-on-the-human
+  principle-prove-it-works
+  principle-redesign-from-first-principles
+  principle-separate-before-serializing-shared-state
+  principle-sequence-verifiable-units
+  principle-simplicity-first
+  principle-subtract-before-you-add
+  principle-surgical-changes
+  principle-test-behavior-not-implementation
+  principle-type-system-discipline
+  reflect
+  review-code
+  setup-harness
   setup-initial-repo
   spec-creator
   test-dev
-)
-
-# Third-party skills installed via `npx skills add` as "<source>|<skill>".
-EXTERNAL_SKILLS=(
-  'makenotion/skills|notion-cli'
+  typescript-best-practices
+  unslop
 )
 
 # Removed from the harness. Deleted from install targets so old copies stop loading.
 RETIRED_SKILLS=(
   application-research-sync
-  dev-loop
-  fix-dev
-  implement-dev
-  review-code
+  notion-cli
+  notion-daily-briefing
 )
 
-RETIRED_AGENTS=(
-  fixer
-  implementer
-  maintainability-reviewer
-  plan-consultant
-  planner
-  reliability-reviewer
-  security-reviewer
-  senior-generalist-reviewer
-  tester
+CLAUDE_SCRIPT_ALLOWS=(
+  'Bash($HOME/.agents/scripts/detect-commands.sh *)'
+  'Bash($HOME/.agents/scripts/resolve-scope.sh *)'
+  'Bash($HOME/.agents/scripts/repo-config.sh *)'
 )
 
-RETIRED_SCRIPTS=(
-  detect-commands.sh
-  resolve-scope.sh
-)
+# A skill hidden from automatic loading needs both switches: the SKILL.md frontmatter
+# key (Claude Code, Grok Build) and agents/openai.yaml (Codex). One without the other
+# hides it on some hosts only, so a mismatch stops the install.
+check_invocation_policy() {
+  local repo_skills="$1" name fm flag yaml bad=0
+  for name in "${HARNESS_SKILLS[@]}"; do
+    fm="$(awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{exit} f' "${repo_skills}/${name}/SKILL.md")"
+    flag=0; yaml=0
+    printf '%s\n' "${fm}" | rg -q '^disable-model-invocation: true$' && flag=1
+    [[ -f "${repo_skills}/${name}/agents/openai.yaml" ]] && rg -q 'allow_implicit_invocation: false' "${repo_skills}/${name}/agents/openai.yaml" && yaml=1
+    if [[ "${flag}" != "${yaml}" ]]; then
+      echo "Error: ${name}: disable-model-invocation (${flag}) and agents/openai.yaml allow_implicit_invocation: false (${yaml}) disagree" >&2
+      bad=1
+    fi
+  done
+  return "${bad}"
+}
 
 install_shared_skills() {
   local repo_skills="$1"
@@ -54,6 +91,7 @@ install_shared_skills() {
     echo "Error: shared skills directory not found at ${repo_skills}" >&2
     return 1
   fi
+  check_invocation_policy "${repo_skills}" || return 1
   local name
   for name in "${RETIRED_SKILLS[@]}"; do
     rm -rf "${dest}/${name}"
@@ -67,31 +105,20 @@ install_shared_skills() {
       return 1
     fi
   done
+  # reflect edits the harness source, never an installed copy; this is how it finds the checkout.
+  (cd "${repo_skills}/.." && pwd) > "${HOME}/.agents/harness-source"
 }
 
-# `-g -a universal` installs into ~/.agents/skills (the other agents read it natively).
-install_external_skills() {
-  local entry
-  for entry in "${EXTERNAL_SKILLS[@]}"; do
-    npx --yes skills add "${entry%%|*}" --skill "${entry##*|}" -g -a universal -y
-  done
-}
-
-remove_retired_scripts() {
-  local name
-  for name in "${RETIRED_SCRIPTS[@]}"; do
-    rm -f "${HOME}/.agents/scripts/${name}"
-  done
-}
-
-# $1 = platform agents dir, $2 = agent file extension (md | toml)
-remove_retired_agents() {
-  local dir="$1" ext="$2"
-  [[ -d "${dir}" ]] || return 0
-  local name
-  for name in "${RETIRED_AGENTS[@]}"; do
-    rm -f "${dir}/${name}.${ext}"
-  done
+install_shared_scripts() {
+  local src="$1"
+  local dest="${HOME}/.agents/scripts"
+  mkdir -p "${dest}"
+  if [[ ! -d "${src}" ]]; then
+    echo "Error: runtime scripts directory not found at ${src}" >&2
+    return 1
+  fi
+  find "${dest}" -maxdepth 1 -mindepth 1 -exec rm -rf {} +
+  find "${src}" -maxdepth 1 -mindepth 1 -exec cp -rp {} "${dest}/" \;
 }
 
 remove_platform_harness_skills() {
@@ -103,13 +130,15 @@ remove_platform_harness_skills() {
   done
 }
 
-# Retired names have no target left, so their links are removed and not recreated.
 link_claude_harness_skills() {
   local claude_skills="${HOME}/.claude/skills"
   local agents_skills="${HOME}/.agents/skills"
   mkdir -p "${claude_skills}"
   local name
-  for name in "${HARNESS_SKILLS[@]}" "${EXTERNAL_SKILLS[@]##*|}" "${RETIRED_SKILLS[@]}"; do
+  for name in "${RETIRED_SKILLS[@]}"; do
+    rm -rf "${claude_skills}/${name}"
+  done
+  for name in "${HARNESS_SKILLS[@]}"; do
     local link="${claude_skills}/${name}"
     local target="${agents_skills}/${name}"
     rm -rf "${link}"
@@ -117,6 +146,25 @@ link_claude_harness_skills() {
       ln -s "${target}" "${link}"
     fi
   done
+}
+
+append_claude_script_allows() {
+  local settings="${HOME}/.claude/settings.json"
+  if [[ ! -f "${settings}" ]]; then
+    echo "Error: ${settings} missing; cannot append script allows" >&2
+    return 1
+  fi
+  local tmp
+  tmp=$(mktemp)
+  # Append missing entries. Do not replace the allow array (jq * does).
+  jq --argjson entries "$(printf '%s\n' "${CLAUDE_SCRIPT_ALLOWS[@]}" | jq -R . | jq -s .)" '
+    .permissions = (.permissions // {})
+    | .permissions.allow = (
+        (.permissions.allow // []) as $a
+        | $a + ($entries - $a)
+      )
+  ' "${settings}" > "${tmp}"
+  mv "${tmp}" "${settings}"
 }
 
 count_shared_skills() {
@@ -128,4 +176,13 @@ count_shared_skills() {
     fi
   done
   printf '%s' "${n}"
+}
+
+count_shared_scripts() {
+  local dest="${HOME}/.agents/scripts"
+  if [[ ! -d "${dest}" ]]; then
+    printf '0'
+    return
+  fi
+  find "${dest}" -maxdepth 1 -mindepth 1 -type f | wc -l | tr -d ' '
 }

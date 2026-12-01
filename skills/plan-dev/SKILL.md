@@ -1,28 +1,86 @@
 ---
 name: plan-dev
-description: Plan non-trivial work before coding by investigating the repo and settling with the user what done means, what is out of scope, and what must not change. Use when the user asks to plan, scope, or define acceptance criteria before implementing.
+description: Create an implementation plan and write it, with its research, to a run directory inside the git dir — interactively in plan mode, or autonomously when dev-mode routes here. Use when the user wants to plan before coding; single-step by default.
+disable-model-invocation: true
 ---
 
 # Plan Dev
 
-A plan's job is the part the implementer cannot recover from the code: what "done" means, what is out of scope, and what must not change. How to build it stays coarse — that is cheaper and more correct to settle against running code.
+Refine an implementation plan entirely inside plan mode, then write it to its run directory (see Artifacts) the moment plan mode ends.
 
-Plan in the host's plan mode when it has one. Nothing is written to the working tree until the user approves.
+The main session runs the interview. When the work is ambiguous, cross-cutting, or architecture-sensitive, start the read-only `architect` persona with a plan-shaping brief — before drafting, for an architecture view plus the high-impact questions to put to the user, and again on the draft for a fit-and-over-planning pass. A persona cannot talk to the user, so every question it raises comes back through this session. Open every `architect` brief with `Read <home>/.agents/skills/dev-mode/worker.md before anything else.`, with `<home>` the expanded home directory. Skip both for trivial work.
+
+## Plan-mode protocol
+
+Everything up to approval is **read-only**: reads, searches, questions, the `architect` persona. No writes to the working tree or the run directory.
+
+Present the finished plan and wait for the host's own approval flow — do not call a host-specific plan-exit tool.
+
+The **first writes after approval** are the persistence step, in this order: research files → plan file(s). Only then does any other follow-up begin.
+
+## Autonomous mode
+
+Use this mode when an `dev-mode` playbook calls `plan-dev`, or when the user says to plan without waiting for approval ("알아서", "승인 없이", "don't wait for me"). It replaces the plan-mode protocol above and the interview in Process; everything else in this skill still holds.
+
+- **Do not enter plan mode and do not wait for approval** (`principle-never-block-on-the-human`). Investigate, draft, run the cold hand-off check (Process step 5), persist, and hand the plan path back to the caller.
+- **Settle questions without the user first.** Answer every question the code, history, docs, or a throwaway probe can answer. Ask the user only about product or preference calls no run can settle, in one batch, once. If the user is not there to answer, take the most reasonable reading and record it.
+- **Record every assumption** as an `[ASSUMED]` line under `## Key decisions` with the evidence behind it, so a reader can overturn it later.
+- **A `DESIGN.md` in the run directory is settled input.** The design the user picked there becomes `## Key decisions` without `[ASSUMED]`, the requirements the user confirmed become acceptance criteria, and the dropped candidates are the alternatives considered.
+- **Acceptance** is settled from the request and the code: each outcome as an observable state plus the evidence that proves it. When the project has a verification skill (`.agents/skills/verify-*/`) and an outcome is on a user surface its feature map covers, that outcome's evidence is a drive through the skill: name the feature file and the recipe steps in the Evidence column, so `implement-dev` drives it inside the loop instead of the check waiting for the end.
+- **Mode**: single-step unless one plan cannot be landed and verified on its own; then multi-steps, and say why in one sentence.
+- **Authority Boundaries default**: Discretion covers everything reversible inside the working tree. Must-ask covers only direction changes (goal, approach, `## Key decisions`, `## Non-goals`) and destructive or externally visible operations (data deletion, a push to a shared branch, a deploy, a message to someone outside the run).
+
+## Language
+
+Plan and research **file content is always Korean**, whatever the conversation language. Frontmatter keys and section titles may be English; library names, commands, paths, and code stay English. Conversation follows the user's language.
+
+## Artifacts
+
+Every file a run produces lives in one **run directory** inside the git dir, never in the working tree. These files are how agents with no shared memory hand work to each other and how a dead session resumes. They are not documentation, so they are never committed and they go away when the work lands.
+
+- **Run directory**: `$(git rev-parse --absolute-git-dir)/dev-mode/{timestamp}_{Jira}_{title}/` — `{timestamp}` is local `YYYYMMDDHHMMSS`, `{Jira}` and `{title}` follow [single-step-plan.md](references/single-step-plan.md) §1. Each worktree has its own git dir, so runs in different worktrees never mix. Outside a git repository, use `${TMPDIR:-/tmp}/dev-mode/{stem}/`.
+- **Pass absolute paths** into every brief: a persona cannot resolve the git dir for you.
+
+| File | Path in the run directory | Written by | Format |
+| --- | --- | --- | --- |
+| Plan | `PLAN.md` | `plan-dev` | [single-step-plan.md](references/single-step-plan.md) |
+| Sub-plans (multi-steps) | `STEP-{N}/PLAN.md`, beside a main `PLAN.md` | `plan-dev` | [multi-steps-plan.md](references/multi-steps-plan.md) |
+| Research | `research/{topic}.md` | `plan-dev` | [research-file.md](references/research-file.md) |
+| Implementation report | `IMPL.md` (or `STEP-{N}/IMPL.md`) | `implement-dev`, `fix-dev` | implement-dev [report-file.md](../implement-dev/references/report-file.md) |
+| Loop state | `LOOP.md` (or `STEP-{N}/LOOP.md`) | `dev-loop` | dev-loop [loop-state.md](../dev-loop/references/loop-state.md) |
+| Verification evidence | `evidence/` | the project's verification skill, driven by the caller | that skill's Evidence section |
+| Designed workflow and decision trail | `WORKFLOW.md`, `TRAIL.md` | `figure-it-out` | [figure-it-out](../figure-it-out/SKILL.md) |
+| Design candidates and the user's pick | `DESIGN.md` | the `dev-mode` Design playbook | [design.md](../dev-mode/playbooks/design.md) |
+
+**Lifetime.** The caller that commits the work (the `dev-mode` playbooks) moves what is worth keeping into the commit message, then deletes the run directory. A stopped or failed run keeps its directory so it can resume or be diagnosed. **Copy a run directory into the repository** (`docs/agents/dev/{stem}/`) only when the user asks, or when the work must move to another machine or person.
+
+## Granularity — the plan is direction, not a build script
+
+The executor is an `implement-dev` session with **no memory of this planning session**. That cuts both ways, and getting the altitude wrong in either direction is the main way a plan fails.
+
+- **Coarse — leave to the implementer**: line-level edits, code sketches, helper signatures, pre-enumerated edge cases, library quirks. These are cheaper and more correct to settle against running code than to guess at in plan mode. Over-specifying them also makes the plan too long for a human to actually review, and degrades how reliably an executor follows any *single* instruction.
+- **Sharp — specify precisely**: the goal, the chosen approach and why, module boundaries, non-goals, and for multi-steps the contract between steps. Name the data shape and core types before the TODOs (`principle-foundational-thinking`, `principle-model-the-domain`, `principle-type-system-discipline`), and where validation and error translation sit (`principle-boundary-discipline`). A new requirement in an existing design is planned as a redesign of the part it touches (`principle-redesign-from-first-principles`); subtraction TODOs come before construction (`principle-subtract-before-you-add`); a replaced internal API migrates every caller and deletes the old one inside the plan (`principle-migrate-callers-then-delete-legacy-apis`). The implementer cannot recover any of this from environment feedback; if it is wrong or missing, the result is a direction error the executor cannot self-correct.
+
+Generic verification commands (lint / test / build) never go in the plan — `implement-dev` rediscovers them from `Makefile` / `AGENTS.md` / `README.md`, where they cannot drift. The `## Acceptance Contract` records only work-specific outcomes.
+
+Investigate deeply, but put the findings in **research files** in the run directory. Research holds the depth; the plan holds the direction distilled from it. Research lives and dies with its run: there is no repository-wide research store to consult or keep in sync.
+
+## Modes
+
+- **single-step** (default) — one plan file. Features, refactors, bug fixes, small-to-medium work.
+- **multi-steps** (explicit opt-in only) — a main plan plus `STEP-N/PLAN.md` sub-plans, each a complete single-step plan run on its own, ordered so each step ends green and the sequence proves itself (`principle-sequence-verifiable-units`). Triggered by an explicit ask: "여러 단계로 나눠서", "multi-step plan", "단계별로", "증분 개발". Typical for new projects and large initiatives.
+
+If the signal is ambiguous, ask once; otherwise proceed single-step. State the decided mode in one sentence.
 
 ## Process
 
-1. **Investigate first**, so every question you put to the user is one the code cannot answer. When a SPEC.md is the input, start from its `## Open Questions` and `[ASSUMED]` markers — they are decisions deliberately deferred to this moment.
-2. **Settle with the user**, scaled to the work (one confirmation for a trivial task):
-   - **Done when** — each outcome as an observable state plus the evidence that proves it: a command and its expected result, or a scenario a person runs. Name anything deliberately left unverified.
-   - **Out of scope** — what this work will not do, even where it looks adjacent.
-   - **Do not touch** — files, interfaces, behaviors, or data that must stay as they are.
-   - **Key decision** — only when two approaches both fit and the wrong one is expensive to reverse: which one, and why.
-3. **Check before presenting**: could someone who did not write the plan decide pass/fail for every "done when" item from the plan alone? If not, sharpen it.
+Interview the user toward a plan the way any careful collaborator would. Six things about it are specific to this harness:
 
-## Output
+1. **When a SPEC.md is the input** (typically from `spec-creator`), mine it before planning: its `## Open Questions` and inline `[ASSUMED]` markers are unresolved decisions someone deliberately deferred to this moment. Surface them grouped by how much they block — cannot plan without an answer / can plan around but the plan may change / proceed on the stated assumption. Its numbered `FR-N` requirements are also the natural decomposition units for a multi-steps breakdown.
+2. **Read what the repository already documents** (`AGENTS.md`, `README.md`, `docs/`) before investigating from scratch. Where the plan adds, upgrades, or leans on an outside library, look its docs up through `library-docs` (`$HOME/.agents/skills/library-docs/SKILL.md`) and record the library ID and version in the research file. Skip research files entirely for an empty or scaffold-only repository.
+3. **Settle acceptance before designing how.** For each outcome the plan will deliver, agree with the user on: the **observable completion state** a reviewer can check without asking the author; the **work-specific evidence** for it (generic gates stay out); and the **acceptable risk** — what is deliberately not verified, named now rather than discovered later. This becomes the `## Acceptance Contract`, and approving the plan approves those criteria along with the approach. When the project has a verification skill (`.agents/skills/verify-*/`) and an outcome is on a user surface its feature map covers, that outcome's evidence is a drive through the skill: name the feature file and the recipe steps in the Evidence column, so `implement-dev` drives it inside the loop instead of the check waiting for the end. Scale it to the work — one confirmation question for a trivial task.
+4. **Draft everything in memory**, research included. Nothing is written until after approval.
+5. **Check the cold hand-off before presenting.** Given only this plan and its linked research, can the executor recover the direction without re-deriving it, and pick the right research for each TODO? Given only the plan and its `## Acceptance Contract`, could an independent evaluator decide pass/fail? While either answer is "no", strengthen the research links, thicken `## Non-goals` / `## Key decisions`, or sharpen the contract — do not present it for approval.
+6. **Persist in order** once approval lands: create the run directory, write research files first, then the plan file(s). For multi-steps, verify each main-plan link resolves to a sub-plan you actually wrote.
 
-Put those sections first, then a short approach. Leave out line-level edits, helper signatures, and the generic lint/test/build commands the repo already defines.
-
-Also give the "done when" items as one completion condition the user can paste into the host's goal or stop-condition feature (for example Claude Code's `/goal`). Add the repo's own gates, "no existing test weakened or deleted", and a turn cap. Always append this sentence to the condition, verbatim: "구현이 완료되면 코드 리뷰를 진행한다. 코드 리뷰 결과 중 스스로 판단하여 수정이 필요한 항목들은 즉시 수정한다. 더 이상 수정할 것이 없을 때까지 코드 리뷰를 반복 진행한다."
-
-Save the plan to a file only when the work will span sessions or be handed to another session or tool: `docs/agents/dev/{timestamp}_{Jira key or NO-JIRA}_PLAN_{title}.md`, content in Korean. Otherwise the approved plan in the conversation is the artifact.
+Then report the run directory's absolute path and continue with whatever the user asks next.

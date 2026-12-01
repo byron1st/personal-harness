@@ -2,75 +2,51 @@
 
 **English** | [한국어](README.ko.md)
 
-A harness of Agent Skills, global instructions, hooks, and install scripts for personal use.
+Agent Skills, persona subagents, hooks, and global instructions for **Claude Code**, **Codex**, and **Grok Build**. Skills are shared by all three hosts; personas and hooks have one variant per host. One install script puts everything in place.
 
-Work usage burns quota in **Cursor → Claude → Codex** order (cheapest-approval-friction pool first). Personal projects use **Grok Build** (SuperGrok subscription quota).
+## Install
 
-## Usage
+### Prerequisites
 
-The harness does not prescribe a development workflow. Describe what you want built — what "done" means, what is out of scope, what must not change — and let the model plan and implement in its own way. Skills supply only what the model cannot know by itself: tool and environment knowledge, plus a few habits that make "done" checkable. See [Development](#development) for the optional steps.
+| Tool | Needed by | Install |
+| --- | --- | --- |
+| `jq` | hooks, the Claude installer (merges `settings.json`), `loki-log-search` | `brew install jq` |
+| `git` | hooks, repository settings, `commit-code` | `brew install git` |
+| `make` | the `auto-format` hook (runs the project's `fmt`/`format` target) | Xcode Command Line Tools or `build-essential` |
+| `rg` | the `enforce-rg` hook | `brew install ripgrep` |
+| `fd` | the `enforce-fd` hook | `brew install fd` |
+| `npx` (Node.js) | `ctx7`, the Context7 CLI fallback of `library-docs`, and `scripts/setup-ctx7.sh`; `codegraph` | install Node.js, then `npx ctx7 login` |
+| `codegraph` | the CodeGraph rule, `setup-initial-repo` | `npx @colbymchenry/codegraph` |
+| `gh` | `commit-code` PRs and `setup-initial-repo` remotes in personal repositories | `brew install gh`, then `gh auth login` |
+| `glab` | `commit-code` MRs in work repositories | `brew install glab`, then `glab auth login` |
+| `gcx` | `loki-log-search` | install `gcx`, then `gcx config current-context` |
+| `grok` (Grok Build 0.2+) | the Grok Build variant | [Grok Build CLI](https://x.ai/cli), then `grok login` |
 
-The previous loop-based harness (plan → implement → test → review state machine with persona sub-agents and model-tier pins) is preserved at the `pre-lean-harness` git tag.
+If your Claude or ChatGPT account has the official Context7 connector, sessions look library docs up through it and `npx ctx7` stays a fallback. `gh` and `glab` are only needed for the repository type you use. The build tools a generated project uses (`golangci-lint`, `mockery`, `vitest`, and so on) belong to that project, not to the harness.
 
-## Layout
+### Run the installer
 
+```bash
+scripts/apply-to.sh claude            # one host
+scripts/apply-to.sh claude codex grok # several, in order
+scripts/apply-to-all.sh               # all three
 ```
-personal-harness/
-├── skills/           # shared Agent Skills (one folder per skill; installed to ~/.agents/skills)
-├── hooks/            # per-platform hooks (claude: settings.json + *.sh · codex/cursor/grok: hooks.json + *.sh)
-├── instructions/     # source for the global AGENTS.md instructions
-├── scripts/          # install scripts (apply-to.sh · apply-to-{claude,codex,cursor,grok}.sh · apply-to-all.sh · setup-ctx7.sh)
-└── docs/             # harness docs (sync-harness/: SYNC_TO_* hook conversion rules)
-```
 
-Hook behavior is under [Harness > Hooks](#hooks). Hooks require `rg`/`fd`, so install [ripgrep](https://github.com/BurntSushi/ripgrep) and [fd](https://github.com/sharkdp/fd) (see Prerequisites).
+Every run installs the shared skills to `~/.agents/skills`, the runtime scripts to `~/.agents/scripts`, and records this checkout's path in `~/.agents/harness-source`. Then each host gets its own part:
 
-Skills are shared (`skills/<name>/` → `~/.agents/skills`). Hooks migrate as **Claude ↔ Codex** (bidirectional) + **Claude → Cursor** (one-way) + **Claude → Grok Build** (one-way, pure path). Grok Build does not use Claude-compat paths. A hook change that starts in Cursor or Grok still lands in the Claude variant first, then is pushed down. There is no sync skill — the agent reads the relevant checklist and applies it directly. Conversion rules live in [SYNC_TO_CODEX.md](docs/sync-harness/SYNC_TO_CODEX.md), [SYNC_TO_CLAUDE.md](docs/sync-harness/SYNC_TO_CLAUDE.md), [SYNC_TO_CURSOR.md](docs/sync-harness/SYNC_TO_CURSOR.md), and [SYNC_TO_GROK.md](docs/sync-harness/SYNC_TO_GROK.md).
+| Host | Global instructions | Personas | Hooks | Skills |
+| --- | --- | --- | --- | --- |
+| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/agents/` | `~/.claude/hooks/` + the `hooks` block merged into `~/.claude/settings.json` | symlinks in `~/.claude/skills/` |
+| Codex | `~/.codex/AGENTS.md` | `~/.codex/agents/*.toml` | `~/.codex/hooks/` + `~/.codex/hooks.json` | read from `~/.agents/skills` |
+| Grok Build | `~/.grok/rules/AGENTS.md` | `~/.grok/agents/` | `~/.grok/hooks/` + `~/.grok/hooks/harness.json` | read from `~/.agents/skills` |
 
-## Prerequisites
+The persona and hook directories are emptied and refilled on every run, so edit the sources in this repository, not the installed copies. The Claude installer also adds Bash allow rules for the three runtime scripts to `permissions.allow` without touching the rest of your settings.
 
-These CLI tools must be on PATH for this harness's skills, hooks, and install scripts to work. Some tools are not required on every platform; check the scope column.
+### Grok Build: turn off the compat scanners
 
-| Tool | Scope | Role | Install |
-| --- | --- | --- | --- |
-| `jq` | all (Claude/Codex shell hook + `apply-to-claude.sh`) | parse hook input, merge `settings.json`, LogQL URL-encode for `loki-log-search` | `brew install jq` |
-| `git` | all shell hooks and `commit-code` | classify session context, verify git identity, post-commit docs-drift check | `brew install git` |
-| `make` | all `auto-format` hook | run the project's Makefile `fmt`/`format` target | macOS: Xcode Command Line Tools, Linux: `build-essential` |
-| `rg` (ripgrep) | all `enforce-rg` hook + AGENTS.md | force `rg` instead of recursive `grep` | `brew install ripgrep` |
-| `fd` | all `enforce-fd` hook + AGENTS.md | force `fd` instead of `find` for file/path search | `brew install fd` |
-| `ctx7` | AGENTS.md context7 rule + `scripts/setup-ctx7.sh` | fetch official library/framework docs | `npm install -g ctx7` then `ctx7 login` (or set `CONTEXT7_API_KEY`) |
-| `codegraph` | AGENTS.md CodeGraph rule + `setup-initial-repo` | code-intelligence index; `setup-initial-repo` runs `codegraph init` on new repos | `npx @colbymchenry/codegraph` |
-| `gh` | `commit-code` (personal PR path), `setup-initial-repo` (personal remote create) | create/update GitHub PRs, auto-create personal private repos | `brew install gh` then `gh auth login` |
-| `glab` | `commit-code` (work MR path), `notion-daily-briefing` | create/update GitLab MRs; read-only MR/commit search for the yesterday recap | `brew install glab` then `glab auth login` |
-| `gcx` | `loki-log-search` | Grafana Loki log lookup via `gcx api` passthrough | install a `gcx` distribution, then configure context with `gcx config current-context` |
-| `acli` | `notion-daily-briefing` | Atlassian CLI for read-only Jira ticket search/view/comment list | `brew tap atlassian/homebrew-acli && brew install acli` then `acli jira auth login --web` |
-| `ntn` | `notion-daily-briefing`, `notion-cli` | Notion CLI for the Daily Note query/create/markdown update | `curl -fsSL https://ntn.dev \| bash` then `ntn login` |
-| Cursor 2.4+ | entire Cursor variant | Agent Skills, `hooks.json` | update the Cursor app |
-| `grok` (Grok Build 0.2+) | entire Grok variant | `~/.grok/{skills,hooks,rules}`; SuperGrok subscription recommended | [install Grok Build CLI](https://x.ai/cli) then `grok login` |
-
-Notes:
-- `rg`/`fd` are required: as the layout section's `hooks` item already says, hooks enforce their use.
-- `gh` and `glab` are only called on personal and work repos respectively, so you can omit the tool for a repo type you never use.
-- Project templates (`skills/*/setup-initial-repo/references/{go-makefile.md,golangci-yml.md,swift-makefile.md,ts-nextjs-packagejson.md}`) pull along `go`, `golangci-lint`, `mockery`, `gremlins`, `swag`, `swiftlint`, `swiftformat`, `eslint`, `vitest`, `playwright`, `stryker`, and so on when `setup-initial-repo` references them. Those are build tools of the generated project, not prerequisites of this harness.
-
-### One-time required setup (Cursor · Grok Build)
-
-These are UI/config-file steps the install scripts cannot take for you. Recheck them on a new machine, a reinstall, or a settings reset.
-
-#### Cursor — turn off `~/.claude` / `~/.codex` compat paths
-
-Besides `~/.cursor/` and `~/.agents/skills`, Cursor also **reads skills from `~/.claude/` and `~/.codex/` at user scope**, so with compat on it also loads the Claude per-skill symlinks and every shared skill loads twice. The compat-path read is a **Cursor setting (UI)**, so the install script cannot guarantee it stays off, and if it comes back **there is no error.**
-
-**Do this:** In Cursor settings, **turn off** Claude / Codex compat (or “read from `~/.claude` / `~/.codex`”). The UI label varies by Cursor version; look under Agents / Skills settings for the compat-path option and switch it off.
-
-#### Grok Build — turn off `[compat.claude]` · `[compat.cursor]`
-
-Grok Build can read Claude/Cursor paths via `[compat.*]` by default. This harness uses **pure `~/.grok/{skills,hooks,rules}` plus `~/.agents/skills` only**. With compat on, the `~/.claude/skills` symlinks and the rest mix in and the same names load twice.
-
-Paste the following into `~/.grok/config.toml`, or if the blocks already exist set every value to `false`.
+Grok Build reads other agents' folders unless told not to. The harness uses only Grok's own paths, so add this to `~/.grok/config.toml` once (the installer cannot):
 
 ```toml
-# ~/.grok/config.toml — pure Grok variant (the install script does not set this)
 [compat.claude]
 skills = false
 rules = false
@@ -88,143 +64,216 @@ hooks = false
 sessions = false
 ```
 
-### Environment variables
+### Repository settings
 
-Environment variables the skills need. They must be registered in each agent's env config (for example Claude Code `settings.json` `env`, or Codex `config.toml` `shell_environment_policy.set`).
+Each repository keeps its own settings in its local git config: its type (`work` or `personal`), the commit identity, and for work repositories the GitLab username and default reviewers. The first time `commit-code` needs them, it asks once and records the answers with `~/.agents/scripts/repo-config.sh`; `setup-initial-repo` records them for a new repository. Nothing is inferred and no environment variable is used. A work repository's server rejects pushes whose commit messages lack a Jira key.
 
-- `PERSONAL_GIT_EMAIL`: Git email for personal-repo commits
-- `PERSONAL_GIT_NAME`: Git name for personal-repo commits
-- `WORK_GIT_EMAIL`: Git email for work-repo commits
-- `WORK_GIT_NAME`: Git name for work-repo commits
-- `WORK_GITLAB_HOST`: work GitLab host (used to classify repos; `notion-daily-briefing` derives its `glab --hostname` from it)
-- `WORK_GITLAB_USERNAME`: work GitLab username (`--assignee` when creating MRs)
-- `WORK_GITLAB_DEFAULT_REVIEWERS`: default work GitLab reviewers (`--reviewer` when creating MRs)
-- `NOTION_DAILY_NOTES_DS_ID`: Notion Daily Notes data source ID (`notion-daily-briefing`)
-- `NOTION_DAILY_NOTE_TEMPLATE_ID`: Notion Daily Note template ID (`notion-daily-briefing`)
+### Session model
 
-## Development
+The session that runs `/dev-mode` or `/plan-dev` decides and triages on its own, so start it on a strong model. Personas are pinned separately (see [Personas and tiers](#personas-and-tiers)).
+
+| Session | Claude Code | Codex | Grok Build |
+| --- | --- | --- | --- |
+| `/dev-mode`, `/dev-loop` | Opus | Sol / high | Grok 4.7 / high |
+| `/plan-dev` | Opus | Sol / xhigh | Grok 4.7 / xhigh |
+
+## Use
+
+### `/dev-mode`
+
+Give it a goal and, ideally, what done looks like:
 
 ```
-plan-dev → implement in the same session → /goal <done-when condition> → test-dev (fresh context) → review → commit-code
+/dev-mode the csv export drops its last row. repro first, then fix. done means the 60k-row fixture exports every row.
 ```
 
-Every step is optional and scales with the work: a one-sentence change needs none of them, a medium feature usually wants `plan-dev` and one review, and long or unattended work benefits from all of them.
+It restates the goal, picks a playbook, and runs the skills each step needs.
 
-1. **Plan** (`plan-dev`): the model investigates the repo, then settles with you what "done" means (observable state + evidence), what is out of scope, and what must not change. It hands the "done when" items back as one completion condition. The plan stays in the conversation; it is saved under `docs/agents/dev/` only when the work spans sessions or is handed to another session or tool.
-2. **Implement**: in the same session, without a separate executor. Global instructions ask for evidence per completion criterion, forbid weakening tests, and ask the model to stop only for decisions that change the goal, scope, or something marked do-not-touch.
-3. **Keep it going** (`/goal`, Claude Code): paste the completion condition, for example `/goal AC-1..N each shown passing by command output in the conversation, make test and make lint exit 0, no existing test file modified or deleted — or stop after 15 turns`. A small evaluator checks the condition after every turn and only reads the conversation, so ask for command output, not a claim. Pair it with auto mode for unattended runs.
-4. **Harden tests** (`test-dev`): run it in a fresh context (a subagent or a new session) so it reads the diff, not the author's intent. It writes test code only and reports suspected defects instead of fixing production code.
-5. **Review**: the host's built-in review (Claude Code: `/code-review`; add `/security-review` for changes touching authn/authz, secrets, concurrency, or partial-failure paths).
-6. **Commit** (`commit-code`): name a PR/MR in that invocation if you want one (`request-merge` is a routing alias).
+| Playbook | When |
+| --- | --- |
+| Design | You want the design first ("propose an architecture", "brainstorm"). Two or three `architect` candidates under different lenses, a comparison table, a recommendation, then it **stops for your pick** and hands it to Feature |
+| Feature | New or changed behavior: plan, `dev-loop`, its own check of the result, commit |
+| Bug fix | Something is wrong today: reproduce, find the root cause, pin a failing test, fix, verify on the same surface |
+| Refactoring | Structure changes, behavior does not: pin behavior, subtract, reshape, prove equivalence |
+| Investigation | A question about how or why the code works; read-only |
+| Session pickup | Continue work an earlier session started, from its run directory |
 
-## Harness
+When no playbook fits, small work proceeds under the principles and large work goes to `figure-it-out`, which designs a workflow first.
+
+**What it decides for you.** Reversible work goes ahead without asking: edits, triage, fix rounds, retries, tests, throwaway probes, branches, and local commits on a non-default branch. It stops for a direction change, data deletion, a force-push or a push to a shared branch, a deploy, a write outside the run, a dead end, and the pick at the end of Design. Every reply ends with **Decisions made for you**, the list of everything it settled without asking. Push, PR, or MR happen only when you ask.
+
+**Loop modes.** Feature and Refactoring run `dev-loop` in the mode you name, `light` by default. The loop moves itself to `full` when the work touches authn/authz, secrets, concurrency, or partial-failure paths.
+
+| Mode | Review |
+| --- | --- |
+| `light` (default) | maintainability + senior-generalist |
+| `full` | all four axes |
+| `noreview` | none; findings from the tests are still triaged |
+
+**Working files.** Plans, research, reports, loop state, design candidates, and evidence go to a run directory inside the git dir, `$(git rev-parse --absolute-git-dir)/dev-mode/{stem}/`, never the working tree. What is worth keeping goes into the commit body, and the directory is deleted once the work lands. A stopped run keeps it, which is what Session pickup reads.
+
+### Running skills on their own
+
+Examples use Claude Code's `/name` form. In Codex and Grok Build, call the skill by name the way that host does. Skills hidden from automatic loading only start when you name them.
+
+#### Development stages
+
+Each stage of the Feature flow also runs alone, in the current session, with no persona. A manual flow is `plan-dev → implement-dev → test-dev → review-code → fix-dev → commit-code`.
+
+| Call | Input | What you get |
+| --- | --- | --- |
+| `/plan-dev <goal>` | The goal, or a `SPEC.md` | An interview in plan mode, then the plan waits for your approval. `PLAN.md` and `research/` land in the run directory, in Korean |
+| `/implement-dev <plan path>` | A plan from `plan-dev` | Code plus `IMPL.md` beside the plan, with evidence for each acceptance row. It asks when the plan does not decide something |
+| `/dev-loop [plan path] [light\|full\|noreview]` | A single-step plan; without a path, the newest unfinished one | The implement, test, review, and fix cycle until it reaches READY_TO_COMMIT. It never commits; you or `commit-code` do |
+| `/test-dev [scope]` | Scope in words: "the latest commit", "uncommitted changes", "this file", "the whole codebase"; default is the diff against `main` | New unit and e2e tests only. A test that exposes a production bug stays red and comes back as a `TEST-NNN` finding |
+| `/review-code [scope] [axes]` | Same scope words; all four axes unless you name some ("security and reliability only") | Findings ranked by priority and confidence. It triages them itself and records accepted ones as AR entries |
+| `/fix-dev <defect>` | One finding or bug | Root cause, fix, verification, and a `## Fix` entry in the IMPL report. No commit. A fix too big for one defect comes back as `needs-confirmation`, which means plan it with `plan-dev` |
+| `commit-code` | "commit this", "open a PR", "open an MR", "request-merge" | A commit, then a PR (`gh`, personal) or MR (`glab`, work) only when asked. The first commit in a repository asks for its settings once |
+
+#### `/setup-harness`
+
+```
+/setup-harness
+/setup-harness codex T2 gpt-6.2-sol high
+```
+
+Run it when you want to see which model each persona runs on, or move a whole tier to a new model. Without arguments it shows one table per host (agent, tier, model, effort). With a host, tier, model, and effort it rewrites those two fields in every persona of that tier, then reinstalls that host. It asks for whatever you left out, and for a model name it cannot map to the host's ID, because a wrong ID can fall back to another model without an error. Codex refuses `ultra` and Grok Build has no `max`. The change stays uncommitted in the harness checkout; commit it yourself or ask for it.
+
+#### `/create-verification-skill`
+
+```
+/create-verification-skill
+```
+
+Run it once per project, inside the project. It reads the repository to learn the user surface, how the app starts, how a script can drive it, and what evidence a run can capture, and asks only what no file shows. It writes `.agents/skills/verify-<app>/` with links in `.claude/skills/` and `.grok/skills/`, proves it end to end once, and commits it with a `chore:` prefix. A work repository needs the Jira key on the branch like any commit. From then on `dev-mode` drives that skill to prove user-facing changes, and `plan-dev` writes acceptance evidence as its recipes.
+
+#### `/maintain-verification-skill`
+
+```
+/maintain-verification-skill
+```
+
+Run it after a stretch of changes to UI, CLI, or API surfaces, or now and then. It reads every feature in the map from source, drives every feature live once, and ends either clean (no branch, no commit) or with one commit of proven corrections on its own branch. It reports features it could not reach and product bugs it found, and fixes neither silently.
+
+#### `/mutation-test`
+
+```
+/mutation-test
+/mutation-test the latest commit
+```
+
+Run it when you want to know whether the tests would notice a broken implementation. Scope takes the same words as `test-dev`. The project needs a mutation command in its `Makefile` or `package.json` (for example `make test-mutation`); when there is none, it names the tool that fits the language and asks before adding it. It writes test code only, aims for at least 80% efficacy, and reports the remaining live mutants with reasons. A test that shows the code is wrong comes back as a `TEST-NNN` finding to hand to `/fix-dev`.
+
+#### `/correct`
+
+```
+/correct
+/correct agents keep importing the db package from handlers
+```
+
+Run it when you have corrected the same kind of mistake twice. Name the mistake, or let it find them: it reads recent commits and reverts, PR or MR comments, the instruction file's learned conventions, and run directories. Each class of mistake is fixed at the highest level that works: architecture, then types, then a lint whose error names the fix, then a test, and an instruction-file rule last. Each fix is one commit, on a branch of its own when you start on the default branch. Every new check is run against the commit that made the real mistake and must fail there, and it is wired into the `lint` or `test` target so every later run enforces it. An exception to a rule needs your approval. `dev-mode`, `learn-from-manual-edits`, and `reflect` point you here when a correction repeats.
+
+#### `/reflect`
+
+```
+/reflect
+```
+
+Run it at the end of a session where you corrected the agent or it had to discover something. It reads the session and its run directories and lists findings as Accepted (with the edit and the target file), Rejected (with a reason), and Backlog (things a check could enforce, for `/correct`). It edits nothing until you approve. Then it edits the harness source, never the installed copy, on a `reflect/<date>` branch in the checkout recorded in `~/.agents/harness-source`, and commits without pushing. Run `scripts/apply-to.sh` afterwards so the change takes effect.
+
+#### `/unslop`
+
+```
+/unslop
+<paste the text, or name a file>
+```
+
+Run it on prose that reads machine-written: a draft, a description, a document. It rewrites English or Korean against its rule list and keeps the meaning and register, so 반말 stays 반말. Code, commands, and fixed formats are left alone. `commit-code`, `dev-mode`, `figure-it-out`, and `reflect` already write under these rules.
+
+#### `/figure-it-out`
+
+```
+/figure-it-out move every service from the v1 client to v2. done means no import of client/v1 remains and the e2e suite passes.
+```
+
+Run it for work one plan cannot describe: a migration, a multi-part change, a long run you will review after stepping away. `dev-mode` also routes such work here. It writes `WORKFLOW.md` with a checkable definition of done, the scope, and the rigor per unit, posts that framing, and proceeds without waiting. Each unit runs as `plan-dev`, `dev-loop` in the unit's mode, its own check, and a commit. Every decision goes into `TRAIL.md`. It stops only for the same things `dev-mode` stops for, and a stopped run resumes through `/dev-mode` Session pickup.
+
+### Skills that load from plain words
+
+These load when your words match, with no slash command.
+
+| Say something like | Skill | What happens |
+| --- | --- | --- |
+| "I fixed your code by hand" | `learn-from-manual-edits` | Separates your edits from the agent's, keeps the ones that generalize, and records them as conventions in the project's `CLAUDE.md` or `AGENTS.md`. When it cannot tell whose edit a hunk is, it asks. A rule that was already there and broke again points you to `/correct` |
+| "I want to start a new project" | `spec-creator` | A staged requirements interview that ends in a Korean `SPEC.md` |
+| "set up the repo from SPEC.md" | `setup-initial-repo` | The agent instruction file, `Makefile` or `package.json` targets, `.gitignore`, the repository settings and git identity, and a remote (`gh` creates a private one for personal repositories). It confirms before overwriting files, creating a remote, or making the first commit |
+| "summarize this chat as a note" | `chat-summary` | One Obsidian note with frontmatter that reuses the vault's existing categories and tags. A chat with nothing worth keeping gets no note |
+| "find errors in the payments service in the last hour" | `loki-log-search` | A Loki search through `gcx` over the time range, with what it found |
+
+## What is in the harness
 
 ### Skills
 
-Each skill lives once under `skills/<name>/` and installs to `~/.agents/skills`. Claude uses per-skill symlinks from `~/.claude/skills`. See each skill's `SKILL.md` for the full contract.
+| Group | Skills |
+| --- | --- |
+| Router | `dev-mode` (playbooks in `skills/dev-mode/playbooks/`, the agent contract in `worker.md`) |
+| Development stages | `plan-dev`, `dev-loop`, `implement-dev`, `test-dev`, `fix-dev`, `review-code`, `commit-code` |
+| Workflow and upkeep | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
+| Rules read by steps | `go-best-practices`, `typescript-best-practices`, `library-docs` |
+| User-only tools | `setup-harness`, `mutation-test` |
+| Projects and notes | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search` |
+| Principles | 22 `principle-*` skills |
 
-**Development:**
+**Principles.** Six apply to every change: `simplicity-first`, `surgical-changes`, `prove-it-works`, `fix-root-causes`, `fresh-eyes-judge`, `never-block-on-the-human`. The rest apply when their situation comes up: `foundational-thinking`, `model-the-domain`, `type-system-discipline`, `boundary-discipline`, `redesign-from-first-principles`, `subtract-before-you-add`, `migrate-callers-then-delete-legacy-apis`, `minimize-reader-load`, `sequence-verifiable-units`, `separate-before-serializing-shared-state`, `test-behavior-not-implementation`, `attack-the-premise`, `explain-the-number`, `encode-lessons-in-structure`, `guard-the-context-window`, `exhaust-the-design-space`. `dev-mode` routes each situation to its principle, and the global instructions summarize the first two.
 
-| Skill | Description | Artifacts |
+**Language rules.** For each language a change touches, the stage skills and the maintainability reviewer read `go-best-practices` or `typescript-best-practices`. A project's own `AGENTS.md` / `CLAUDE.md` and its surrounding code win where they decide differently.
+
+**Library docs.** The global instructions send any answer or change that depends on an outside library to `library-docs`, and `dev-mode`, `plan-dev`, `implement-dev`, and every agent brief name it too, so it does not wait on automatic loading. It pins the project's version, then uses the session's Context7 connector, `npx ctx7` when there is none, and the official docs or module-cache source when neither works.
+
+**Project verification skill.** When a project has a `verify-<app>` skill, plans prove user-surface outcomes by driving it, the implementer drives it inside the loop, the tester reads its feature map for e2e cases, and Feature, Bug fix, Refactoring, and Investigation use it to check the running app.
+
+### Personas and tiers
+
+| Tier | Personas | Meaning |
 | --- | --- | --- |
-| `plan-dev` | Investigates the repo and settles done-when / out-of-scope / do-not-touch with the user; offers the done-when items as a goal condition | Plan in the conversation; a file under `docs/agents/dev` only for multi-session or hand-off work |
-| `test-dev` | Fresh-context test hardening over a git scope (default: diff vs `main`). Test code only; suspected defects are reported, never fixed | Test code (no file artifact) |
-| `commit-code` | Creates a commit from modified files, then a read-only docs-drift check. Opens a PR/MR (`gh` personal / `glab` work) only when the prompt asks (`request-merge` is a routing alias). Dirty tree + PR request: commit first | Commit · (optional) PR/MR |
+| T1 judgment | `architect`, `security-reviewer`, `reliability-reviewer` | Decisions that are expensive to reverse and cannot be checked by a machine |
+| T2 execution | `implementer`, `tester`, `maintainability-reviewer`, `senior-generalist-reviewer` | Specified work whose result a machine can check |
 
-**Misc:**
+Every persona in a tier runs the same model and effort on a host. The pins live only in the persona files; run `/setup-harness` to see or change them. `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the four reviewers each own one review axis.
 
-| Skill | Description | Artifacts |
-| --- | --- | --- |
-| `spec-creator` | Stepwise interview to capture requirements for a new project | Korean SPEC.md |
-| `setup-initial-repo` | Bootstrap a new repo from SPEC.md — instruction files, build scripts, .gitignore, git identity, remote origin | Initial repo scaffold |
-| `learn-from-manual-edits` | Infers general preferences from the user's manual edits on top of agent-written code and records them as conventions | CLAUDE.md/AGENTS.md convention sections |
-| `chat-summary` | Turns a conversation into a self-contained Obsidian note using the vault's existing category/tag vocabulary (YAML frontmatter + body) | Obsidian note (.md) |
-| `loki-log-search` | Queries Grafana Loki logs via `gcx api` | None (chat report) |
-| `notion-daily-briefing` | Ensures today's Notion Daily Note (from template), summarizes my not-Done Jira tickets via `acli` (read-only), and writes them into its "아침 브리핑" section, plus a blue callout recapping yesterday's Jira comments and GitLab MRs/commits (`glab`, read-only), and copies the previous note's "할 일" section (Friday's on a Monday) into today's | Today's Notion Daily Note |
-
-**External (official, not vendored in `skills/`):** installed by `apply-to.sh` from [`EXTERNAL_SKILLS`](scripts/install-shared.sh) via `npx skills add`.
-
-| Skill | Source | Description |
-| --- | --- | --- |
-| `notion-cli` | `makenotion/skills` (official Notion) | Uses the Notion CLI (`ntn`) for the Notion API, workers, and file uploads |
+Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error.
 
 ### Hooks
 
-Hook definitions and scripts under `hooks/<platform>/`. Common shell hooks (`hooks/<platform>/hooks/*.sh`):
-
-| Hook | When | Role |
+| Hook | When | Does |
 | --- | --- | --- |
-| `session-context.sh` | Session start | Classifies the repo as work/personal via `WORK_GITLAB_HOST` and the origin remote, then injects session context |
-| `git-identity-guard.sh` | Before Bash | Verifies git identity (name/email) matches the repo type at commit time |
-| `enforce-rg.sh` | Before Bash | Forces `rg` instead of recursive `grep` for code search |
-| `enforce-fd.sh` | Before Bash | Forces `fd` instead of `find` for file/path search |
-| `auto-format.sh` | After file edits | Runs the project's Makefile `fmt`/`format` target |
+| `session-context.sh` | Session start | Injects the repository's recorded settings, or tells the agent to ask for them |
+| `enforce-rg.sh` | Before a shell command | Rejects recursive `grep` in favor of `rg` |
+| `enforce-fd.sh` | Before a shell command | Rejects `find` in favor of `fd` |
+| `auto-format.sh` | After a file edit | Runs the project's `fmt` or `format` target |
 
-Platform-specific config: Claude Code uses the `hooks` block in `hooks/claude/settings.json`; Codex, Cursor, and Grok each use `hooks.json` (schemas differ — Cursor's is a flat array, see [SYNC_TO_CURSOR.md](docs/sync-harness/SYNC_TO_CURSOR.md); Grok installs as `~/.grok/hooks/harness.json` and merges `~/.grok/hooks/*.json`). Hooks are guardrails that enforce policy, not workflow.
+### Runtime scripts
 
-## Scripts
+Installed to `~/.agents/scripts/` and called by skills so cold agents do not re-derive the same facts.
 
-`scripts/` holds install scripts. `apply-to-*.sh` deploys this repo's source variants into the real agent environment under the user's home; `setup-ctx7.sh` does the reverse, writing an external product back into the repo source. Harness-owned install targets are emptied then refilled, so skills and hooks edited directly under home are overwritten from source on the next run.
+| Script | Returns |
+| --- | --- |
+| `detect-commands.sh` | lint, format, test, build, mutation, and e2e commands from the `Makefile` or `package.json`, as JSON |
+| `resolve-scope.sh` | the diff range, changed files, and languages of a git scope, as JSON |
+| `repo-config.sh` | `get` / `set` for the repository settings above |
 
-Skills, agents, and runtime scripts the harness no longer ships are listed in `RETIRED_SKILLS` · `RETIRED_AGENTS` · `RETIRED_SCRIPTS` in `scripts/install-shared.sh`. The installers delete those names from every install target, so an upgraded machine stops loading them; anything else in those directories is left alone.
+## Changing the harness
 
-### apply-to.sh
-
-Common entry point: takes agent names as arguments and runs only those install scripts, in order. Before the per-agent installers, it deletes harness-owned and retired names under `~/.agents/skills`, copies `skills/<name>/` there once (shared across hosts), and removes retired scripts from `~/.agents/scripts`. It then installs third-party skills listed in `EXTERNAL_SKILLS` (`scripts/install-shared.sh`) with `npx skills add <source> --skill <name> -g -a universal -y` (network required); `apply-to-claude.sh` symlinks them from `~/.claude/skills` like the harness skills.
-
-```bash
-scripts/apply-to.sh claude
-scripts/apply-to.sh claude cursor
-scripts/apply-to.sh claude codex cursor grok
+```
+personal-harness/
+├── skills/        # shared skills, one folder each
+├── agents/        # personas: claude/*.md · codex/*.toml · grok/*.md
+├── hooks/         # per-host hook config and scripts
+├── instructions/  # the global instructions (AGENTS.md)
+└── scripts/       # installers, setup-ctx7.sh, and runtime/
 ```
 
-Allowed arguments: `claude` · `codex` · `cursor` · `grok` (case-insensitive, duplicates dropped). Legacy names `personal`/`work` are rejected with a pointer to `claude`/`codex`.
-
-### apply-to-claude.sh
-
-Claude Code install script.
-
-- Claude Code: copies `instructions/AGENTS.md` to `~/.claude/CLAUDE.md` and refreshes per-skill symlinks under `~/.claude/skills` → `~/.agents/skills` (retired names lose their link). Removes retired harness agents from `~/.claude/agents`. Empties and refills `~/.claude/hooks` from `hooks/claude/hooks/`.
-- Claude Code settings: merges the `hooks` block from `hooks/claude/settings.json` into `~/.claude/settings.json` with `jq`. Other user settings (`permissions`/`model`/`env`, …) are preserved; if the target file is missing it is created whole (`jq` required).
-- Prints a per-item install status summary at the end.
-
-### apply-to-codex.sh
-
-Codex install script.
-
-- Copies `instructions/AGENTS.md` to `~/.codex/AGENTS.md`.
-- Removes harness and retired skill names from `~/.codex/skills`, and retired harness agents from `~/.codex/agents/`.
-- Empties `~/.codex/hooks/`, copies `hooks/codex/hooks/*`, and copies `hooks/codex/hooks.json` to `~/.codex/hooks.json`.
-- Prints a per-item install status summary at the end.
-
-### apply-to-cursor.sh
-
-Cursor install script.
-
-- Copies `instructions/AGENTS.md` to `~/.cursor/AGENTS.md`. **Cursor does not read this file** — `session-context.sh` reads it and injects it as `additional_context`. Cursor has no user-global instructions file, and User Rules are UI state the install script cannot write.
-- Removes harness and retired skill names from `~/.cursor/skills`, and retired harness agents from `~/.cursor/agents`. Empties and refills `~/.cursor/hooks` from `hooks/cursor/hooks/`.
-- Copies `hooks/cursor/hooks.json` to `~/.cursor/hooks.json` as a **replace, not a merge**. Claude's `settings.json` is shared with other settings; Cursor's `hooks.json` is hooks-only.
-- Prints an install summary and reminds you of the one-time manual step the script cannot take (turn off `~/.claude` compat paths).
-
-### apply-to-grok.sh
-
-Install script for the Grok Build-only variant (does not use Claude/Cursor compat paths).
-
-- Copies `instructions/AGENTS.md` to **`~/.grok/rules/AGENTS.md`** (native rules load, not SessionStart injection).
-- Removes harness and retired skill names from `~/.grok/skills`, and retired harness agents from `~/.grok/agents/`.
-- Places hook scripts under `~/.grok/hooks/` and copies `hooks/grok/hooks.json` to **`~/.grok/hooks/harness.json`** (Grok merges `~/.grok/hooks/*.json`).
-- On exit, reminds you to **turn off `[compat.claude]` · `[compat.cursor]`**.
-
-### apply-to-all.sh
-
-Wrapper that calls `apply-to.sh claude codex cursor grok` and runs all four agent installs in order. Runnable from anywhere (the script resolves paths from its own location).
-
-### setup-ctx7.sh
-
-Regenerates the Context7-shipped context7 instruction block to the latest version and writes it into the repo source. It updates source in the repo, not the install environment (`~/.claude` and so on); later `apply-to-*.sh` runs deploy the result (`ctx7` CLI required).
-
-- Runs `ctx7 upgrade` first to check for a CLI update (if one is available it only prints a notice; it does not auto-install).
-- Runs `ctx7 setup --cli --claude -y -p` in a temp directory to generate the context7 rules. `ctx7` also emits a `find-docs` skill; this harness does not vendor it — the same instructions already live in the context7 block of `instructions/AGENTS.md`, and installing the skill as well would burn skill-list budget twice on all four platforms.
-- Rewrites generated `npx ctx7@latest` invocations to the globally installed `ctx7` command.
-- Demotes `ctx7`'s `## Steps` heading to `### Context7 Steps`. If it stayed H2 when appended to AGENTS.md it would sit as a top-level section next to `## Key Principles` and would not read as ctx7-only steps.
-- Replaces the `<!-- context7 -->` block in `instructions/AGENTS.md` with the Claude rule content (the four platforms share this instructions file, so the platform-neutral Claude rule is used).
+- **Skills.** Frontmatter holds `name`, `description`, and, for a skill hidden from automatic loading, `disable-model-invocation: true` plus an `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. The installer stops when those two disagree. Bodies are in English and name no host tool. New skills go into `HARNESS_SKILLS` in `scripts/install-shared.sh`.
+- **Personas and hooks.** Change the Claude variant first, then carry the change to Codex and Grok Build in their formats; [agents/AGENTS.md](agents/AGENTS.md) lists what differs. Change model pins with `/setup-harness`.
+- **Context7 CLI reference.** `scripts/setup-ctx7.sh` regenerates `skills/library-docs/references/ctx7-cli.md` from the latest `ctx7` through `npx`; reinstall afterwards.
+- **After any change**, run `scripts/apply-to.sh` for the hosts you use.

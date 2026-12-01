@@ -24,8 +24,8 @@ First, try to create an MR. If failed because the MR already exists, update the 
 
 Run `glab mr create` command with the following flags:
 
-- (REQUIRED) `--assignee "$WORK_GITLAB_USERNAME"`
-- (REQUIRED) `--reviewer "$WORK_GITLAB_DEFAULT_REVIEWERS"`
+- (REQUIRED) `--assignee` with `gitlab_username` from `repo-config.sh get`
+- (REQUIRED when `gitlab_reviewers` is set) `--reviewer` with `gitlab_reviewers` from `repo-config.sh get`
     - If additional reviewers are mentioned, add them after default reviewers separated by commas.
 - (REQUIRED) `--push`
 - (REQUIRED) `--remove-source-branch`

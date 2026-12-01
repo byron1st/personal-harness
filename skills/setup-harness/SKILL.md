@@ -1,0 +1,37 @@
+---
+name: setup-harness
+description: Show or change the model and effort of every persona in one tier (T1 or T2) on one platform (Claude Code, Codex, Grok Build), then reinstall that platform. User-invoked only, by typing /setup-harness.
+disable-model-invocation: true
+---
+
+# Setup Harness
+
+Change which model and effort a tier runs on. A tier change touches persona files only: skills, hooks, and session models stay as they are. The persona files are the single source of truth for both a persona's tier (its `Tier: T1 ...` or `Tier: T2 ...` line) and its pin, so no document repeats the pins.
+
+The script is `scripts/tier.sh` next to this file. It works on the harness checkout recorded in `$HOME/.agents/harness-source`; pass `--repo <path>` when that file is missing or points elsewhere.
+
+## 1. Show the current pins
+
+Run `bash <this skill folder>/scripts/tier.sh show` and present the result as one table per platform: agent, tier, model, effort.
+
+## 2. Settle the change
+
+Take the platform, the tier, the model, and the effort from the user's words. Ask only for what is missing, in one question. Write the model as each platform's own ID:
+
+| Platform | File and fields | Model examples | Effort values |
+| --- | --- | --- | --- |
+| Claude Code | `agents/claude/*.md` frontmatter `model`, `effort` | `opus`, `sonnet`, or a full ID | `low` `medium` `high` `xhigh` `max` |
+| Codex | `agents/codex/*.toml` `model`, `model_reasoning_effort` | `gpt-6.2-astra`, `gpt-6.2-sol` | `low` `medium` `high` `xhigh` `max` (never `ultra`) |
+| Grok Build | `agents/grok/*.md` frontmatter `model`, `effort` | `grok-4.7`, `claude-opus-5-5` | `low` `medium` `high` `xhigh` |
+
+When a name the user gives is not an ID the platform takes, say which ID you will use and why. When you cannot tell, ask; a wrong ID can make the host fall back to another model without an error.
+
+## 3. Apply
+
+Run `bash <this skill folder>/scripts/tier.sh set <platform> <T1|T2> <model> <effort>` once per platform and tier. The script refuses an unknown platform or tier, an effort the platform does not take, and Codex `ultra`. It rewrites only the two pin fields of the personas in that tier.
+
+Then reinstall each changed platform from the harness checkout: `scripts/apply-to.sh <platform> [...]`. Without it the installed personas keep the old pins.
+
+## 4. Report
+
+Show `tier.sh show` again, the `git diff --stat` of `agents/`, and the platforms reinstalled. Leave the change uncommitted in the harness checkout and say so; commit only when the user asks, with `commit-code`.

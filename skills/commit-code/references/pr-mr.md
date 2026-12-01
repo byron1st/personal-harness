@@ -25,4 +25,8 @@ Do not reuse this run's commit title as the PR/MR title when the branch contains
 - See [the work guide](work.md) for a **work repository**
 - See [the personal guide](personal.md) for a **personal repository**
 
-Load only the matching guide. Do not load both.
+Load only the matching guide. Do not load both. Write the description under the rules in `$HOME/.agents/skills/unslop/SKILL.md`.
+
+## Afterward
+
+If user has requested, run a code review process to ensure the MR/PR is ready for merge.

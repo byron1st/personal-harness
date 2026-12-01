@@ -14,9 +14,11 @@ Commit the current modified files. Open a PR/MR **only** when the invocation ask
 
 An utterance both asking for and forbidding a PR/MR → ask. Pushing without a PR/MR is still fine when the user clearly asked to push; that is not a PR/MR.
 
-## Repository type
+## Repository settings
 
-Use `repo_type` from the session context when it is there. Otherwise classify the repository the same way the session hook does: **work** when `git remote get-url origin` contains `$WORK_GITLAB_HOST`, **personal** otherwise (including no origin or an unset `$WORK_GITLAB_HOST`). Hosts that ignore SessionStart output, and subagents, never receive the session context, so its absence is not an error.
+Run `$HOME/.agents/scripts/repo-config.sh` `get` first. It reads the repository's local git config: `repo_type` (`work` or `personal`), the commit identity (`user.name`, `user.email`), and for work the GitLab username and default reviewers. Never infer the repository type from the remote, the history, or anything else.
+
+When `configured` is false, ask the user once, in one question, for everything in `missing`: the repository type, `user.name`, `user.email`, and for work also their GitLab username and default reviewers (may be none). Record the answers with `$HOME/.agents/scripts/repo-config.sh` `set --type … --name … --email … [--gitlab-username … --gitlab-reviewers …]`, then continue. Asking here is expected: these are facts about the user that no run can settle, and they are recorded so the question never comes back for this repository.
 
 ## Flow
 
@@ -26,7 +28,7 @@ Use `repo_type` from the session context when it is there. Otherwise classify th
 
 ## Commit
 
-**Verify the committer identity first** — work repositories commit as `$WORK_GIT_EMAIL` / `$WORK_GIT_NAME`, personal ones as `$PERSONAL_GIT_EMAIL` / `$PERSONAL_GIT_NAME`.
+The commit identity is the repository's local `user.name` / `user.email`, recorded with the settings above. Do not override it per commit.
 
 **Work repositories only**: extract the Jira ticket from the branch name via `[A-Z]+-[0-9]+`. If it cannot be extracted, ask for it.
 
@@ -36,9 +38,11 @@ Title format: `{PREFIX}: {title}`, where `{PREFIX}` is one of `feat`, `fix`, `re
 
 **Never add `Co-Authored-By`.**
 
+**Body.** When the caller hands over a run summary (the `dev-mode` playbooks do), put it in the commit body: what changed and why, red flags, plan divergence, one line per acceptance criterion with its evidence, and the decisions made without the user (Accepts with their basis, `[ASSUMED]` plan decisions, mode upgrades, in-session stages). Keep it to what a reader of `git log` needs; never link into the run directory, which is deleted after the commit. Without a summary, write a body only when the title cannot carry the why. Write the body under the rules in `$HOME/.agents/skills/unslop/SKILL.md`.
+
 ## Documentation drift check
 
-After a successful commit and before any push or PR/MR, run a **read-only** check of the commit (e.g. `git show HEAD^..HEAD`) against the repository's documentation — `AGENTS.md`, legacy `CLAUDE.md` when present, `README.md`, and affected documents under `docs/`. Skip `docs/agents/`: its plans, reports, and research files are working records of past tasks, not documentation to keep in sync. Compare the committed code, configuration, commands, interfaces, and behavior with what those documents claim.
+After a successful commit and before any push or PR/MR, run a **read-only** check of the commit (e.g. `git show HEAD^..HEAD`) against the repository's documentation — `AGENTS.md`, legacy `CLAUDE.md` when present, `README.md`, and affected documents under `docs/`. Skip `docs/agents/`: anything there is a copied run record, not documentation to keep in sync. Compare the committed code, configuration, commands, interfaces, and behavior with what those documents claim.
 
 **Change nothing.** Do not modify, stage, amend, or create documentation as part of this check.
 

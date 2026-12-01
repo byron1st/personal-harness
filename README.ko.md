@@ -2,75 +2,51 @@
 
 [English](README.md) | **한국어**
 
-개인 사용 목적의 Agent Skills · 전역 지침 · 훅 · 설치 스크립트 하네스.
+**Claude Code**, **Codex**, **Grok Build**에서 쓰는 Agent Skills, 페르소나 서브에이전트, hook, 전역 지침 모음이다. 스킬은 세 호스트가 함께 쓰고, 페르소나와 hook은 호스트마다 변형이 하나씩 있다. 설치 스크립트 하나로 전부 제자리에 놓인다.
 
-회사 업무는 쿼터를 **Cursor → Claude → Codex** 순으로 소진한다(승인 마찰이 가벼운 풀부터). 개인 프로젝트는 **Grok Build**(SuperGrok 구독 쿼터)를 쓴다.
+## 설치
 
-## 사용법
+### 사전 요구사항
 
-이 하네스는 개발 흐름을 강제하지 않는다. 무엇을 만들지 — "완료"가 무엇인지, 범위 밖은 무엇인지, 건드리면 안 되는 것은 무엇인지 — 를 전달하고, 계획과 구현은 모델이 자기 방식대로 하게 둔다. 스킬은 모델이 스스로 알 수 없는 것만 채운다: 도구·환경 지식, 그리고 "완료"를 검사 가능하게 만드는 몇 가지 습관. 선택적 단계는 [Development](#development)를 본다.
+| 도구 | 쓰는 곳 | 설치 |
+| --- | --- | --- |
+| `jq` | hook, Claude 설치 스크립트(`settings.json` 병합), `loki-log-search` | `brew install jq` |
+| `git` | hook, 레포 설정, `commit-code` | `brew install git` |
+| `make` | `auto-format` hook(프로젝트의 `fmt`/`format` 타깃 실행) | Xcode Command Line Tools 또는 `build-essential` |
+| `rg` | `enforce-rg` hook | `brew install ripgrep` |
+| `fd` | `enforce-fd` hook | `brew install fd` |
+| `npx` (Node.js) | `library-docs`의 Context7 CLI 대체 경로와 `scripts/setup-ctx7.sh`의 `ctx7`, `codegraph` | Node.js 설치 후 `npx ctx7 login` |
+| `codegraph` | CodeGraph 규칙, `setup-initial-repo` | `npx @colbymchenry/codegraph` |
+| `gh` | personal 레포의 `commit-code` PR, `setup-initial-repo` 원격 생성 | `brew install gh` 후 `gh auth login` |
+| `glab` | work 레포의 `commit-code` MR | `brew install glab` 후 `glab auth login` |
+| `gcx` | `loki-log-search` | `gcx` 설치 후 `gcx config current-context` |
+| `grok` (Grok Build 0.2+) | Grok Build 변형 | [Grok Build CLI](https://x.ai/cli) 설치 후 `grok login` |
 
-이전의 루프 기반 하네스(plan → implement → test → review 상태 머신, persona 서브에이전트, 모델 티어 핀)는 `pre-lean-harness` git 태그에 보존되어 있다.
+Claude나 ChatGPT 계정에 공식 Context7 커넥터가 연결되어 있으면 세션은 라이브러리 문서를 그걸로 찾고, `npx ctx7`은 대체 경로로만 쓴다. `gh`와 `glab`은 쓰는 레포 타입 쪽만 있으면 된다. 생성된 프로젝트가 쓰는 빌드 도구(`golangci-lint`, `mockery`, `vitest` 등)는 하네스가 아니라 그 프로젝트의 의존성이다.
 
-## 폴더 구조
+### 설치 스크립트 실행
 
+```bash
+scripts/apply-to.sh claude            # 호스트 하나
+scripts/apply-to.sh claude codex grok # 여러 개를 순서대로
+scripts/apply-to-all.sh               # 셋 다
 ```
-personal-harness/
-├── skills/           # 공유 Agent Skills (스킬마다 별도 폴더; ~/.agents/skills 로 설치)
-├── hooks/            # 플랫폼별 훅 (claude: settings.json + *.sh · codex/cursor/grok: hooks.json + *.sh)
-├── instructions/     # 전역 지침 AGENTS.md 배포 소스
-├── scripts/          # 설치 스크립트 (apply-to.sh · apply-to-{claude,codex,cursor,grok}.sh · apply-to-all.sh · setup-ctx7.sh)
-└── docs/             # 하네스 문서 (sync-harness/: SYNC_TO_* 훅 변환 규칙)
-```
 
-훅의 상세 동작은 [Harness > Hooks](#hooks) 참조. 훅이 `rg`/`fd` 사용을 강제하므로 [ripgrep](https://github.com/BurntSushi/ripgrep)과 [fd](https://github.com/sharkdp/fd) 설치가 필요하다(Prerequisites 참조).
+실행할 때마다 공유 스킬을 `~/.agents/skills`에, 런타임 스크립트를 `~/.agents/scripts`에 설치하고, 이 체크아웃 경로를 `~/.agents/harness-source`에 기록한다. 그다음 호스트별로 아래가 들어간다.
 
-스킬은 공유한다 (`skills/<name>/` → `~/.agents/skills`). 훅은 **Claude ↔ Codex**(양방향) + **Claude → Cursor**(단방향) + **Claude → Grok Build**(단방향, pure 경로)로 마이그레이션한다. Grok Build는 Claude 호환 경로를 쓰지 않는다. Cursor·Grok에서 시작한 훅 변경도 Claude 변형에 먼저 반영한 뒤 내려보낸다. 별도의 동기화 스킬은 없다 — 에이전트가 해당 체크리스트를 읽고 직접 적용한다. 변환 규칙은 [SYNC_TO_CODEX.md](docs/sync-harness/SYNC_TO_CODEX.md), [SYNC_TO_CLAUDE.md](docs/sync-harness/SYNC_TO_CLAUDE.md), [SYNC_TO_CURSOR.md](docs/sync-harness/SYNC_TO_CURSOR.md), [SYNC_TO_GROK.md](docs/sync-harness/SYNC_TO_GROK.md)에 정리되어 있다.
+| 호스트 | 전역 지침 | 페르소나 | Hook | 스킬 |
+| --- | --- | --- | --- | --- |
+| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/agents/` | `~/.claude/hooks/` + `~/.claude/settings.json`에 `hooks` 블록 병합 | `~/.claude/skills/`에 심볼릭 링크 |
+| Codex | `~/.codex/AGENTS.md` | `~/.codex/agents/*.toml` | `~/.codex/hooks/` + `~/.codex/hooks.json` | `~/.agents/skills`에서 읽음 |
+| Grok Build | `~/.grok/rules/AGENTS.md` | `~/.grok/agents/` | `~/.grok/hooks/` + `~/.grok/hooks/harness.json` | `~/.agents/skills`에서 읽음 |
 
-## Prerequisites
+페르소나와 hook 디렉터리는 실행할 때마다 비우고 다시 채우므로, 설치된 사본이 아니라 이 레포의 원본을 고친다. Claude 설치 스크립트는 런타임 스크립트 세 개의 Bash 허용 규칙을 `permissions.allow`에 덧붙이고 나머지 설정은 건드리지 않는다.
 
-이 harness의 skills·hooks·설치 스크립트가 정상 동작하려면 아래 CLI 도구들이 PATH에 설치되어 있어야 한다. 플랫폼별로 일부 도구는 필수가 아닐 수 있으므로 각 항목의 적용 범위를 확인한다.
+### Grok Build: compat 스캐너 끄기
 
-| 도구 | 적용 범위 | 용도 | 설치 |
-| --- | --- | --- | --- |
-| `jq` | 전체(Claude/Codex shell hook + `apply-to-claude.sh`) | hook 입력 파싱, `settings.json` 머지, `loki-log-search`의 LogQL URL 인코딩 | `brew install jq` |
-| `git` | 전체 shell hook 및 `commit-code` | 세션 컨텍스트 분류, git identity 검증, 커밋 후 문서 드리프트 검사 | `brew install git` |
-| `make` | 전체 `auto-format` hook | 프로젝트 Makefile의 `fmt`/`format` 타겟 실행 | macOS: Xcode Command Line Tools, Linux: `build-essential` |
-| `rg` (ripgrep) | 전체 `enforce-rg` hook + AGENTS.md | 재귀 `grep` 대신 코드 검색 강제 | `brew install ripgrep` |
-| `fd` | 전체 `enforce-fd` hook + AGENTS.md | 파일명/경로 검색용 `find` 대체 강제 | `brew install fd` |
-| `ctx7` | AGENTS.md context7 룰 + `scripts/setup-ctx7.sh` | 라이브러리/프레임워크 공식 문서 fetch | `npm install -g ctx7` 후 `ctx7 login`(또는 `CONTEXT7_API_KEY` 설정) |
-| `codegraph` | AGENTS.md CodeGraph 룰 + `setup-initial-repo` | 코드 인텔리전스 인덱스, `setup-initial-repo`가 새 저장소에서 `codegraph init` 실행 | `npm install -g @colbymchenry/codegraph` |
-| `gh` | `commit-code`(personal PR 경로), `setup-initial-repo`(personal 원격 생성) | GitHub PR 생성/업데이트, 개인 private repo 자동 생성 | `brew install gh` 후 `gh auth login` |
-| `glab` | `commit-code`(work MR 경로), `notion-daily-briefing` | GitLab MR 생성/업데이트, 어제 요약용 MR·커밋 읽기 전용 검색 | `brew install glab` 후 `glab auth login` |
-| `gcx` | `loki-log-search` | Grafana Loki 로그 조회용 `gcx api` passthrough | `gcx` 배포본 설치 후 `gcx config current-context`로 컨텍스트 구성 |
-| `acli` | `notion-daily-briefing` | Jira 티켓 조회(search/view/comment list)용 Atlassian CLI (읽기 전용) | `brew tap atlassian/homebrew-acli && brew install acli` 후 `acli jira auth login --web` |
-| `ntn` | `notion-daily-briefing`, `notion-cli` | Daily Note 조회·생성·markdown 수정용 Notion CLI | `curl -fsSL https://ntn.dev \| bash` 후 `ntn login` |
-| Cursor 2.4+ | Cursor 변형 전체 | Agent Skills, `hooks.json` | Cursor 앱 업데이트 |
-| `grok` (Grok Build 0.2+) | Grok 변형 전체 | `~/.grok/{skills,hooks,rules}`, SuperGrok 구독 권장 | [Grok Build CLI 설치](https://x.ai/cli) 후 `grok login` |
-
-참고:
-- `rg`/`fd`는 이미 폴더 구조 설명의 `hooks` 항목에서 언급한 대로 hook이 사용을 강제하므로 반드시 설치해야 한다.
-- `gh`·`glab`는 각각 personal/work 저장소에서만 호출되므로, 사용하지 않는 저장소 유형의 도구는 생략 가능하다.
-- 프로젝트 템플릿(`skills/*/setup-initial-repo/references/{go-makefile.md,swift-makefile.md,ts-nextjs-packagejson.md}`)이 `setup-initial-repo`로 참조될 때 함께 따라가는 `go`, `golangci-lint`, `mockery`, `gremlins`, `swag`, `swiftlint`, `swiftformat`, `eslint`, `vitest`, `playwright`, `stryker` 등은 생성되는 프로젝트의 빌드 도구이지 이 harness 자체의 prerequisite은 아니다.
-
-### 1회성 필수 설정 (Cursor · Grok Build)
-
-설치 스크립트가 대신 쓸 수 없는 UI/설정 파일 단계다. 새 머신·재설치·설정 초기화 때마다 다시 확인한다.
-
-#### Cursor — `~/.claude` / `~/.codex` 호환 경로 끄기
-
-Cursor는 `~/.cursor/`·`~/.agents/skills` 외에 **`~/.claude/`·`~/.codex/`의 스킬도 사용자 스코프로 읽는다.** 호환이 켜져 있으면 Claude 스킬 단위 심링크까지 읽어 공유 스킬이 모두 두 번 로드된다. 호환 경로 읽기는 **Cursor 설정(UI)** 이라 설치 스크립트가 보장할 수 없고, 되살아나도 **에러가 나지 않는다.**
-
-**할 일:** Cursor 설정에서 Claude / Codex 호환(또는 “read from `~/.claude` / `~/.codex`”) 경로를 **끈다.** 설정 위치는 Cursor 버전에 따라 UI 라벨이 다를 수 있으니, Agents / Skills 관련 설정에서 호환 경로 옵션을 찾아 off 한다.
-
-#### Grok Build — `[compat.claude]` · `[compat.cursor]` 끄기
-
-Grok Build는 기본적으로 Claude/Cursor 경로를 `[compat.*]`로 읽을 수 있다. 이 harness는 **pure `~/.grok/{skills,hooks,rules}`와 `~/.agents/skills`만** 쓴다. compat가 켜져 있으면 `~/.claude/skills` 심링크 등이 섞여 같은 이름이 두 번 로드된다.
-
-`~/.grok/config.toml`에 아래를 붙여 넣거나, 기존 블록이 있으면 값을 전부 `false`로 맞춘다.
+Grok Build는 따로 끄지 않으면 다른 에이전트의 폴더까지 읽는다. 하네스는 Grok 자체 경로만 쓰므로 `~/.grok/config.toml`에 아래를 한 번 넣는다(설치 스크립트가 대신 해주지 않는다).
 
 ```toml
-# ~/.grok/config.toml — pure Grok 변형 (설치 스크립트가 설정하지 않음)
 [compat.claude]
 skills = false
 rules = false
@@ -88,143 +64,216 @@ hooks = false
 sessions = false
 ```
 
-### 환경변수
+### 레포 설정
 
-Skills 실행에 필요한 환경변수 목록. 각 Agent 의 환경변수 설정에 등록되어 있어야 한다 (예: Claude Code 의 settings.json 파일 내 `env` 설정 또는 Codex 의 config.toml 파일 내 `shell_environment_policy` 항목의 `set` 설정)
+레포마다 자기 설정을 로컬 git config에 둔다. 타입(`work` 또는 `personal`), 커밋 identity, work 레포라면 GitLab username과 기본 리뷰어다. `commit-code`가 처음 필요할 때 한 번 묻고 `~/.agents/scripts/repo-config.sh`로 기록하며, 새 레포는 `setup-initial-repo`가 기록한다. 추론하지 않고 환경변수도 쓰지 않는다. work 레포는 커밋 메시지에 Jira 키가 없으면 서버가 푸시를 거부한다.
 
-- `PERSONAL_GIT_EMAIL`: 개인 저장소 커밋 시 사용할 Git 이메일
-- `PERSONAL_GIT_NAME`: 개인 저장소 커밋 시 사용할 Git 이름
-- `WORK_GIT_EMAIL`: 회사 저장소 커밋 시 사용할 Git 이메일
-- `WORK_GIT_NAME`: 회사 저장소 커밋 시 사용할 Git 이름
-- `WORK_GITLAB_HOST`: 회사 GitLab 호스트 주소 (저장소 구분에 사용, `notion-daily-briefing`의 `glab --hostname`도 이 값에서 도출)
-- `WORK_GITLAB_USERNAME`: 회사 GitLab 사용자명 (MR 생성 시 --assignee 옵션에 사용)
-- `WORK_GITLAB_DEFAULT_REVIEWERS`: 회사 GitLab 기본 리뷰어 (MR 생성 시 --reviewer 옵션에 사용)
-- `NOTION_DAILY_NOTES_DS_ID`: Notion Daily Notes 데이터 소스 ID (`notion-daily-briefing`)
-- `NOTION_DAILY_NOTE_TEMPLATE_ID`: Notion Daily Note 템플릿 ID (`notion-daily-briefing`)
+### 세션 모델
 
-## Development
+`/dev-mode`나 `/plan-dev`를 돌리는 세션은 스스로 결정하고 트리아지하므로 강한 모델로 시작한다. 페르소나 모델은 따로 핀되어 있다([페르소나와 tier](#페르소나와-tier)).
+
+| 세션 | Claude Code | Codex | Grok Build |
+| --- | --- | --- | --- |
+| `/dev-mode`, `/dev-loop` | Opus | Sol / high | Grok 4.7 / high |
+| `/plan-dev` | Opus | Sol / xhigh | Grok 4.7 / xhigh |
+
+## 사용법
+
+### `/dev-mode`
+
+목표와, 가능하면 완료 조건을 함께 준다.
 
 ```
-plan-dev → 같은 세션에서 구현 → /goal <완료 조건> → test-dev (새 컨텍스트) → 리뷰 → commit-code
+/dev-mode csv export가 마지막 행을 빠뜨린다. 먼저 재현하고 고쳐줘. 6만 행 fixture가 전부 export되면 완료.
 ```
 
-모든 단계는 선택이며 작업 크기에 맞춰 고른다. 한 문장짜리 변경에는 아무것도 필요 없고, 중간 크기 기능은 보통 `plan-dev`와 리뷰 한 번, 길거나 무인으로 돌릴 작업은 전부를 쓰면 좋다.
+목표를 다시 정리하고 playbook을 고른 뒤 단계마다 필요한 스킬을 부른다.
 
-1. **계획** (`plan-dev`): 모델이 레포를 조사한 뒤, "완료"가 무엇인지(관찰 가능한 상태 + 증거), 범위 밖은 무엇인지, 건드리면 안 되는 것은 무엇인지를 사용자와 확정한다. "완료 조건" 항목은 하나의 완료 조건 문장으로 돌려준다. 플랜은 대화 안에 두고, 작업이 여러 세션에 걸치거나 다른 세션·도구로 넘길 때만 `docs/agents/dev/` 아래에 저장한다.
-2. **구현**: 별도 실행자 없이 같은 세션에서 한다. 전역 지침이 완료 조건마다 증거를 보고하게 하고, 테스트 약화를 금지하며, 목표·범위·금지 영역을 바꾸는 결정에서만 멈추고 묻게 한다.
-3. **끝까지 돌리기** (`/goal`, Claude Code): 완료 조건을 붙여 넣는다. 예: `/goal AC-1..N이 각각 대화에 보이는 명령 출력으로 통과, make test와 make lint가 0으로 종료, 기존 테스트 파일은 수정·삭제하지 않음 — 또는 15턴 후 중단`. 작은 평가 모델이 매 턴 조건을 확인하는데 대화만 보므로, 주장 대신 명령 출력을 요구한다. 무인 실행이면 auto mode와 함께 쓴다.
-4. **테스트 보강** (`test-dev`): 작성자의 의도가 아니라 diff를 읽도록 새 컨텍스트(서브에이전트나 새 세션)에서 실행한다. 테스트 코드만 쓰고, 의심 결함은 production 코드를 고치지 않고 보고한다.
-5. **리뷰**: 호스트 내장 리뷰를 쓴다 (Claude Code: `/code-review`; authn/authz·비밀·동시성·부분 실패 경로를 건드리면 `/security-review`도).
-6. **커밋** (`commit-code`): PR/MR이 필요하면 그 호출에서 함께 요청한다 (`request-merge`는 라우팅 별칭).
+| Playbook | 언제 |
+| --- | --- |
+| Design | 만들기 전에 설계부터 보고 싶을 때("아키텍처 제안해줘", "브레인스토밍"). 서로 다른 관점의 `architect` 후보 2~3개, 비교표, 추천을 내놓고 **사용자의 선택을 기다리며 멈춘다**. 고른 안은 Feature로 넘긴다 |
+| Feature | 새 동작이나 바뀐 동작: 플랜, `dev-loop`, 결과 자체 확인, 커밋 |
+| Bug fix | 지금 뭔가 틀렸을 때: 재현, 근본 원인, 실패하는 테스트 고정, 수정, 같은 표면에서 검증 |
+| Refactoring | 구조는 바뀌고 동작은 그대로: 동작 고정, 빼기, 재구성, 동등성 증명 |
+| Investigation | 코드가 어떻게 왜 그렇게 동작하는지 묻는 질문. 읽기 전용 |
+| Session pickup | 이전 세션이 시작한 일을 그 run 디렉터리에서 이어가기 |
 
-## Harness
+맞는 playbook이 없으면 작은 일은 원칙대로 진행하고, 큰 일은 `figure-it-out`이 워크플로부터 설계한다.
 
-### Skills
+**알아서 정하는 것.** 되돌릴 수 있는 일은 묻지 않고 진행한다. 편집, 트리아지, 수정 라운드, 재시도, 테스트, 버리는 실험, 브랜치, 기본 브랜치가 아닌 곳의 로컬 커밋이 여기 든다. 멈추는 때는 방향 변경, 데이터 삭제, force-push나 공유 브랜치 푸시, 배포, run 밖으로의 쓰기, 막다른 길, 그리고 Design 끝의 선택이다. 모든 응답은 묻지 않고 정한 것을 모은 **Decisions made for you**로 끝난다. 푸시, PR, MR은 요청할 때만 한다.
 
-각 스킬은 `skills/<name>/` 한곳에 두고 `~/.agents/skills`로 설치한다. Claude만 `~/.claude/skills/<name>` 스킬 단위 심링크를 건다. 상세 계약은 각 스킬의 `SKILL.md` 참조.
+**루프 모드.** Feature와 Refactoring은 지정한 모드로 `dev-loop`를 돌리고, 기본값은 `light`다. authn/authz, 시크릿, 동시성, 부분 실패 경로를 건드리면 루프가 스스로 `full`로 올린다.
 
-**Development:**
+| 모드 | 리뷰 |
+| --- | --- |
+| `light` (기본값) | maintainability + senior-generalist |
+| `full` | 4축 전부 |
+| `noreview` | 없음. 테스트가 찾은 결함 트리아지는 그대로 한다 |
 
-| 스킬 | 설명 | 산출물 |
+**작업 파일.** 플랜, 리서치, 리포트, 루프 상태, 설계 후보, 증거는 working tree가 아니라 git dir 안의 run 디렉터리 `$(git rev-parse --absolute-git-dir)/dev-mode/{stem}/`에 둔다. 남길 내용은 커밋 본문으로 옮기고, 작업이 커밋되면 디렉터리는 지운다. 멈춘 run은 디렉터리를 남기며, Session pickup이 그걸 읽는다.
+
+### 스킬 단독 실행
+
+예시는 Claude Code의 `/이름` 형식이다. Codex와 Grok Build에서는 그 호스트가 스킬을 부르는 방식으로 이름을 부른다. 자동 로딩에서 숨긴 스킬은 이름을 불러야만 시작한다.
+
+#### 개발 단계
+
+Feature 흐름의 각 단계는 페르소나 없이 현재 세션에서 따로도 돈다. 수동 흐름은 `plan-dev → implement-dev → test-dev → review-code → fix-dev → commit-code`이다.
+
+| 호출 | 입력 | 결과 |
 | --- | --- | --- |
-| `plan-dev` | 레포를 조사하고 완료 조건 / 범위 밖 / 건드리지 말 것을 사용자와 확정; 완료 조건을 goal 조건으로 제시 | 대화 안의 플랜; 여러 세션·인계 작업일 때만 `docs/agents/dev` 아래 파일 |
-| `test-dev` | git scope(기본: `main` 대비 diff) 기준 새 컨텍스트 테스트 보강. 테스트 코드 전용; 의심 결함은 보고만 하고 고치지 않음 | 테스트 코드 (파일 아티팩트 없음) |
-| `commit-code` | 수정된 파일 기반 커밋 생성 + 커밋 후 문서 드리프트 검사(읽기 전용 보고). 프롬프트가 요청할 때만 PR/MR 생성(`gh` personal / `glab` work; `request-merge`는 라우팅 별칭). dirty tree + PR 요청이면 먼저 커밋 | 커밋 · (선택) PR/MR |
+| `/plan-dev <목표>` | 목표, 또는 `SPEC.md` | plan 모드에서 인터뷰하고 승인을 기다린다. `PLAN.md`와 `research/`가 run 디렉터리에 한국어로 남는다 |
+| `/implement-dev <플랜 경로>` | `plan-dev`가 만든 플랜 | 코드와, 플랜 옆의 `IMPL.md`(인수 조건마다 증거). 플랜이 정하지 않은 건 묻는다 |
+| `/dev-loop [플랜 경로] [light\|full\|noreview]` | 단일 단계 플랜. 경로가 없으면 가장 최근의 끝나지 않은 플랜 | READY_TO_COMMIT까지 구현, 테스트, 리뷰, 수정을 반복한다. 커밋은 하지 않고, 사용자나 `commit-code`가 한다 |
+| `/test-dev [범위]` | "최근 커밋", "커밋 안 된 변경", "이 파일", "코드베이스 전체" 같은 말. 기본은 `main` 대비 diff | 새 unit, e2e 테스트만 쓴다. 운영 코드 버그를 드러낸 테스트는 빨간 채로 두고 `TEST-NNN` 결함으로 보고한다 |
+| `/review-code [범위] [축]` | 범위는 같은 말로, 축은 이름을 대지 않으면 넷 다("보안이랑 신뢰성만") | 우선순위와 확신도가 붙은 결함 목록. 트리아지까지 스스로 하고, 받아들인 건 AR로 기록한다 |
+| `/fix-dev <결함>` | 결함이나 버그 하나 | 근본 원인, 수정, 검증, IMPL 리포트의 `## Fix` 항목. 커밋하지 않는다. 결함 하나로 감당 못 할 수정은 `needs-confirmation`으로 돌아오며, `plan-dev`로 플랜을 세우라는 뜻이다 |
+| `commit-code` | "커밋해줘", "PR 올려줘", "MR 올려줘", "request-merge" | 커밋. 요청할 때만 PR(`gh`, personal)이나 MR(`glab`, work)을 연다. 레포에서 첫 커밋일 때 레포 설정을 한 번 묻는다 |
 
-**Misc:**
+#### `/setup-harness`
 
-| 스킬 | 설명 | 산출물 |
-| --- | --- | --- |
-| `spec-creator` | 신규 프로젝트 요구사항을 단계적 인터뷰로 정리 | 한국어 SPEC.md |
-| `setup-initial-repo` | SPEC.md 기반 신규 저장소 부트스트랩 — 지침 파일, 빌드 스크립트, .gitignore, git identity, remote origin | 초기 레포 스캐폴드 |
-| `learn-from-manual-edits` | 에이전트 작성 코드 위의 사용자 수동 편집에서 일반 선호를 추론해 컨벤션으로 기록 | CLAUDE.md/AGENTS.md 컨벤션 섹션 |
-| `chat-summary` | 대화 내용을 vault 기존 category/tag 어휘로 정리한 자기완결 Obsidian 노트(YAML frontmatter + 본문)로 작성 | Obsidian 노트 (.md) |
-| `loki-log-search` | Grafana Loki 로그를 `gcx api` 경유로 조회 | 없음 (채팅 보고) |
-| `notion-daily-briefing` | 오늘 Notion Daily Note를 확인·생성(템플릿)하고, `acli`로 내게 할당된 Done 아닌 Jira 티켓을 읽기 전용으로 요약해 "아침 브리핑" 섹션에 작성하고, 어제의 Jira 코멘트와 GitLab MR·커밋(`glab`, 읽기 전용)을 파란 콜아웃으로 정리하고, 전날(월요일이면 지난 금요일) 노트의 "할 일" 섹션을 오늘 노트에 그대로 복사 | 오늘 Notion Daily Note |
-
-**외부 (공식, `skills/`에 vendoring하지 않음):** `apply-to.sh`가 [`EXTERNAL_SKILLS`](scripts/install-shared.sh)를 `npx skills add`로 설치한다.
-
-| 스킬 | 출처 | 설명 |
-| --- | --- | --- |
-| `notion-cli` | `makenotion/skills` (Notion 공식) | Notion CLI(`ntn`)로 Notion API 호출, worker 배포, 파일 업로드 |
-
-### Hooks
-
-`hooks/<platform>/`의 훅 정의와 실행 스크립트. 공통 셸 훅(`hooks/<platform>/hooks/*.sh`):
-
-| 훅 | 시점 | 역할 |
-| --- | --- | --- |
-| `session-context.sh` | 세션 시작 | `WORK_GITLAB_HOST`·origin remote로 work/personal repo 판별 후 세션 컨텍스트 주입 |
-| `git-identity-guard.sh` | Bash 실행 전 | 커밋 시 git identity(이름/이메일)가 repo 유형에 맞는지 검증 |
-| `enforce-rg.sh` | Bash 실행 전 | 코드 검색에 재귀 `grep` 대신 `rg` 강제 |
-| `enforce-fd.sh` | Bash 실행 전 | 파일/경로 검색에 `find` 대신 `fd` 강제 |
-| `auto-format.sh` | 파일 편집 후 | 프로젝트 Makefile의 `fmt`/`format` 타겟 실행 |
-
-플랫폼별 설정 형식: Claude Code는 `hooks/claude/settings.json`의 `hooks` 블록, Codex·Cursor·Grok은 각각 `hooks.json`을 사용한다(스키마가 다르다 — Cursor는 평평한 배열, [SYNC_TO_CURSOR.md](docs/sync-harness/SYNC_TO_CURSOR.md) 참조; Grok은 `~/.grok/hooks/harness.json`으로 설치되고 `~/.grok/hooks/*.json`을 머지). 훅은 정책을 강제하는 가드레일이지 작업 흐름이 아니다.
-
-## Scripts
-
-`scripts/`에는 설치 스크립트가 있다. `apply-to-*.sh`는 이 레포의 소스 변형을 사용자 홈의 실제 에이전트 환경으로 배포하고, `setup-ctx7.sh`는 반대로 외부 생성물을 레포 소스에 반영한다. harness 소유 설치 대상은 기존 내용을 비운 뒤 다시 채우는 방식이라, 홈 디렉토리에서 직접 수정한 스킬·훅은 다음 실행 때 소스 기준으로 덮어써진다.
-
-하네스가 더 이상 배포하지 않는 스킬·에이전트·런타임 스크립트는 `scripts/install-shared.sh`의 `RETIRED_SKILLS` · `RETIRED_AGENTS` · `RETIRED_SCRIPTS`에 나열되어 있다. 설치 스크립트가 모든 설치 대상에서 그 이름들을 지우므로, 업그레이드한 머신에서는 더 이상 로드되지 않는다. 해당 디렉토리의 다른 파일은 건드리지 않는다.
-
-### apply-to.sh
-
-에이전트 이름을 인자로 받아 해당 설치 스크립트만 순차 실행하는 공통 진입점이다. 플랫폼별 설치 전에 harness 소유·은퇴 이름을 `~/.agents/skills`에서 지운 뒤 `skills/<name>/`을 한 번만 복사하고 (호스트 공용), `~/.agents/scripts`에서 은퇴한 스크립트를 지운다. 이어서 `EXTERNAL_SKILLS`(`scripts/install-shared.sh`)의 외부 스킬을 `npx skills add <source> --skill <name> -g -a universal -y`로 설치한다(네트워크 필요). `apply-to-claude.sh`가 하네스 스킬처럼 `~/.claude/skills`에서 심링크한다.
-
-```bash
-scripts/apply-to.sh claude
-scripts/apply-to.sh claude cursor
-scripts/apply-to.sh claude codex cursor grok
+```
+/setup-harness
+/setup-harness codex T2 gpt-6.2-sol high
 ```
 
-허용 인자: `claude` · `codex` · `cursor` · `grok` (대소문자 무시, 중복 제거). 구 이름 `personal`/`work`는 거부하고 `claude`/`codex`로 안내한다.
+페르소나가 어떤 모델로 도는지 보거나 tier 하나를 통째로 새 모델로 옮길 때 쓴다. 인자 없이 부르면 호스트마다 표 하나(에이전트, tier, 모델, effort)를 보여준다. 호스트, tier, 모델, effort를 주면 그 tier의 모든 페르소나에서 두 필드를 고치고 그 호스트를 다시 설치한다. 빠진 값은 묻고, 호스트 ID로 옮길 수 없는 모델 이름도 묻는다. ID가 틀리면 오류 없이 다른 모델로 대체될 수 있어서다. Codex는 `ultra`를 거부하고 Grok Build에는 `max`가 없다. 변경은 하네스 체크아웃에 커밋되지 않은 채 남으니 직접 커밋하거나 커밋해 달라고 한다.
 
-### apply-to-claude.sh
+#### `/create-verification-skill`
 
-Claude Code 설치 스크립트다.
+```
+/create-verification-skill
+```
 
-- Claude Code: `instructions/AGENTS.md`를 `~/.claude/CLAUDE.md`로 복사하고, `~/.claude/skills/<name>` 스킬 단위 심링크를 `~/.agents/skills`로 다시 건다(은퇴한 이름은 링크가 제거된다). `~/.claude/agents`에서 은퇴한 harness 에이전트를 지우고, `~/.claude/hooks`는 `hooks/claude/hooks/`로 다시 채운다.
-- Claude Code 설정: `hooks/claude/settings.json`의 `hooks` 블록을 `~/.claude/settings.json`에 `jq`로 머지한다. 사용자의 다른 설정(`permissions`/`model`/`env` 등)은 보존되며, 대상 파일이 없으면 통째로 생성한다 (jq 필요).
-- 마지막에 항목별 설치 상태 요약을 출력한다.
+프로젝트마다 한 번, 그 프로젝트 안에서 실행한다. 레포를 읽어 사용자 표면, 앱 실행법, 스크립트로 조작하는 법, 남길 수 있는 증거를 알아내고, 파일로 알 수 없는 것만 묻는다. `.agents/skills/verify-<app>/`를 만들고 `.claude/skills/`와 `.grok/skills/`에 링크를 건 뒤, 한 번 끝까지 증명하고 `chore:` 접두사로 커밋한다. work 레포는 다른 커밋처럼 브랜치에 Jira 키가 필요하다. 그 뒤로는 `dev-mode`가 사용자 표면 변경을 증명할 때 이 스킬을 구동하고, `plan-dev`는 인수 증거를 이 스킬의 레시피로 쓴다.
 
-### apply-to-codex.sh
+#### `/maintain-verification-skill`
 
-Codex 설치 스크립트다.
+```
+/maintain-verification-skill
+```
 
-- `instructions/AGENTS.md`를 `~/.codex/AGENTS.md`로 복사한다.
-- `~/.codex/skills`에서 harness·은퇴 스킬 이름을, `~/.codex/agents/`에서 은퇴한 harness 에이전트를 제거한다.
-- `~/.codex/hooks/`를 비운 뒤 `hooks/codex/hooks/*`를 복사하고, `hooks/codex/hooks.json`을 `~/.codex/hooks.json`으로 복사한다.
-- 마지막에 항목별 설치 상태 요약을 출력한다.
+UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature map의 모든 기능을 소스에서 읽고, 모든 기능을 한 번씩 실제로 구동한 뒤, clean(브랜치도 커밋도 없음)이나 자기 브랜치의 커밋 하나로 끝난다. 구동하지 못한 기능과 찾은 제품 버그는 보고만 하고 몰래 고치지 않는다.
 
-### apply-to-cursor.sh
+#### `/mutation-test`
 
-Cursor 설치 스크립트다.
+```
+/mutation-test
+/mutation-test 최근 커밋
+```
 
-- `instructions/AGENTS.md`를 `~/.cursor/AGENTS.md`로 복사한다. **Cursor는 이 파일을 읽지 않는다** — `session-context.sh`가 읽어서 `additional_context`로 주입한다. Cursor에 사용자 전역 지침 파일이 없고 User Rules는 설치 스크립트가 쓸 수 없는 UI 상태이기 때문이다.
-- `~/.cursor/skills`에서 harness·은퇴 스킬 이름을, `~/.cursor/agents`에서 은퇴한 harness 에이전트를 제거한다. `~/.cursor/hooks`는 `hooks/cursor/hooks/`로 다시 채운다.
-- `hooks/cursor/hooks.json`을 `~/.cursor/hooks.json`으로 **머지가 아니라 교체**한다. Claude의 `settings.json`은 다른 설정과 파일을 공유하지만 Cursor의 `hooks.json`은 훅 전용이다.
-- 마지막에 설치 요약과 함께, 스크립트가 대신할 수 없는 1회성 수동 단계(`~/.claude` 호환 경로 끄기)를 안내한다.
+테스트가 깨진 구현을 알아챌지 확인하고 싶을 때 쓴다. 범위는 `test-dev`와 같은 말로 정한다. 프로젝트의 `Makefile`이나 `package.json`에 뮤테이션 명령(예: `make test-mutation`)이 있어야 하고, 없으면 언어에 맞는 도구를 알려주고 추가할지 묻는다. 테스트 코드만 쓰고, 효율 80% 이상을 목표로 하며, 살아남은 뮤테이션은 이유와 함께 보고한다. 코드가 틀렸다는 걸 보여준 테스트는 `TEST-NNN` 결함으로 돌아오고, `/fix-dev`로 넘기면 된다.
 
-### apply-to-grok.sh
+#### `/correct`
 
-Grok Build 전용 변형 설치 스크립트다(Claude/Cursor compat 경로를 쓰지 않는다).
+```
+/correct
+/correct 에이전트가 계속 handler에서 db 패키지를 직접 import 해
+```
 
-- `instructions/AGENTS.md`를 **`~/.grok/rules/AGENTS.md`**로 복사한다(SessionStart 주입이 아니라 네이티브 rules 로드).
-- `~/.grok/skills`에서 harness·은퇴 스킬 이름을, `~/.grok/agents/`에서 은퇴한 harness 에이전트를 제거한다.
-- 훅 스크립트를 `~/.grok/hooks/`에 두고, `hooks/grok/hooks.json`을 **`~/.grok/hooks/harness.json`**으로 복사한다(Grok은 `~/.grok/hooks/*.json`을 머지).
-- 종료 시 **`[compat.claude]`·`[compat.cursor]` 끄기**를 안내한다.
+같은 종류의 실수를 두 번 고쳤을 때 실행한다. 실수를 직접 말해도 되고, 맡기면 스스로 찾는다. 최근 커밋과 revert, PR이나 MR 코멘트, 지침 파일에 학습된 컨벤션, run 디렉터리를 읽는다. 실수 종류마다 통하는 가장 높은 수준에서 고친다. 순서는 아키텍처, 타입, 고칠 방법을 오류 메시지에 담은 린트, 테스트이고, 지침 파일 규칙이 마지막이다. 고칠 때마다 커밋 하나이고, 기본 브랜치에서 시작했으면 자기 브랜치를 만든다. 새 검사는 실제 실수를 만든 커밋에서 돌려 실패해야 하고, `lint`나 `test` 타깃에 연결되어 이후 모든 실행이 지키게 된다. 규칙의 예외는 사용자 승인이 필요하다. 같은 교정이 반복되면 `dev-mode`, `learn-from-manual-edits`, `reflect`가 이 스킬을 안내한다.
 
-### apply-to-all.sh
+#### `/reflect`
 
-`apply-to.sh claude codex cursor grok`를 호출해 네 에이전트 설치를 순서대로 실행하는 래퍼다. 어디서 실행해도 된다(스크립트가 자체 경로 기준으로 해석한다).
+```
+/reflect
+```
 
-### setup-ctx7.sh
+에이전트를 교정했거나 에이전트가 뭔가를 직접 알아내야 했던 세션 끝에 실행한다. 세션과 run 디렉터리를 읽고 발견을 세 목록으로 내놓는다. Accepted(수정 내용과 대상 파일), Rejected(이유), Backlog(검사로 강제할 수 있는 것, `/correct` 후보)다. 승인 전에는 아무것도 고치지 않는다. 승인하면 설치된 사본이 아니라 하네스 원본을 고친다. `~/.agents/harness-source`에 기록된 체크아웃의 `reflect/<date>` 브랜치에서 고치고, 커밋만 하고 푸시는 하지 않는다. 반영하려면 그 뒤에 `scripts/apply-to.sh`를 돌린다.
 
-Context7이 배포하는 context7 지침 블록을 최신 버전으로 재생성해 레포 소스에 반영한다. 설치 환경(`~/.claude` 등)이 아니라 레포 안의 소스를 갱신하는 스크립트이며, 갱신 결과는 이후 `apply-to-*.sh` 실행 시 배포된다 (`ctx7` CLI 필요).
+#### `/unslop`
 
-- `ctx7 upgrade`로 CLI 업데이트 여부를 먼저 확인한다 (업데이트가 있으면 안내만 출력하고 자동 설치하지는 않는다).
-- 임시 디렉토리에서 `ctx7 setup --cli --claude -y -p`를 실행해 context7 룰을 생성한다. `ctx7`은 `find-docs` 스킬도 함께 내놓지만 이 harness는 그것을 벤더링하지 않는다 — 같은 지침이 `instructions/AGENTS.md`의 context7 블록에 이미 들어 있어, 스킬까지 설치하면 네 플랫폼 모두에서 스킬 목록 예산만 중복으로 소모한다.
-- 생성물의 `npx ctx7@latest` 호출을 전역 설치된 `ctx7` 명령으로 치환한다.
-- `ctx7`이 내보내는 `## Steps` 헤딩을 `### Context7 Steps`로 강등한다. AGENTS.md에 붙으면 H2가 `## Key Principles` 등과 동급 최상위 섹션이 되어 ctx7 전용 단계로 읽히지 않기 때문이다.
-- `instructions/AGENTS.md`의 `<!-- context7 -->` 블록을 Claude 룰 내용으로 교체한다 (네 플랫폼이 공유하는 지침 파일이므로 플랫폼 중립적인 Claude 룰을 쓴다).
+```
+/unslop
+<글을 붙여 넣거나 파일을 지정>
+```
+
+기계가 쓴 티가 나는 글(초안, 설명문, 문서)에 쓴다. 영어나 한국어를 규칙 목록에 맞춰 고쳐 쓰고, 뜻과 말투는 유지한다. 반말은 반말로 남는다. 코드, 명령, 고정된 형식은 건드리지 않는다. `commit-code`, `dev-mode`, `figure-it-out`, `reflect`는 이미 이 규칙으로 쓴다.
+
+#### `/figure-it-out`
+
+```
+/figure-it-out 모든 서비스를 v1 클라이언트에서 v2로 옮겨줘. client/v1 import가 하나도 없고 e2e가 통과하면 완료.
+```
+
+플랜 하나로 설명이 안 되는 일에 쓴다. 마이그레이션, 여러 부분에 걸친 변경, 자리를 비운 사이 돌리고 나중에 검토할 긴 작업이 그렇다. `dev-mode`도 이런 일을 여기로 보낸다. 확인 가능한 완료 정의, 범위, 단위별 엄격도를 `WORKFLOW.md`에 쓰고, 그 설계를 알린 뒤 기다리지 않고 진행한다. 각 단위는 `plan-dev`, 단위별 모드의 `dev-loop`, 자체 확인, 커밋 순으로 돈다. 모든 결정은 `TRAIL.md`에 남는다. `dev-mode`와 같은 경우에만 멈추고, 멈춘 작업은 `/dev-mode`의 Session pickup으로 이어간다.
+
+### 평범한 말로 로드되는 스킬
+
+이 스킬들은 슬래시 명령 없이 말이 맞으면 로드된다.
+
+| 이렇게 말하면 | 스킬 | 하는 일 |
+| --- | --- | --- |
+| "내가 네 코드 손으로 고쳤어" | `learn-from-manual-edits` | 사용자 수정과 에이전트 수정을 가르고, 일반화되는 것만 프로젝트 `CLAUDE.md`나 `AGENTS.md`에 컨벤션으로 기록한다. 누구 수정인지 모르는 hunk는 묻는다. 이미 있던 규칙이 또 깨졌으면 `/correct`를 안내한다 |
+| "새 프로젝트 시작하고 싶어" | `spec-creator` | 단계별 요구사항 인터뷰로 한국어 `SPEC.md`를 만든다 |
+| "SPEC.md로 레포 셋업해줘" | `setup-initial-repo` | 에이전트 지침 파일, `Makefile`이나 `package.json` 타깃, `.gitignore`, 레포 설정과 git identity, 원격(personal 레포는 `gh`로 private 레포 생성)을 만든다. 파일 덮어쓰기, 원격 생성, 첫 커밋 전에 확인한다 |
+| "이 대화 노트로 정리해줘" | `chat-summary` | 볼트의 기존 카테고리와 태그를 재사용하는 Obsidian 노트 하나를 만든다. 남길 게 없는 대화면 노트를 만들지 않는다 |
+| "지난 1시간 payments 서비스 에러 찾아줘" | `loki-log-search` | 그 시간 범위를 `gcx`로 Loki에서 검색하고 찾은 걸 정리한다 |
+
+## 하네스 구성
+
+### 스킬
+
+| 묶음 | 스킬 |
+| --- | --- |
+| 라우터 | `dev-mode`(playbook은 `skills/dev-mode/playbooks/`, 에이전트 계약은 `worker.md`) |
+| 개발 단계 | `plan-dev`, `dev-loop`, `implement-dev`, `test-dev`, `fix-dev`, `review-code`, `commit-code` |
+| 워크플로와 유지보수 | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
+| 단계가 읽는 규칙 | `go-best-practices`, `typescript-best-practices`, `library-docs` |
+| 사용자 전용 도구 | `setup-harness`, `mutation-test` |
+| 프로젝트와 노트 | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search` |
+| 원칙 | `principle-*` 스킬 22개 |
+
+**원칙.** 여섯 개는 모든 변경에 적용된다. `simplicity-first`, `surgical-changes`, `prove-it-works`, `fix-root-causes`, `fresh-eyes-judge`, `never-block-on-the-human`. 나머지는 해당 상황이 생길 때 적용된다. `foundational-thinking`, `model-the-domain`, `type-system-discipline`, `boundary-discipline`, `redesign-from-first-principles`, `subtract-before-you-add`, `migrate-callers-then-delete-legacy-apis`, `minimize-reader-load`, `sequence-verifiable-units`, `separate-before-serializing-shared-state`, `test-behavior-not-implementation`, `attack-the-premise`, `explain-the-number`, `encode-lessons-in-structure`, `guard-the-context-window`, `exhaust-the-design-space`. `dev-mode`가 상황별로 원칙을 연결하고, 전역 지침에는 앞의 두 개 요약만 있다.
+
+**언어 규칙.** 변경이 건드리는 언어마다 단계 스킬과 maintainability 리뷰어가 `go-best-practices`나 `typescript-best-practices`를 읽는다. 프로젝트 자체의 `AGENTS.md` / `CLAUDE.md`와 주변 코드가 다르게 정해 두었으면 그쪽이 이긴다.
+
+**라이브러리 문서.** 외부 라이브러리에 기대는 답이나 변경은 전역 지침이 `library-docs`로 보내고, `dev-mode`, `plan-dev`, `implement-dev`, 모든 에이전트 브리프도 이 스킬을 이름으로 부른다. 그래서 자동 로딩을 기다리지 않는다. 스킬은 프로젝트가 고정한 버전을 먼저 확인하고, 세션의 Context7 커넥터, 없으면 `npx ctx7`, 둘 다 안 되면 공식 문서나 모듈 캐시의 소스를 본다.
+
+**프로젝트 검증 스킬.** 프로젝트에 `verify-<app>` 스킬이 있으면, 플랜은 사용자 표면 결과를 그 스킬로 증명하도록 쓰이고, implementer는 루프 안에서 그걸 직접 구동하며, tester는 feature map을 읽어 e2e 케이스를 고르고, Feature, Bug fix, Refactoring, Investigation은 실행 중인 앱을 그걸로 확인한다.
+
+### 페르소나와 tier
+
+| Tier | 페르소나 | 의미 |
+| --- | --- | --- |
+| T1 판단 | `architect`, `security-reviewer`, `reliability-reviewer` | 되돌리기 비싸고 기계로 검증할 수 없는 결정 |
+| T2 실행 | `implementer`, `tester`, `maintainability-reviewer`, `senior-generalist-reviewer` | 명세가 있고 결과를 기계로 확인할 수 있는 일 |
+
+한 호스트에서 같은 tier의 페르소나는 모두 같은 모델과 effort로 돈다. 핀 값은 페르소나 파일에만 있고, `/setup-harness`로 보거나 바꾼다. `architect`는 플랜을 다듬고, Design 후보를 내고, 구현 중 갈림길을 정한다. `implementer`는 만들고 고치며, `tester`는 테스트만 쓰고, 리뷰어 넷은 각자 리뷰 축 하나를 맡는다.
+
+`CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다.
+
+### Hook
+
+| Hook | 시점 | 하는 일 |
+| --- | --- | --- |
+| `session-context.sh` | 세션 시작 | 레포에 기록된 설정을 주입하고, 없으면 사용자에게 물으라고 알린다 |
+| `enforce-rg.sh` | 셸 명령 전 | 재귀 `grep`을 막고 `rg`를 쓰게 한다 |
+| `enforce-fd.sh` | 셸 명령 전 | `find`를 막고 `fd`를 쓰게 한다 |
+| `auto-format.sh` | 파일 편집 후 | 프로젝트의 `fmt` 또는 `format` 타깃을 실행한다 |
+
+### 런타임 스크립트
+
+`~/.agents/scripts/`에 설치되고, 새로 뜬 에이전트가 같은 사실을 매번 다시 알아내지 않도록 스킬이 호출한다.
+
+| 스크립트 | 반환 |
+| --- | --- |
+| `detect-commands.sh` | `Makefile`이나 `package.json`의 lint, format, test, build, mutation, e2e 명령(JSON) |
+| `resolve-scope.sh` | git 범위의 diff range, 바뀐 파일, 언어(JSON) |
+| `repo-config.sh` | 위 레포 설정의 `get` / `set` |
+
+## 하네스 고치기
+
+```
+personal-harness/
+├── skills/        # 공유 스킬, 스킬마다 폴더 하나
+├── agents/        # 페르소나: claude/*.md · codex/*.toml · grok/*.md
+├── hooks/         # 호스트별 hook 설정과 스크립트
+├── instructions/  # 전역 지침(AGENTS.md)
+└── scripts/       # 설치 스크립트, setup-ctx7.sh, runtime/
+```
+
+- **스킬.** 프론트매터에는 `name`, `description`만 두고, 자동 로딩에서 숨길 스킬이면 `disable-model-invocation: true`와 Codex용 `agents/openai.yaml`(`policy.allow_implicit_invocation: false`)을 함께 둔다. 둘이 어긋나면 설치 스크립트가 멈춘다. 본문은 영어로 쓰고 호스트 도구 이름을 넣지 않는다. 새 스킬은 `scripts/install-shared.sh`의 `HARNESS_SKILLS`에 추가한다.
+- **페르소나와 hook.** Claude 변형을 먼저 고치고, 같은 변경을 Codex와 Grok Build 형식으로 옮긴다. 무엇이 다른지는 [agents/AGENTS.md](agents/AGENTS.md)에 있다. 모델 핀은 `/setup-harness`로 바꾼다.
+- **Context7 CLI 참조.** `scripts/setup-ctx7.sh`가 `npx`로 최신 `ctx7`을 받아 `skills/library-docs/references/ctx7-cli.md`를 다시 만든다. 실행 후 다시 설치한다.
+- **무엇을 고쳤든** 쓰는 호스트에 대해 `scripts/apply-to.sh`를 다시 돌린다.
