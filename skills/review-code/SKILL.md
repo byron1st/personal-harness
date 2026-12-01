@@ -95,7 +95,7 @@ When at least one non-waived `[CRITICAL]` / `[HIGH]` finding remains after aggre
    - **Accept** — only with one of these bases, written into the AR entry:
      - `disproven` — the check in step 2 shows the claimed failure cannot happen; cite the run or the code path.
      - `pre-existing` — the base branch already behaves this way and the change neither copies it nor newly reaches it.
-     - `out-of-scope` — fixing it needs a direction change the plan forbids (goal, approach, `## Key decisions`, `## Non-goals`). The fix becomes a reported follow-up.
+     - `out-of-scope` — fixing it needs a direction change the plan forbids (goal, approach, `## Spec`, `## Key decisions`, `## Non-goals`). The fix becomes a reported follow-up.
    - A `[CRITICAL]` finding on authn/authz, secrets, or data loss is never Accepted on `out-of-scope`. If it cannot be fixed inside the plan's direction, stop and report it as a dead end.
 4. **State the classification in the final output**: the Fix list, and the Accept list with each AR id and basis. Every Accept the caller made appears in the final report of whatever run this review is part of.
 5. **Record an AR entry for each Accept** per "Accepted Review Exceptions registry" below.

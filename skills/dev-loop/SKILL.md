@@ -104,7 +104,7 @@ The loop does not stop to ask (`principle-never-block-on-the-human`). Every reve
 
 The loop stops before the predicate holds only for these, and each one is a report, not a question:
 
-- **BLOCKED_DIRECTION** — the right move contradicts the plan's goal, approach, `## Key decisions`, or `## Non-goals`. That is the user's call.
+- **BLOCKED_DIRECTION** — the right move contradicts the plan's goal, approach, `## Spec`, `## Key decisions`, or `## Non-goals`. That is the user's call.
 - **ESCALATED** — a dead end: budget exhausted, no progress across two rounds, `failed` twice, or an unfixable `[CRITICAL]` above.
 - **Authority** — the next step is destructive or externally visible per the plan's `## Authority Boundaries` (deleting data, a push to a shared branch, a deploy, a message to someone outside the run).
 
@@ -112,7 +112,7 @@ Report the state, the reason, what was tried, and the LOOP file link, then stop.
 
 ## Prohibitions
 
-The loop never commits, pushes, or opens a PR/MR; never weakens a test; never auto-fixes `[NORMAL]` / `[LOW]` findings; and never changes plan direction — goal, approach, `## Key decisions`, `## Non-goals` — which requires `plan-dev` re-entry.
+The loop never commits, pushes, or opens a PR/MR; never weakens a test; never auto-fixes `[NORMAL]` / `[LOW]` findings; and never changes plan direction — goal, approach, `## Spec`, `## Key decisions`, `## Non-goals` — which requires `plan-dev` re-entry.
 
 ## Hooks
 

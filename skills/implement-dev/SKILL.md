@@ -29,7 +29,8 @@ The plan locks *what* and *why*; the *how* is yours to resolve against the runni
 | Research links | Exploration already done. **Read each one before the TODO it names** — you are cold, and the planning session already mapped this code |
 | `## TODOs` | The work items. Each carries `(AC-N)`, a `(mechanical)` / `(design-bearing)` tag, and sometimes `(→ research: …)` |
 | `## Non-goals` · `## Key decisions` | What not to touch, and which approach was chosen over what. Violating either is a direction-level conflict |
-| `## Acceptance Contract` | The AC rows final verification must evidence |
+| `## Spec` | What the change must do and keep, seen from outside. Implement to every row. A row you cannot meet inside the plan's approach is a direction-level conflict. Only the rows an AC proves need evidence from you; `spec-reviewer` judges the rest by reading the diff |
+| `## Acceptance Contract` | The AC rows final verification must evidence, each naming the Spec rows it proves |
 | `## Authority Boundaries` | Discretion, must-ask items, stop conditions, loop budget. A must-ask item is a direction-level conflict |
 
 Adopt whatever other sections the plan carries; do not invent missing ones.
@@ -43,7 +44,7 @@ Each TODO's behavior should end up pinned by a test, named per TODO in the repor
 ### Deviations — resolve details, escalate direction
 
 - **Detail-level** — a helper, signature, edge case, or local naming choice the plan did not spell out: the *how* of a TODO whose *what* is unchanged. Resolve it yourself and record it on that TODO's `편차` line. This is the discretion the coarse plan deliberately left you.
-- **Direction-level** — the change contradicts the plan's goal, approach, `## Key decisions`, or `## Non-goals`, or the plan's premise turns out unworkable: the *what* is wrong. **Stop before writing code for it** — changing direction silently voids the review the user gave the plan. Loop: mark that TODO `blocked`, set `## Stage Status: blocked`, lay the conflict and choices out in `## Decision Needed`, and leave other TODOs alone. Standalone: ask the user, then resume.
+- **Direction-level** — the change contradicts the plan's goal, approach, `## Spec`, `## Key decisions`, or `## Non-goals`, or the plan's premise turns out unworkable: the *what* is wrong. **Stop before writing code for it** — changing direction silently voids the review the user gave the plan. Loop: mark that TODO `blocked`, set `## Stage Status: blocked`, lay the conflict and choices out in `## Decision Needed`, and leave other TODOs alone. Standalone: ask the user, then resume.
 - **Consultable** — both candidate approaches fit the plan, the plan is silent on which, and the wrong one is expensive to reverse (a persisted shape, a public signature, a concurrency model). **Only on a `(design-bearing)` TODO**, and only in the loop: return `## Stage Status: needs-design-decision` with the fork brief under `## Design Decision Needed` so the *caller* starts `architect` and resumes you with the decision; record it on the TODO's `편차` line. Standalone asks the user instead.
   - The tag is the only gate, and there is no cap on consultant calls — so `(mechanical)` TODOs never consult. A TODO carrying no difficulty tag counts as `(mechanical)`.
   - A consultant cannot authorize a direction change. If the answer would contradict the plan, the item was direction-level all along: escalate instead.
