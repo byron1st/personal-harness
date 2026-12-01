@@ -11,6 +11,7 @@ HARNESS_SKILLS=(
   dev-loop
   figure-it-out
   fix-dev
+  go-best-practices
   dev-mode
   implement-dev
   learn-from-manual-edits
@@ -46,6 +47,7 @@ HARNESS_SKILLS=(
   setup-initial-repo
   spec-creator
   test-dev
+  typescript-best-practices
   unslop
 )
 

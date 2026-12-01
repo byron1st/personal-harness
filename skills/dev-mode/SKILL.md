@@ -35,6 +35,8 @@ Each principle is a skill, `principle-<name>`, at `$HOME/.agents/skills/principl
 
 **Always on:** `principle-simplicity-first` and `principle-surgical-changes` (summarized in the global instructions), `principle-prove-it-works`, `principle-fix-root-causes`, `principle-fresh-eyes-judge`, and `principle-never-block-on-the-human`, whose run-level policy is Autonomy below.
 
+**Language rules:** for each language a change touches, steps and briefs name its rules skill (`go-best-practices` for Go, `typescript-best-practices` for TypeScript). They sit below the project's own `AGENTS.md` / `CLAUDE.md` and above general habit.
+
 **When the situation comes up:**
 
 | Situation | Principle |

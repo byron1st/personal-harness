@@ -46,7 +46,7 @@ The persona has no access to the caller's conversation, so the brief must be sel
 - **Plan context** — absolute path to the plan (`PLAN.md`, or `STEP-N/PLAN.md` for a multi-steps step), else `none`.
 - **Implementation Report path** — absolute path of the `IMPL.md` this fix amends, beside the plan in its run directory. For a multi-steps step, the per-step `STEP-N/IMPL.md`, which sits closer to the change set than any summary. `none` if there is none, and the executor then skips the report update rather than creating a file.
 - **Verification candidates** — known reproduction/targeted commands, else from `$HOME/.agents/scripts/detect-commands.sh` plus anything only named in `AGENTS.md` / `CLAUDE.md` / `README.md` prose. `none` if unavailable.
-- **Project conventions** — a directive to read `AGENTS.md` / `CLAUDE.md` before editing.
+- **Project conventions** — a directive to read `AGENTS.md` / `CLAUDE.md` before editing, and the rules skill for the language of the defect's files (`go-best-practices` for Go, `typescript-best-practices` for TypeScript).
 
 After a loop executor returns, the caller does **not** re-read the changed files "just to be sure" — that defeats isolating the fix in a persona. Present the executor's summary roughly verbatim: root cause, files changed, verification outcomes, notes. Translate to Korean if it returned English, keeping paths, commands, and identifiers as-is. Do not embellish with details it did not provide.
 

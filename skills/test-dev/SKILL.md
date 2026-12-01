@@ -25,7 +25,7 @@ Not writable, even when a newly added test fails because of it: application sour
 
 Two more rules survive from the same instinct: add tests against the **public/exported surface** (internal helpers get exercised through it), and **never relax an existing test** — a gap is closed by a new assertion, not a looser old one.
 
-Repository `AGENTS.md` / `CLAUDE.md` constraints — coverage policy, mock policy, allowed dependencies, layout — override anything in this skill.
+Repository `AGENTS.md` / `CLAUDE.md` constraints — coverage policy, mock policy, allowed dependencies, layout — override anything in this skill. For each language in scope (`resolve-scope.sh` lists them), read its rules skill at `$HOME/.agents/skills/<name>/SKILL.md` (`go-best-practices` for Go, `typescript-best-practices` for TypeScript); its test-layout and assertion rules apply to the tests you write.
 
 ## Determine scope
 
