@@ -10,7 +10,7 @@ Per-stage conversion rules are defined in `docs/sync-harness/` (`SYNC_TO_CODEX.m
 
 ## Development
 
-`/hwi-mode` is the front door. It restates the goal, routes the task to a playbook (Feature, Bug fix, Investigation) under `skills/hwi-mode/playbooks/`, and runs the skills below as the steps need them. Reversible work proceeds without asking: triage, fix rounds, retries, in-session fallbacks, and local commits on a non-default branch. It stops only for a direction change, a destructive or externally visible action, or a dead end, and every decision it made for the user is listed in its final reply. The two flows below are what the Feature playbook runs, and they still work when called directly.
+`/hwi-mode` is the front door. It restates the goal, routes the task to a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup) under `skills/hwi-mode/playbooks/`, and runs the skills below as the steps need them. Reversible work proceeds without asking: triage, fix rounds, retries, in-session fallbacks, and local commits on a non-default branch. It stops only for a direction change, a destructive or externally visible action, or a dead end, and every decision it made for the user is listed in its final reply. The two flows below are what the Feature playbook runs, and they still work when called directly.
 
 Every agent a skill starts, persona or helper, gets `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.` as the first line of its brief. Personas cannot load `hwi-mode`, so that line is how the operator rules (no questions, reversible choices recorded, no commits) reach them.
 
@@ -56,7 +56,7 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 
 | Skill | Description | Execution | Artifacts |
 | --- | --- | --- | --- |
-| `hwi-mode` | Router: restates the goal, picks a playbook (Feature, Bug fix, Investigation), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user | Main session | Whatever the playbook produces · `worker.md` for every agent brief |
+| `hwi-mode` | Router: restates the goal, picks a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user | Main session | Whatever the playbook produces · `worker.md` for every agent brief |
 | `plan-dev` | Drafts an implementation plan via Plan-mode interview, or autonomously (no approval wait, assumptions recorded as `[ASSUMED]`) when `hwi-mode` calls it; locks `Acceptance Contract` / `Authority Boundaries`; splits into multi-step when needed | Main session (conditionally delegates to `architect`) | `PLAN.md` · `research/` in the run directory |
 | `implement-dev` | Executes the approved plan and collects per-AC evidence; returns `blocked` on direction conflicts; returns `needs-design-decision` on `(design-bearing)` TODOs | Loop starts `implementer`; standalone runs in-place | Code + `IMPL.md` in the run directory |
 | `fix-dev` | Fixes one reviewed defect at a time (root cause → fix → verify); never commits | Loop or playbook starts a fresh `implementer` per finding; standalone runs in-place | `## Fix` entries appended to the IMPL report |
@@ -64,6 +64,17 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 | `review-code` | Caller starts reviewer personas in parallel (4 by default, or a caller-named subset) and aggregates findings; reviewers report everything with a `Confidence` tag and **this skill filters**; the caller triages HIGH/CRITICAL itself (Fix by default; Accept only with an evidenced basis), accepted items recorded as AR and waived in later reviews | Loop or standalone is the caller | Findings, `Accepted Review Exceptions` |
 | `dev-loop` | Thin controller repeating implement→test→[review]→fix until termination predicates hold; stops at READY_TO_COMMIT. Modes: `light` (default, 2 axes, no mutation), `full` (4 axes + mutation), `noreview` (no review, no mutation). Starts each stage's persona. Triages findings itself; never commits | Main session | `LOOP.md` in the run directory (append-only) |
 | `commit-code` | Creates a commit; runs a read-only documentation-drift check afterward. Opens a PR (`gh`, personal) or MR (`glab`, work) only when the prompt asks (`request-merge` is a routing alias). Dirty tree + PR request: commit first | Main session | Commit · (optional) PR/MR |
+
+**Workflow and upkeep:**
+
+| Skill | Description | Wired into | Artifacts |
+| --- | --- | --- | --- |
+| `figure-it-out` | Designs an auditable workflow when no playbook fits: a falsifiable definition of done, rigor per unit (`dev-loop` mode, equivalence harness, `architect` for one-way doors), each unit run as a hypothesis, and a decision trail | `hwi-mode` routes work whose shape one plan cannot describe | `WORKFLOW.md` · `TRAIL.md` in the run directory |
+| `create-verification-skill` | Generates a project-local `verify-<app>` skill (launch, doctor, drive, evidence, cleanup, feature map) and proves it end to end once | `hwi-mode` Prove it works, Feature step 5, Bug fix repro and verify · named by `setup-initial-repo` | `.agents/skills/verify-<app>/` + `.claude/skills` and `.grok/skills` links |
+| `maintain-verification-skill` | Keeps the verify skill and its feature map honest: source wave of read-only helpers per feature, one live pass over every feature, at most one commit of proven corrections | Periodic; the Feature playbook updates a feature file when a change alters its surface | Commit (or none) |
+| `unslop` | Cuts AI tells from English and Korean prose | `commit-code` bodies and PR/MR descriptions · `hwi-mode` replies and briefs · `figure-it-out` trail · `reflect` lists | None |
+| `correct` | Makes a repeated mistake class impossible: architecture, then types, then a lint whose error names the fix, then a test, docs last; proves each check fails on a real past mistake | `hwi-mode` on a repeated correction · `learn-from-manual-edits` on a repeated convention · `figure-it-out` Phase E · `reflect` Backlog | Commits · `## Enforced Rules` table in the instruction file |
+| `reflect` | Mines the session (and its run directory) for durable learnings, routes each to a harness skill, agent, or the verify skill, and edits the harness source after approval | User-invoked; finds the checkout through `~/.agents/harness-source` | Commit on a `reflect/<date>` branch in the harness repo |
 
 ### Custom Agents
 

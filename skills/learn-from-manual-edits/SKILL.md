@@ -33,7 +33,7 @@ Several small edits sharing one theme merge into a single rule, not three entrie
 
 ## 3. Record
 
-Maintain a dedicated section in the project root instruction file — `CLAUDE.md` when it exists, else `AGENTS.md`; if neither exists, create `CLAUDE.md` and append.
+Maintain a dedicated section in the project root instruction file — `CLAUDE.md` when it exists, else `AGENTS.md`; if neither exists, create `CLAUDE.md` and append. When `CLAUDE.md` only imports `AGENTS.md` (`@AGENTS.md`), write to `AGENTS.md` so every host reads the rule. The `correct` skill uses the same file.
 
 ```markdown
 ## Conventions Learned from Manual Edits
@@ -49,6 +49,7 @@ Maintain a dedicated section in the project root instruction file — `CLAUDE.md
 
 - **One bullet per rule**: an imperative sentence, optionally a compact `before → after`, and the date observed. Grouped under `### Style` / `### Architecture` / `### Naming` / `### Errors` / `### Testing` / `### Other`, creating a heading only when first needed.
 - **Read the section before writing.** An equivalent rule already there is refined and re-dated, never duplicated. A new observation that *contradicts* an existing rule replaces it — the newest preference wins.
+- **A rule that was already there is a repeat.** The prose did not stop the mistake, so say so in the report and name the `correct` skill, which moves the rule up to a type, a lint, or a test. A rule that `correct` already moved into its `## Enforced Rules` table is not duplicated here.
 - **Rules stay project-general.** No file paths or symbol names in the rule itself, though examples may use them. A rule that only makes sense for one file failed step 2.
 - Touch nothing else in the file.
 

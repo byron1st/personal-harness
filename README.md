@@ -14,7 +14,7 @@ The everyday flow is **`/hwi-mode` + a goal and a done check**.
 /hwi-mode the csv export drops its last row. repro first, then fix. done means the 60k-row fixture exports every row.
 ```
 
-`hwi-mode` restates the goal, picks a playbook (Feature, Bug fix, Investigation), and runs the skills below as the steps need them. It decides reversible things itself — triage, fix rounds, retries, local commits on a non-default branch — and stops only for a direction change, a destructive or externally visible action, or a dead end. Its final reply ends with **Decisions made for you**, the record that replaces asking first. Push, PR, and MR happen only when the request asks.
+`hwi-mode` restates the goal, picks a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup), and runs the skills below as the steps need them. It decides reversible things itself — triage, fix rounds, retries, local commits on a non-default branch — and stops only for a direction change, a destructive or externally visible action, or a dead end. Its final reply ends with **Decisions made for you**, the record that replaces asking first. Push, PR, and MR happen only when the request asks.
 
 The Feature playbook runs this chain, which still works when called directly:
 
@@ -184,7 +184,7 @@ Each skill lives once under `skills/<name>/` and installs to `~/.agents/skills`.
 
 | Skill | Description | Execution | Artifacts |
 | --- | --- | --- | --- |
-| `hwi-mode` | Router: restates the goal, picks a playbook (Feature, Bug fix, Investigation), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user. Ships `worker.md`, the first line of every agent brief | Main session | Whatever the playbook produces |
+| `hwi-mode` | Router: restates the goal, picks a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user. Ships `worker.md`, the first line of every agent brief | Main session | Whatever the playbook produces |
 | `plan-dev` | Drafts an implementation plan via built-in Plan-mode interview, or autonomously when `hwi-mode` calls it. Locks `Acceptance Contract` / `Authority Boundaries` in the completion-conditions round; splits into multi-step (main + sub-plans) when needed | Main session (conditionally delegates to `architect`) | `PLAN.md` · `research/` (run directory) |
 | `implement-dev` | Implements the approved plan and collects per-AC evidence. Returns `blocked` on direction conflicts. Returns `needs-design-decision` on `(design-bearing)` TODOs | Loop starts `implementer`; standalone runs in-place | Code + IMPL report (`## TODO Fulfillment` axis) |
 | `fix-dev` | Root-causes, fixes, and verifies one reviewed/verified defect at a time. Does not commit | Loop or playbook starts a fresh `implementer` per finding; standalone runs in-place | Appends `## Fix` entries to the IMPL report |
@@ -202,6 +202,17 @@ Each skill lives once under `skills/<name>/` and installs to `~/.agents/skills`.
 | `learn-from-manual-edits` | Infers general preferences from the user's manual edits on top of agent-written code and records them as conventions | CLAUDE.md/AGENTS.md convention sections |
 | `chat-summary` | Turns a conversation into a self-contained Obsidian note using the vault's existing category/tag vocabulary (YAML frontmatter + body) | Obsidian note (.md) |
 | `loki-log-search` | Queries Grafana Loki logs via `gcx api` | None (chat report) |
+
+**Workflow and upkeep:**
+
+| Skill | Description | Wired into | Artifacts |
+| --- | --- | --- | --- |
+| `figure-it-out` | Designs an auditable workflow when no playbook fits: a falsifiable definition of done, rigor per unit (`dev-loop` mode, equivalence harness, `architect` for one-way doors), each unit run as a hypothesis, and a decision trail | `hwi-mode` routes work whose shape one plan cannot describe | `WORKFLOW.md` · `TRAIL.md` in the run directory |
+| `create-verification-skill` | Generates a project-local `verify-<app>` skill (launch, doctor, drive, evidence, cleanup, feature map) and proves it end to end once | `hwi-mode` Prove it works, Feature step 5, Bug fix repro and verify · named by `setup-initial-repo` | `.agents/skills/verify-<app>/` + `.claude/skills` and `.grok/skills` links |
+| `maintain-verification-skill` | Keeps the verify skill and its feature map honest: source wave of read-only helpers per feature, one live pass over every feature, at most one commit of proven corrections | Periodic; the Feature playbook updates a feature file when a change alters its surface | Commit (or none) |
+| `unslop` | Cuts AI tells from English and Korean prose | `commit-code` bodies and PR/MR descriptions · `hwi-mode` replies and briefs · `figure-it-out` trail · `reflect` lists | None |
+| `correct` | Makes a repeated mistake class impossible: architecture, then types, then a lint whose error names the fix, then a test, docs last; proves each check fails on a real past mistake | `hwi-mode` on a repeated correction · `learn-from-manual-edits` on a repeated convention · `figure-it-out` Phase E · `reflect` Backlog | Commits · `## Enforced Rules` table in the instruction file |
+| `reflect` | Mines the session (and its run directory) for durable learnings, routes each to a harness skill, agent, or the verify skill, and edits the harness source after approval | User-invoked; finds the checkout through `~/.agents/harness-source` | Commit on a `reflect/<date>` branch in the harness repo |
 
 ### Custom Agents
 

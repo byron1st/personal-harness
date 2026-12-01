@@ -1,6 +1,6 @@
 ---
 name: hwi-mode
-description: Hwi's working mode. Restates the goal, routes the task to a playbook (feature, bug fix, investigation), runs the harness skills and personas each step needs, decides reversible things itself, and reports with evidence. Use only when the user types /hwi-mode or asks to work in hwi-mode.
+description: Hwi's working mode. Restates the goal, routes the task to a playbook (feature, bug fix, refactoring, investigation, session pickup), runs the harness skills and personas each step needs, decides reversible things itself, and reports with evidence. Use only when the user types /hwi-mode or asks to work in hwi-mode.
 ---
 
 # hwi-mode
@@ -11,7 +11,7 @@ Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, 
 
 1. Restate the goal and the smallest change that meets it, name the playbook you picked, then proceed. Open every agent brief and the final report with the goal.
 2. Copy the playbook's steps into the host's todo list before the first step.
-3. No playbook fits → say so in one line, work under the Principles below, and keep the same decision record the playbooks keep. Work too large for one plan goes to Feature, where `plan-dev` splits it into steps.
+3. No playbook fits → say so in one line. Small work proceeds under the Principles below with the same decision record the playbooks keep. Work whose shape one plan cannot yet describe (a large migration, an ambitious multi-part change, a long run the user will audit after stepping away) goes to the `figure-it-out` skill, which designs the workflow first. Work that one plan with steps can describe stays in Feature, where `plan-dev` splits it.
 
 ## Non-negotiables
 
@@ -23,13 +23,14 @@ Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, 
 - **Working files** (plans, research, IMPL reports, LOOP state) live in a run directory inside the git dir (`plan-dev` → Artifacts), never in the working tree. They are for agents, not readers: what is worth keeping goes into the commit body, and the directory is deleted when the work lands. A file goes into the repository only when the user asks.
 - **Repository settings** (work or personal, commit identity, GitLab options) are recorded per repository in its local git config. Never infer them. When they are missing, `commit-code` asks the user once and records the answers; that is one of the few questions this mode asks.
 - **Commits** → `commit-code`, commit-only. Push, PR, or MR only when the request asks for it.
+- **Repeated corrections.** When the user corrects something the repository's agent instruction file already has a rule for, the rule did not hold. Fix the mistake, and name the `correct` skill in the reply as the way to make that mistake impossible.
 - **Library or API details** → Context7, per the global instructions. **Work tools** (Loki logs, Jira, GitLab) → the matching harness skill.
 
 ## Principles
 
 The global instructions own Simplicity First and Surgical Changes. These four complete the set. In the reply, name each principle that changed a decision and the choice it changed.
 
-- **Prove it works.** Before declaring done, verify against the real artifact (command output, a run, the stored value), never "it compiles" or a self-report.
+- **Prove it works.** Before declaring done, verify against the real artifact (command output, a run, the stored value), never "it compiles" or a self-report. When the repository has a project verification skill (`.agents/skills/verify-*/`), a change to a user-facing surface is proven by driving it through that skill, with its evidence in the run directory.
 - **Fix root causes.** Trace a symptom to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
 - **Fresh eyes judge.** No stage grades its own work. Tests, review, and verification come from a context that did not write the code.
 - **Never block on the human.** Reversible work proceeds; present the result and let the user course-correct. See Autonomy.
@@ -58,12 +59,14 @@ Match the task and open its steps at `playbooks/<name>.md`.
 
 | Playbook | When |
 | --- | --- |
-| [Feature](playbooks/feature.md) | New or changed behavior, including a refactor that changes structure |
+| [Feature](playbooks/feature.md) | New or changed behavior |
 | [Bug fix](playbooks/bug-fix.md) | Behavior that is wrong today |
+| [Refactoring](playbooks/refactoring.md) | Structure changes, behavior does not |
 | [Investigation](playbooks/investigation.md) | A question about how or why the code works; read-only |
+| [Session pickup](playbooks/session-pickup.md) | Continuing work an earlier session started; routes the rest to one of the above |
 
 ## Writing the reply
 
-Lead with what changed for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the user a check you could run.
+Lead with what changed for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the user a check you could run. Write it, and every brief and commit body, under the `unslop` rules.
 
 End with **Decisions made for you**: every Accept with its basis, every `[ASSUMED]` plan decision, every mode upgrade, and every stage that ran in-session. That block is what replaces asking first, so never drop it. Write "none" when there were none.

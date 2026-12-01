@@ -186,10 +186,12 @@ git commit -m "chore: initial project scaffolding"
 
 Do **not** push automatically. Tell the user to push manually with `git push -u origin main` (or whichever default branch they prefer) so they can review the local commit first.
 
+Once the app has a first feature that starts and runs, name `create-verification-skill` as the next step: it gives every later run a scripted way to drive the app and prove behavior. Do not run it now; a scaffold has nothing to drive yet.
+
 ## Hard rules
 
 The steps above carry their own confirmations; these are the ones that have no safe default to fall back on.
 
 - **Never** run `git push` automatically, and **never** auto-create a remote for a work repository.
 - Git identity is always **local** to the repo — `git config` without `--global`.
-- **Never** gitignore `.agents/skills`; project-local skills are meant to travel with the repository.
+- **Never** gitignore `.agents/skills`, or the `.claude/skills` and `.grok/skills` links into it; project-local skills are meant to travel with the repository.

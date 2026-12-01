@@ -14,7 +14,7 @@
 /hwi-mode csv export가 마지막 행을 빠뜨린다. 먼저 재현하고 고쳐줘. 6만 행 fixture가 전부 export되면 완료.
 ```
 
-`hwi-mode`는 목표를 재진술하고 playbook(Feature, Bug fix, Investigation)을 고른 뒤 단계가 필요로 하는 스킬을 부른다. 되돌릴 수 있는 일(트리아지, 수정 라운드, 재시도, 기본 브랜치가 아닌 곳의 로컬 커밋)은 스스로 결정하고, 방향 변경·파괴적이거나 외부에 보이는 작업·막다른 길에서만 멈춘다. 마지막 응답은 **Decisions made for you**로 끝나며, 이것이 사전 승인을 대신하는 기록이다. 푸시·PR·MR은 요청에 있을 때만 한다.
+`hwi-mode`는 목표를 재진술하고 playbook(Feature, Bug fix, Refactoring, Investigation, Session pickup)을 고른 뒤 단계가 필요로 하는 스킬을 부른다. 되돌릴 수 있는 일(트리아지, 수정 라운드, 재시도, 기본 브랜치가 아닌 곳의 로컬 커밋)은 스스로 결정하고, 방향 변경·파괴적이거나 외부에 보이는 작업·막다른 길에서만 멈춘다. 마지막 응답은 **Decisions made for you**로 끝나며, 이것이 사전 승인을 대신하는 기록이다. 푸시·PR·MR은 요청에 있을 때만 한다.
 
 Feature playbook은 아래 체인을 돌리며, 직접 호출해도 그대로 동작한다.
 
@@ -184,7 +184,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 | 스킬 | 설명 | 실행 방식 | 산출물 |
 | --- | --- | --- | --- |
-| `hwi-mode` | 라우터: 목표를 재진술하고 playbook(Feature, Bug fix, Investigation)을 골라 단계별 스킬을 부른다. 되돌릴 수 있는 일은 스스로 결정하고, 대신 내린 결정을 모두 보고한다. 모든 에이전트 브리프 첫 줄인 `worker.md`를 함께 둔다 | 메인 세션 | playbook 산출물 |
+| `hwi-mode` | 라우터: 목표를 재진술하고 playbook(Feature, Bug fix, Refactoring, Investigation, Session pickup)을 골라 단계별 스킬을 부른다. 되돌릴 수 있는 일은 스스로 결정하고, 대신 내린 결정을 모두 보고한다. 모든 에이전트 브리프 첫 줄인 `worker.md`를 함께 둔다 | 메인 세션 | playbook 산출물 |
 | `plan-dev` | 내장 Plan 모드의 인터뷰로 구현 플랜을 수립·승인하거나, `hwi-mode`가 부르면 자율 모드로 수립. 완료 조건 라운드에서 `Acceptance Contract`·`Authority Boundaries` 확정, 필요 시 다단계(main + sub-plans) 분할 | 메인 세션 (`architect` 조건부 위임) | `PLAN.md`·`research/` (run 디렉터리) |
 | `implement-dev` | 승인된 플랜을 구현하고 AC별 증거를 수집. 방향 충돌 시 `blocked` 반환. `(design-bearing)` TODO에서는 `needs-design-decision` 반환 | 루프가 `implementer` 시작; standalone은 현재 세션 | 코드 + IMPL 리포트 (`## TODO Fulfillment` 축) |
 | `fix-dev` | 리뷰·검증에서 발견된 결함을 한 건씩 원인 분석·수정·검증. 커밋하지 않음 | 루프나 playbook이 결함마다 새 `implementer` 시작; standalone은 현재 세션 | IMPL 리포트에 `## Fix` 누적 |
@@ -202,6 +202,17 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | `learn-from-manual-edits` | 에이전트 작성 코드 위의 사용자 수동 편집에서 일반 선호를 추론해 컨벤션으로 기록 | CLAUDE.md/AGENTS.md 컨벤션 섹션 |
 | `chat-summary` | 대화 내용을 vault 기존 category/tag 어휘로 정리한 자기완결 Obsidian 노트(YAML frontmatter + 본문)로 작성 | Obsidian 노트 (.md) |
 | `loki-log-search` | Grafana Loki 로그를 `gcx api` 경유로 조회 | 없음 (채팅 보고) |
+
+**워크플로·유지보수:**
+
+| 스킬 | 설명 | 연결 지점 | 산출물 |
+| --- | --- | --- | --- |
+| `figure-it-out` | 맞는 playbook이 없을 때 감사 가능한 워크플로를 설계한다. 반증 가능한 완료 조건, 단위별 엄격도(`dev-loop` 모드, 동등성 하니스, 되돌릴 수 없는 결정엔 `architect`), 가설로 돌리는 단위 실행, 결정 기록 | `hwi-mode`가 계획 하나로 형태를 못 잡는 일을 보냄 | 실행 디렉터리의 `WORKFLOW.md` · `TRAIL.md` |
+| `create-verification-skill` | 프로젝트 로컬 `verify-<app>` 스킬(launch, doctor, drive, evidence, cleanup, 기능 맵)을 만들고 한 번 끝까지 돌려 증명한다 | `hwi-mode` Prove it works, Feature 5단계, Bug fix 재현·검증 · `setup-initial-repo`가 다음 단계로 안내 | `.agents/skills/verify-<app>/` + `.claude/skills`·`.grok/skills` 링크 |
+| `maintain-verification-skill` | verify 스킬과 기능 맵을 정직하게 유지한다. 기능별 읽기 전용 헬퍼로 소스를 읽고, 모든 기능을 한 번씩 실제로 구동하고, 증명된 수정만 커밋 하나로 남긴다 | 주기적으로 실행. 표면을 바꾸는 Feature는 해당 기능 파일을 같은 커밋에서 갱신 | 커밋(또는 없음) |
+| `unslop` | 영어·한국어 글에서 AI 티를 걷어낸다 | `commit-code` 본문과 PR/MR 설명 · `hwi-mode` 응답과 브리프 · `figure-it-out` 기록 · `reflect` 목록 | 없음 |
+| `correct` | 반복되는 실수 유형을 불가능하게 만든다. 아키텍처, 타입, 고칠 방법을 알려주는 린트, 테스트 순으로 시도하고 문서는 마지막. 새 검사가 실제 과거 실수에서 실패하는지 증명 | 반복된 교정 시 `hwi-mode` · 반복된 컨벤션 시 `learn-from-manual-edits` · `figure-it-out` E단계 · `reflect` Backlog | 커밋 · 지침 파일의 `## Enforced Rules` 표 |
+| `reflect` | 세션(과 실행 디렉터리)에서 오래갈 교훈을 뽑아 하니스 스킬·에이전트·verify 스킬 수정으로 연결하고, 승인 후 하니스 소스를 고친다 | 사용자가 호출. `~/.agents/harness-source`로 체크아웃 위치를 찾음 | 하니스 레포의 `reflect/<date>` 브랜치 커밋 |
 
 ### Custom Agents
 

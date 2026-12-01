@@ -6,17 +6,23 @@
 HARNESS_SKILLS=(
   chat-summary
   commit-code
+  correct
+  create-verification-skill
   dev-loop
+  figure-it-out
   fix-dev
   hwi-mode
   implement-dev
   learn-from-manual-edits
   loki-log-search
+  maintain-verification-skill
   plan-dev
+  reflect
   review-code
   setup-initial-repo
   spec-creator
   test-dev
+  unslop
 )
 
 # Removed from the harness. Deleted from install targets so old copies stop loading.
@@ -53,6 +59,8 @@ install_shared_skills() {
       return 1
     fi
   done
+  # reflect edits the harness source, never an installed copy; this is how it finds the checkout.
+  (cd "${repo_skills}/.." && pwd) > "${HOME}/.agents/harness-source"
 }
 
 install_shared_scripts() {
