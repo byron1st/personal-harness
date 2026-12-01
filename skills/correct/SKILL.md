@@ -19,7 +19,7 @@ Read the record first, then group the mistakes into classes. A class counts once
 - Recent commits and reverts, especially `fix:` commits that undo an agent's earlier change, and the decision blocks in commit bodies (Accepts and their basis).
 - Review comments on PRs or MRs (`gh` for personal repositories, `glab` for work; `$HOME/.agents/scripts/repo-config.sh get` says which).
 - The instruction file, above all its `## Conventions Learned from Manual Edits` section: a convention that had to be learned twice is a class that prose did not stop.
-- Code comments that explain a workaround, and any run directory a stopped run left under `$(git rev-parse --absolute-git-dir)/hwi/` (its LOOP file's ARs and fix rounds).
+- Code comments that explain a workaround, and any run directory a stopped run left under `$(git rev-parse --absolute-git-dir)/dev-mode/` (its LOOP file's ARs and fix rounds).
 
 ## Fix each class at the highest level that works
 

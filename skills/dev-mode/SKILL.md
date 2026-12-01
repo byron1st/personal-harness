@@ -1,12 +1,12 @@
 ---
-name: hwi-mode
-description: Hwi's working mode. Restates the goal, routes the task to a playbook (feature, bug fix, refactoring, investigation, session pickup), runs the harness skills and personas each step needs, decides reversible things itself, and reports with evidence. Use for /hwi-mode.
+name: dev-mode
+description: The development working mode. Restates the goal, routes the task to a playbook (feature, bug fix, refactoring, investigation, session pickup), runs the harness skills and personas each step needs, decides reversible things itself, and reports with evidence. Use for /dev-mode.
 disable-model-invocation: true
 ---
 
-# hwi-mode
+# dev-mode
 
-Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, both next to this file. The installed copy is `$HOME/.agents/skills/hwi-mode/`.
+Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, both next to this file. The installed copy is `$HOME/.agents/skills/dev-mode/`.
 
 **Skills load by path.** Most harness skills, every `principle-*` skill included, set `disable-model-invocation` so they never load on their own; they load when the user types them or when a step names them. When a step names a skill (`plan-dev`, `dev-loop`, `principle-prove-it-works`), read `$HOME/.agents/skills/<name>/SKILL.md` and follow it. Do not wait for it to appear, and do not route it through the host's skill tool, which refuses these skills.
 

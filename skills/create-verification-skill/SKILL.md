@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 A project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, and capture evidence. This skill generates that as a project-local skill tailored to the repository. Write it for the next agent, not for a person: an agent will read it cold, mid-task, without having seen the app.
 
-The harness relies on it. `hwi-mode`'s Prove it works principle, the Feature playbook's own check, and the Bug fix playbook's repro and verify steps all drive a user surface through this skill when the repository has one.
+The harness relies on it. `dev-mode`'s Prove it works principle, the Feature playbook's own check, and the Bug fix playbook's repro and verify steps all drive a user surface through this skill when the repository has one.
 
 ## Where it lives
 
@@ -16,7 +16,7 @@ The skill is part of the repository and travels with it, so it is the one genera
 
 - **Source:** `.agents/skills/verify-<app>/`. Codex loads project skills from there.
 - **Links:** `.claude/skills/verify-<app>` and `.grok/skills/verify-<app>`, each a relative symlink to `../../.agents/skills/verify-<app>`, because Claude Code and Grok Build read their own project directories. Never copy the skill into them; two copies drift.
-- **Evidence** never goes into the working tree. The caller names the evidence directory; with none named, the default is `$(git rev-parse --absolute-git-dir)/verify/<app>/<UTC timestamp>/`. A `hwi-mode` run passes `<run directory>/evidence/`.
+- **Evidence** never goes into the working tree. The caller names the evidence directory; with none named, the default is `$(git rev-parse --absolute-git-dir)/verify/<app>/<UTC timestamp>/`. A `dev-mode` run passes `<run directory>/evidence/`.
 
 `<app>` is the repository's name, or the primary surface's name when the repository has several apps.
 

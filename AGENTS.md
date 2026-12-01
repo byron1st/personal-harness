@@ -9,11 +9,11 @@ There is no sync skill. `agents/AGENTS.md` (Keeping the variants in step) says w
 
 ## Development
 
-`/hwi-mode` is the front door. It restates the goal, routes the task to a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup) under `skills/hwi-mode/playbooks/`, and runs the skills below as the steps need them. Reversible work proceeds without asking: triage, fix rounds, retries, in-session fallbacks, and local commits on a non-default branch. It stops only for a direction change, a destructive or externally visible action, or a dead end, and every decision it made for the user is listed in its final reply. The two flows below are what the Feature playbook runs, and they still work when called directly.
+`/dev-mode` is the front door. It restates the goal, routes the task to a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup) under `skills/dev-mode/playbooks/`, and runs the skills below as the steps need them. Reversible work proceeds without asking: triage, fix rounds, retries, in-session fallbacks, and local commits on a non-default branch. It stops only for a direction change, a destructive or externally visible action, or a dead end, and every decision it made for the user is listed in its final reply. The two flows below are what the Feature playbook runs, and they still work when called directly.
 
-Every agent a skill starts, persona or helper, gets `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.` as the first line of its brief. Personas cannot load `hwi-mode`, so that line is how the operator rules (no questions, reversible choices recorded, no commits) reach them.
+Every agent a skill starts, persona or helper, gets `Read <home>/.agents/skills/dev-mode/worker.md before anything else.` as the first line of its brief. Personas cannot load `dev-mode`, so that line is how the operator rules (no questions, reversible choices recorded, no commits) reach them.
 
-**Working files stay out of the repository.** Plans, research, IMPL reports, and LOOP state live in a run directory inside the git dir (`$(git rev-parse --absolute-git-dir)/hwi/{stem}/`). They are how context-isolated agents hand work to each other and how a dead session resumes, not documentation. What is worth keeping goes into the commit body, and the run directory is deleted once the work lands. A stopped run keeps its directory so it can resume; a run is copied into `docs/agents/dev/` only when the user asks.
+**Working files stay out of the repository.** Plans, research, IMPL reports, and LOOP state live in a run directory inside the git dir (`$(git rev-parse --absolute-git-dir)/dev-mode/{stem}/`). They are how context-isolated agents hand work to each other and how a dead session resumes, not documentation. What is worth keeping goes into the commit body, and the run directory is deleted once the work lands. A stopped run keeps its directory so it can resume; a run is copied into `docs/agents/dev/` only when the user asks.
 
 ### Loop Engineering
 
@@ -21,7 +21,7 @@ Every agent a skill starts, persona or helper, gets `Read <home>/.agents/skills/
 plan-dev → dev-loop( implement-dev → test-dev → [review-code] → (fix-dev → test-dev → [review-code])* ) → commit-code
 ```
 
-A loop drives one approved single-step plan (its `Acceptance Contract` / `Authority Boundaries` are required at preflight) through the cycle until every termination predicate holds, then stops at READY_TO_COMMIT with a report. State is checkpointed append-only to `LOOP.md` in the plan's run directory (one shared format across all platform variants). The loop triages findings itself — Fix by default, Accept only with a `disproven`, `pre-existing`, or `out-of-scope` basis recorded as an AR entry — and never commits; the caller does (`hwi-mode` runs `commit-code`).
+A loop drives one approved single-step plan (its `Acceptance Contract` / `Authority Boundaries` are required at preflight) through the cycle until every termination predicate holds, then stops at READY_TO_COMMIT with a report. State is checkpointed append-only to `LOOP.md` in the plan's run directory (one shared format across all platform variants). The loop triages findings itself — Fix by default, Accept only with a `disproven`, `pre-existing`, or `out-of-scope` basis recorded as an AR entry — and never commits; the caller does (`dev-mode` runs `commit-code`).
 
 **One skill, three modes.** Pass `light` (default), `full`, or `noreview`. Mode is frozen in the LOOP file at preflight; the loop does not switch mid-run.
 
@@ -35,7 +35,7 @@ A loop drives one approved single-step plan (its `Acceptance Contract` / `Author
 
 **No mode is triage-free.** All three triage `test-dev`'s suspected defects with the same **Fix / Accept** rules as review findings, and every Accept is an evidenced AR entry. Dropping review drops the reviewers, not the triage. The loop upgrades itself to `full` at preflight when the work touches authn/authz, secrets, concurrency, or partial-failure paths.
 
-**`noreview` has no reviewer reading the change**, so the IMPL report is the only record of what the implementer did. The loop's report points at its `## TODO Fulfillment` and AC evidence, and `hwi-mode` re-runs the AC evidence itself before committing — instruction drift is exactly what the four-axis review used to catch.
+**`noreview` has no reviewer reading the change**, so the IMPL report is the only record of what the implementer did. The loop's report points at its `## TODO Fulfillment` and AC evidence, and `dev-mode` re-runs the AC evidence itself before committing — instruction drift is exactly what the four-axis review used to catch.
 
 ### Manual Development
 
@@ -55,8 +55,8 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 
 | Skill | Description | Execution | Artifacts |
 | --- | --- | --- | --- |
-| `hwi-mode` | Router: restates the goal, picks a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user | Main session | Whatever the playbook produces · `worker.md` for every agent brief |
-| `plan-dev` | Drafts an implementation plan via Plan-mode interview, or autonomously (no approval wait, assumptions recorded as `[ASSUMED]`) when `hwi-mode` calls it; locks `Acceptance Contract` / `Authority Boundaries`; splits into multi-step when needed | Main session (conditionally delegates to `architect`) | `PLAN.md` · `research/` in the run directory |
+| `dev-mode` | Router: restates the goal, picks a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user | Main session | Whatever the playbook produces · `worker.md` for every agent brief |
+| `plan-dev` | Drafts an implementation plan via Plan-mode interview, or autonomously (no approval wait, assumptions recorded as `[ASSUMED]`) when `dev-mode` calls it; locks `Acceptance Contract` / `Authority Boundaries`; splits into multi-step when needed | Main session (conditionally delegates to `architect`) | `PLAN.md` · `research/` in the run directory |
 | `implement-dev` | Executes the approved plan and collects per-AC evidence; returns `blocked` on direction conflicts; returns `needs-design-decision` on `(design-bearing)` TODOs | Loop starts `implementer`; standalone runs in-place | Code + `IMPL.md` in the run directory |
 | `fix-dev` | Fixes one reviewed defect at a time (root cause → fix → verify); never commits | Loop or playbook starts a fresh `implementer` per finding; standalone runs in-place | `## Fix` entries appended to the IMPL report |
 | `test-dev` | Fills unit/e2e gaps over a git scope (default: diff vs `main`); never modifies production code; no mutation testing | Loop starts `tester`; standalone runs in-place | Test code (no file artifact) |
@@ -68,16 +68,16 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 
 | Skill | Description | Wired into | Artifacts |
 | --- | --- | --- | --- |
-| `figure-it-out` | Designs an auditable workflow when no playbook fits: a falsifiable definition of done, rigor per unit (`dev-loop` mode, equivalence harness, `architect` for one-way doors), each unit run as a hypothesis, and a decision trail | `hwi-mode` routes work whose shape one plan cannot describe | `WORKFLOW.md` · `TRAIL.md` in the run directory |
-| `create-verification-skill` | Generates a project-local `verify-<app>` skill (launch, doctor, drive, evidence, cleanup, feature map) and proves it end to end once | `hwi-mode` Prove it works, Feature step 5, Bug fix repro and verify · named by `setup-initial-repo` | `.agents/skills/verify-<app>/` + `.claude/skills` and `.grok/skills` links |
+| `figure-it-out` | Designs an auditable workflow when no playbook fits: a falsifiable definition of done, rigor per unit (`dev-loop` mode, equivalence harness, `architect` for one-way doors), each unit run as a hypothesis, and a decision trail | `dev-mode` routes work whose shape one plan cannot describe | `WORKFLOW.md` · `TRAIL.md` in the run directory |
+| `create-verification-skill` | Generates a project-local `verify-<app>` skill (launch, doctor, drive, evidence, cleanup, feature map) and proves it end to end once | `dev-mode` Prove it works, Feature step 5, Bug fix repro and verify · named by `setup-initial-repo` | `.agents/skills/verify-<app>/` + `.claude/skills` and `.grok/skills` links |
 | `maintain-verification-skill` | Keeps the verify skill and its feature map honest: source wave of read-only helpers per feature, one live pass over every feature, at most one commit of proven corrections | Periodic; the Feature playbook updates a feature file when a change alters its surface | Commit (or none) |
-| `unslop` | Cuts AI tells from English and Korean prose | `commit-code` bodies and PR/MR descriptions · `hwi-mode` replies and briefs · `figure-it-out` trail · `reflect` lists | None |
-| `correct` | Makes a repeated mistake class impossible: architecture, then types, then a lint whose error names the fix, then a test, docs last; proves each check fails on a real past mistake | `hwi-mode` on a repeated correction · `learn-from-manual-edits` on a repeated convention · `figure-it-out` Phase E · `reflect` Backlog | Commits · `## Enforced Rules` table in the instruction file |
+| `unslop` | Cuts AI tells from English and Korean prose | `commit-code` bodies and PR/MR descriptions · `dev-mode` replies and briefs · `figure-it-out` trail · `reflect` lists | None |
+| `correct` | Makes a repeated mistake class impossible: architecture, then types, then a lint whose error names the fix, then a test, docs last; proves each check fails on a real past mistake | `dev-mode` on a repeated correction · `learn-from-manual-edits` on a repeated convention · `figure-it-out` Phase E · `reflect` Backlog | Commits · `## Enforced Rules` table in the instruction file |
 | `mutation-test` | Runs mutation testing over a git scope and adds tests until efficacy reaches 80%, test code only. The only place mutation runs: no loop mode, playbook, or persona runs it | User-invoked only (`/mutation-test`); hidden from the model and named by no step | Test code |
 | `setup-harness` | Shows the persona pins and moves a whole tier (T1 or T2) on one platform to a new model and effort through `scripts/tier.sh`, then reinstalls that platform | User-invoked only (`/setup-harness`); hidden from the model | Persona files in the harness checkout (left uncommitted) |
 | `reflect` | Mines the session (and its run directory) for durable learnings, routes each to a harness skill, agent, or the verify skill, and edits the harness source after approval | User-invoked; finds the checkout through `~/.agents/harness-source` | Commit on a `reflect/<date>` branch in the harness repo |
 
-**Principles:** one skill per principle, read by name. `hwi-mode`'s Principles section routes each situation to its principle, `worker.md` tells every agent to read the ones its brief names, and the global instructions keep a summary of the first two. Simplicity First absorbs pstack's laziness protocol.
+**Principles:** one skill per principle, read by name. `dev-mode`'s Principles section routes each situation to its principle, `worker.md` tells every agent to read the ones its brief names, and the global instructions keep a summary of the first two. Simplicity First absorbs pstack's laziness protocol.
 
 | Principle | Applies when |
 | --- | --- |
@@ -168,12 +168,12 @@ Why each role sits in its tier, each platform's pin format, and how variants sta
 
 ### Session operating rules
 
-A skill's `model:` frontmatter applies **only to the current turn** and reverts to the session model at the next prompt. `plan-dev` is a multi-turn interview and `hwi-mode` runs planning and the loop in one session, so neither can be pinned that way. The invocation boundary is therefore the **session** boundary:
+A skill's `model:` frontmatter applies **only to the current turn** and reverts to the session model at the next prompt. `plan-dev` is a multi-turn interview and `dev-mode` runs planning and the loop in one session, so neither can be pinned that way. The invocation boundary is therefore the **session** boundary:
 
 | Session | Claude | Codex | Grok Build | Why |
 | --- | --- | --- | --- | --- |
 | `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7 / xhigh** | Direction, boundaries, and ACs are irreversible |
-| **`hwi-mode`, and every `dev-loop` run** | **Opus** | **Sol / high** | **Grok 4.7 / high** | The controller plans, triages findings, and verifies on its own — judgment that used to be the human's. T1 agents stay on role pins |
+| **`dev-mode`, and every `dev-loop` run** | **Opus** | **Sol / high** | **Grok 4.7 / high** | The controller plans, triages findings, and verifies on its own — judgment that used to be the human's. T1 agents stay on role pins |
 
 This applies to `full` too, four axes and all — every reviewer's model is pinned on the agent file, so the session model no longer decides any agent's tier.
 

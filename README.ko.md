@@ -8,13 +8,13 @@
 
 ## 사용법
 
-일상 흐름은 **`/hwi-mode` + 목표와 완료 조건** 이다.
+일상 흐름은 **`/dev-mode` + 목표와 완료 조건** 이다.
 
 ```
-/hwi-mode csv export가 마지막 행을 빠뜨린다. 먼저 재현하고 고쳐줘. 6만 행 fixture가 전부 export되면 완료.
+/dev-mode csv export가 마지막 행을 빠뜨린다. 먼저 재현하고 고쳐줘. 6만 행 fixture가 전부 export되면 완료.
 ```
 
-`hwi-mode`는 목표를 재진술하고 playbook(Feature, Bug fix, Refactoring, Investigation, Session pickup)을 고른 뒤 단계가 필요로 하는 스킬을 부른다. 되돌릴 수 있는 일(트리아지, 수정 라운드, 재시도, 기본 브랜치가 아닌 곳의 로컬 커밋)은 스스로 결정하고, 방향 변경·파괴적이거나 외부에 보이는 작업·막다른 길에서만 멈춘다. 마지막 응답은 **Decisions made for you**로 끝나며, 이것이 사전 승인을 대신하는 기록이다. 푸시·PR·MR은 요청에 있을 때만 한다.
+`dev-mode`는 목표를 재진술하고 playbook(Feature, Bug fix, Refactoring, Investigation, Session pickup)을 고른 뒤 단계가 필요로 하는 스킬을 부른다. 되돌릴 수 있는 일(트리아지, 수정 라운드, 재시도, 기본 브랜치가 아닌 곳의 로컬 커밋)은 스스로 결정하고, 방향 변경·파괴적이거나 외부에 보이는 작업·막다른 길에서만 멈춘다. 마지막 응답은 **Decisions made for you**로 끝나며, 이것이 사전 승인을 대신하는 기록이다. 푸시·PR·MR은 요청에 있을 때만 한다.
 
 Feature playbook은 아래 체인을 돌리며, 직접 호출해도 그대로 동작한다.
 
@@ -22,7 +22,7 @@ Feature playbook은 아래 체인을 돌리며, 직접 호출해도 그대로 �
 plan-dev (autonomous) → dev-loop → commit-code
 ```
 
-1. **`plan-dev`**: 플랜을 세우고 `Acceptance Contract`·`Authority Boundaries`를 잠근다. `hwi-mode`가 부르면 승인을 기다리지 않고 가정을 `[ASSUMED]` key decision으로 남기며, 직접 부르면 plan 모드에서 인터뷰한다. 산출물(PLAN, research)은 working tree가 아니라 git dir 안의 run 디렉터리에 둔다.
+1. **`plan-dev`**: 플랜을 세우고 `Acceptance Contract`·`Authority Boundaries`를 잠근다. `dev-mode`가 부르면 승인을 기다리지 않고 가정을 `[ASSUMED]` key decision으로 남기며, 직접 부르면 plan 모드에서 인터뷰한다. 산출물(PLAN, research)은 working tree가 아니라 git dir 안의 run 디렉터리에 둔다.
 2. **루프 실행**: `dev-loop`가 플랜을 받는다. 모드는 `light`(기본값), `full`, `noreview`이고 preflight에서 고정되며, 보안·신뢰성 민감 작업이면 루프가 스스로 `full`로 올린다.
 
 | 모드 | 리뷰 | 용도 |
@@ -35,16 +35,16 @@ plan-dev (autonomous) → dev-loop → commit-code
 
 ### 세션 모델 / effort (호출 시 직접 고르는 것)
 
-스킬 프론트매터의 `model:`은 **그 턴에만** 먹고, `hwi-mode`와 `plan-dev`는 여러 턴에 걸쳐 돈다. 그래서 **세션을 시작할 때** 아래 모델·effort로 둔다. 서브에이전트(implementer, 리뷰어 등) 모델은 역할 파일에 핀되어 있어 세션 모델이 덮어쓰지 않는다 — 표는 [Model Tier](#model-tier).
+스킬 프론트매터의 `model:`은 **그 턴에만** 먹고, `dev-mode`와 `plan-dev`는 여러 턴에 걸쳐 돈다. 그래서 **세션을 시작할 때** 아래 모델·effort로 둔다. 서브에이전트(implementer, 리뷰어 등) 모델은 역할 파일에 핀되어 있어 세션 모델이 덮어쓰지 않는다 — 표는 [Model Tier](#model-tier).
 
 | 호출 | Claude | Codex | Grok Build |
 | --- | --- | --- | --- |
-| `hwi-mode` | **Opus** | **Sol / high** | **Grok 4.7 / high** |
+| `dev-mode` | **Opus** | **Sol / high** | **Grok 4.7 / high** |
 | `plan-dev` (직접 호출) | **Opus** | **Sol / xhigh** | **Grok 4.7 / xhigh** |
 | `dev-loop` (직접 호출) | **Opus** | **Sol / high** | **Grok 4.7 / high** |
 
 - 루프 세션은 더 이상 싼 티어가 아니다. finding 트리아지와 Accept 기록을 컨트롤러가 직접 하므로 T1 판단이다. 페르소나 역할은 어느 쪽이든 파일 핀을 따른다.
-- `noreview`는 리뷰어가 변경을 읽지 않는다. 루프 보고서가 IMPL 리포트의 `## TODO Fulfillment`와 AC 증거를 가리키고, `hwi-mode`는 커밋 전에 그 증거를 다시 돌린다.
+- `noreview`는 리뷰어가 변경을 읽지 않는다. 루프 보고서가 IMPL 리포트의 `## TODO Fulfillment`와 AC 증거를 가리키고, `dev-mode`는 커밋 전에 그 증거를 다시 돌린다.
 - 이 세션 규칙은 파일로 강제되지 않는다 — 세션을 여는 습관이다.
 
 ## 폴더 구조
@@ -120,9 +120,9 @@ sessions = false
 
 ## Development
 
-`/hwi-mode`가 정문이다. `skills/hwi-mode/playbooks/`의 playbook으로 라우팅하고 아래 흐름을 단계로 돌린다. 스킬이 띄우는 모든 에이전트의 브리프 첫 줄은 `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.`이며, `hwi-mode`를 로드할 수 없는 페르소나에게 운영 규칙(질문 금지, 되돌릴 수 있는 선택은 기록, 커밋 금지)을 전달하는 통로다.
+`/dev-mode`가 정문이다. `skills/dev-mode/playbooks/`의 playbook으로 라우팅하고 아래 흐름을 단계로 돌린다. 스킬이 띄우는 모든 에이전트의 브리프 첫 줄은 `Read <home>/.agents/skills/dev-mode/worker.md before anything else.`이며, `dev-mode`를 로드할 수 없는 페르소나에게 운영 규칙(질문 금지, 되돌릴 수 있는 선택은 기록, 커밋 금지)을 전달하는 통로다.
 
-**작업 파일은 레포에 남기지 않는다.** 플랜, 리서치, IMPL 리포트, LOOP 상태는 git dir 안의 run 디렉터리(`$(git rev-parse --absolute-git-dir)/hwi/{stem}/`)에 둔다. 컨텍스트가 분리된 에이전트끼리 일을 넘기고 죽은 세션을 이어가기 위한 파일이지 문서가 아니다. 남길 가치가 있는 내용은 커밋 본문으로 옮기고, 작업이 커밋되면 run 디렉터리는 지운다. 멈춘 run은 이어갈 수 있도록 디렉터리를 남기며, 사용자가 요청할 때만 `docs/agents/dev/`로 복사한다.
+**작업 파일은 레포에 남기지 않는다.** 플랜, 리서치, IMPL 리포트, LOOP 상태는 git dir 안의 run 디렉터리(`$(git rev-parse --absolute-git-dir)/dev-mode/{stem}/`)에 둔다. 컨텍스트가 분리된 에이전트끼리 일을 넘기고 죽은 세션을 이어가기 위한 파일이지 문서가 아니다. 남길 가치가 있는 내용은 커밋 본문으로 옮기고, 작업이 커밋되면 run 디렉터리는 지운다. 멈춘 run은 이어갈 수 있도록 디렉터리를 남기며, 사용자가 요청할 때만 `docs/agents/dev/`로 복사한다.
 
 그 아래에서 기본 개발 흐름은 두 방식으로 사용할 수 있다. `dev-loop` 오케스트레이터에 구현 사이클을 맡기는 **Loop Engineering** 방식과, 각 스킬을 단계마다 직접 호출하는 **Manual Development** 방식이다. 두 방식은 같은 스킬 집합([Harness > Skills](#skills))과 같은 산출물 형식(플랜/리포트/리뷰 finding)을 공유하므로 중간에 서로 갈아탈 수 있다.
 
@@ -144,10 +144,10 @@ plan-dev → dev-loop( implement-dev → test-dev → [review-code] → (fix-dev
 
 **어느 모드도 트리아지가 없지는 않다.** 셋 다 TESTING의 suspected defect를 리뷰 finding과 같은 **Fix/Accept** 규칙으로 분류한다. 리뷰를 끄면 사라지는 것은 리뷰어 4종이지 트리아지가 아니다.
 
-1. **계획 수립**: `plan-dev`가 TODO별 완료 조건·증거(`Acceptance Contract`)와 권한 경계·루프 예산(`Authority Boundaries`)을 확정하고 PLAN과 research 파일을 run 디렉터리에 저장한다. `hwi-mode` 아래에서는 자율 모드로, 직접 부르면 인터뷰 후 승인을 기다린다. **`plan-dev` 세션 모델은 플랫폼별로 다르다** — Claude Opus · Codex Sol/xhigh · Grok Build Grok 4.7 xhigh([Model Tier](#model-tier)).
+1. **계획 수립**: `plan-dev`가 TODO별 완료 조건·증거(`Acceptance Contract`)와 권한 경계·루프 예산(`Authority Boundaries`)을 확정하고 PLAN과 research 파일을 run 디렉터리에 저장한다. `dev-mode` 아래에서는 자율 모드로, 직접 부르면 인터뷰 후 승인을 기다린다. **`plan-dev` 세션 모델은 플랫폼별로 다르다** — Claude Opus · Codex Sol/xhigh · Grok Build Grok 4.7 xhigh([Model Tier](#model-tier)).
 2. **루프 실행**: 위 표의 모드로 `dev-loop`를 호출한다(기본값 `light`). 이후 종료 술어(TODO 완료 ∧ AC 증거 충족 ∧ 검증 green ∧ 차단 finding 0)를 만족할 때까지 자율 반복된다. 멀티스텝 플랜은 sub-plan(`-STEP-N`) 단위로 호출한다. **루프 실행 세션도 플랫폼별** — Claude Opus · Codex Sol/high · Grok Build Grok 4.7 high. 컨트롤러가 트리아지를 하기 때문이다. T1 에이전트는 역할 핀으로 T1에서 돈다.
 3. **트리아지는 루프 몫**: 차단 finding마다 코드로 주장을 확인한 뒤 Fix(기본값) 또는 근거(`disproven`, `pre-existing`, `out-of-scope`)가 있는 Accept로 분류한다. Accept는 `AGENTS.md`의 `Accepted Review Exceptions`에 기록되고 다음 리뷰부터 Waived로 강등된다. authn/authz·비밀·데이터 손실 `[CRITICAL]`은 out-of-scope로 Accept하지 않는다. 루프는 방향 충돌, 막다른 길(예산·no-progress·반복 실패), 파괴적이거나 외부에 보이는 단계에서만 멈추며, 방향 문제면 `plan-dev`로 재진입한다.
-4. **커밋**: 루프는 READY_TO_COMMIT에서 보고서와 함께 끝나며 커밋하지 않는다. `hwi-mode`는 AC 증거를 다시 돌린 뒤 `commit-code`를 commit-only로 부르고, 직접 쓸 때는 사용자가 부른다(같은 호출에서 PR/MR을 원하면 말하면 된다 — `request-merge`는 라우팅 별칭). **`noreview`에서는 리뷰어가 아무도 변경을 읽지 않았으므로** IMPL 리포트의 `## TODO Fulfillment`와 AC 증거가 구현 내용의 유일한 기록이다.
+4. **커밋**: 루프는 READY_TO_COMMIT에서 보고서와 함께 끝나며 커밋하지 않는다. `dev-mode`는 AC 증거를 다시 돌린 뒤 `commit-code`를 commit-only로 부르고, 직접 쓸 때는 사용자가 부른다(같은 호출에서 PR/MR을 원하면 말하면 된다 — `request-merge`는 라우팅 별칭). **`noreview`에서는 리뷰어가 아무도 변경을 읽지 않았으므로** IMPL 리포트의 `## TODO Fulfillment`와 AC 증거가 구현 내용의 유일한 기록이다.
 5. **중단·재개**: 루프가 중간에 끊겨도 상태는 run 디렉터리의 `LOOP.md`에 남으므로(LOOP 포맷은 공유, `Mode:`는 프론트매터에 고정), 같은 플랜으로 `dev-loop`를 다시 호출하면 그 모드의 마지막 라운드에서 이어서 진행한다.
 
 ### Manual Development
@@ -176,8 +176,8 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 | 스킬 | 설명 | 실행 방식 | 산출물 |
 | --- | --- | --- | --- |
-| `hwi-mode` | 라우터: 목표를 재진술하고 playbook(Feature, Bug fix, Refactoring, Investigation, Session pickup)을 골라 단계별 스킬을 부른다. 되돌릴 수 있는 일은 스스로 결정하고, 대신 내린 결정을 모두 보고한다. 모든 에이전트 브리프 첫 줄인 `worker.md`를 함께 둔다 | 메인 세션 | playbook 산출물 |
-| `plan-dev` | 내장 Plan 모드의 인터뷰로 구현 플랜을 수립·승인하거나, `hwi-mode`가 부르면 자율 모드로 수립. 완료 조건 라운드에서 `Acceptance Contract`·`Authority Boundaries` 확정, 필요 시 다단계(main + sub-plans) 분할 | 메인 세션 (`architect` 조건부 위임) | `PLAN.md`·`research/` (run 디렉터리) |
+| `dev-mode` | 라우터: 목표를 재진술하고 playbook(Feature, Bug fix, Refactoring, Investigation, Session pickup)을 골라 단계별 스킬을 부른다. 되돌릴 수 있는 일은 스스로 결정하고, 대신 내린 결정을 모두 보고한다. 모든 에이전트 브리프 첫 줄인 `worker.md`를 함께 둔다 | 메인 세션 | playbook 산출물 |
+| `plan-dev` | 내장 Plan 모드의 인터뷰로 구현 플랜을 수립·승인하거나, `dev-mode`가 부르면 자율 모드로 수립. 완료 조건 라운드에서 `Acceptance Contract`·`Authority Boundaries` 확정, 필요 시 다단계(main + sub-plans) 분할 | 메인 세션 (`architect` 조건부 위임) | `PLAN.md`·`research/` (run 디렉터리) |
 | `implement-dev` | 승인된 플랜을 구현하고 AC별 증거를 수집. 방향 충돌 시 `blocked` 반환. `(design-bearing)` TODO에서는 `needs-design-decision` 반환 | 루프가 `implementer` 시작; standalone은 현재 세션 | 코드 + IMPL 리포트 (`## TODO Fulfillment` 축) |
 | `fix-dev` | 리뷰·검증에서 발견된 결함을 한 건씩 원인 분석·수정·검증. 커밋하지 않음 | 루프나 playbook이 결함마다 새 `implementer` 시작; standalone은 현재 세션 | IMPL 리포트에 `## Fix` 누적 |
 | `test-dev` | git scope(기본: `main` 대비 diff) 기준으로 유닛/E2E 갭을 채운다. production 코드는 불변. mutation 테스트는 하지 않는다 | 루프가 `tester` 시작; standalone은 현재 세션 | 테스트 코드 (파일 아티팩트 없음) |
@@ -199,16 +199,16 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 | 스킬 | 설명 | 연결 지점 | 산출물 |
 | --- | --- | --- | --- |
-| `figure-it-out` | 맞는 playbook이 없을 때 감사 가능한 워크플로를 설계한다. 반증 가능한 완료 조건, 단위별 엄격도(`dev-loop` 모드, 동등성 하니스, 되돌릴 수 없는 결정엔 `architect`), 가설로 돌리는 단위 실행, 결정 기록 | `hwi-mode`가 계획 하나로 형태를 못 잡는 일을 보냄 | 실행 디렉터리의 `WORKFLOW.md` · `TRAIL.md` |
-| `create-verification-skill` | 프로젝트 로컬 `verify-<app>` 스킬(launch, doctor, drive, evidence, cleanup, 기능 맵)을 만들고 한 번 끝까지 돌려 증명한다 | `hwi-mode` Prove it works, Feature 5단계, Bug fix 재현·검증 · `setup-initial-repo`가 다음 단계로 안내 | `.agents/skills/verify-<app>/` + `.claude/skills`·`.grok/skills` 링크 |
+| `figure-it-out` | 맞는 playbook이 없을 때 감사 가능한 워크플로를 설계한다. 반증 가능한 완료 조건, 단위별 엄격도(`dev-loop` 모드, 동등성 하니스, 되돌릴 수 없는 결정엔 `architect`), 가설로 돌리는 단위 실행, 결정 기록 | `dev-mode`가 계획 하나로 형태를 못 잡는 일을 보냄 | 실행 디렉터리의 `WORKFLOW.md` · `TRAIL.md` |
+| `create-verification-skill` | 프로젝트 로컬 `verify-<app>` 스킬(launch, doctor, drive, evidence, cleanup, 기능 맵)을 만들고 한 번 끝까지 돌려 증명한다 | `dev-mode` Prove it works, Feature 5단계, Bug fix 재현·검증 · `setup-initial-repo`가 다음 단계로 안내 | `.agents/skills/verify-<app>/` + `.claude/skills`·`.grok/skills` 링크 |
 | `maintain-verification-skill` | verify 스킬과 기능 맵을 정직하게 유지한다. 기능별 읽기 전용 헬퍼로 소스를 읽고, 모든 기능을 한 번씩 실제로 구동하고, 증명된 수정만 커밋 하나로 남긴다 | 주기적으로 실행. 표면을 바꾸는 Feature는 해당 기능 파일을 같은 커밋에서 갱신 | 커밋(또는 없음) |
-| `unslop` | 영어·한국어 글에서 AI 티를 걷어낸다 | `commit-code` 본문과 PR/MR 설명 · `hwi-mode` 응답과 브리프 · `figure-it-out` 기록 · `reflect` 목록 | 없음 |
-| `correct` | 반복되는 실수 유형을 불가능하게 만든다. 아키텍처, 타입, 고칠 방법을 알려주는 린트, 테스트 순으로 시도하고 문서는 마지막. 새 검사가 실제 과거 실수에서 실패하는지 증명 | 반복된 교정 시 `hwi-mode` · 반복된 컨벤션 시 `learn-from-manual-edits` · `figure-it-out` E단계 · `reflect` Backlog | 커밋 · 지침 파일의 `## Enforced Rules` 표 |
+| `unslop` | 영어·한국어 글에서 AI 티를 걷어낸다 | `commit-code` 본문과 PR/MR 설명 · `dev-mode` 응답과 브리프 · `figure-it-out` 기록 · `reflect` 목록 | 없음 |
+| `correct` | 반복되는 실수 유형을 불가능하게 만든다. 아키텍처, 타입, 고칠 방법을 알려주는 린트, 테스트 순으로 시도하고 문서는 마지막. 새 검사가 실제 과거 실수에서 실패하는지 증명 | 반복된 교정 시 `dev-mode` · 반복된 컨벤션 시 `learn-from-manual-edits` · `figure-it-out` E단계 · `reflect` Backlog | 커밋 · 지침 파일의 `## Enforced Rules` 표 |
 | `mutation-test` | git scope 기준으로 mutation 테스트를 돌리고 efficacy 80%까지 테스트를 추가한다. 테스트 코드만 고친다. mutation이 도는 유일한 곳이라 어떤 루프 모드·playbook·페르소나도 돌리지 않는다 | 사용자 직접 호출 전용(`/mutation-test`). 모델에게 숨겨져 있고 어떤 단계도 이름을 대지 않는다 | 테스트 코드 |
 | `setup-harness` | 페르소나 핀을 보여주고, 한 플랫폼의 티어 하나(T1 또는 T2)를 `scripts/tier.sh`로 통째로 새 모델·effort로 바꾼 뒤 그 플랫폼을 다시 설치한다 | 사용자 직접 호출 전용(`/setup-harness`). 모델에게 숨겨져 있다 | 하니스 체크아웃의 페르소나 파일(커밋하지 않고 둔다) |
 | `reflect` | 세션(과 실행 디렉터리)에서 오래갈 교훈을 뽑아 하니스 스킬·에이전트·verify 스킬 수정으로 연결하고, 승인 후 하니스 소스를 고친다 | 사용자가 호출. `~/.agents/harness-source`로 체크아웃 위치를 찾음 | 하니스 레포의 `reflect/<date>` 브랜치 커밋 |
 
-**원칙(Principles):** 원칙 하나당 스킬 하나이고 이름으로 읽는다. `hwi-mode`의 Principles 섹션이 상황별로 원칙을 연결하고, `worker.md`가 모든 에이전트에게 브리프에 적힌 원칙을 읽게 하며, 전역 지침은 앞의 두 원칙만 요약해 둔다. Simplicity First는 pstack의 laziness protocol을 흡수했다.
+**원칙(Principles):** 원칙 하나당 스킬 하나이고 이름으로 읽는다. `dev-mode`의 Principles 섹션이 상황별로 원칙을 연결하고, `worker.md`가 모든 에이전트에게 브리프에 적힌 원칙을 읽게 하며, 전역 지침은 앞의 두 원칙만 요약해 둔다. Simplicity First는 pstack의 laziness protocol을 흡수했다.
 
 | 원칙 | 적용 상황 |
 | --- | --- |
@@ -299,12 +299,12 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 ### 세션 운용 규칙
 
-스킬 프론트매터의 `model:`은 **해당 턴에만** 적용되고 다음 프롬프트에서 세션 모델로 복귀한다. `plan-dev`는 멀티턴 인터뷰이고 `hwi-mode`는 계획과 루프를 한 세션에서 돌리므로, 둘 다 이 필드로 고정할 수 없다. 따라서 **호출 경계 = 세션 경계**로 운용한다:
+스킬 프론트매터의 `model:`은 **해당 턴에만** 적용되고 다음 프롬프트에서 세션 모델로 복귀한다. `plan-dev`는 멀티턴 인터뷰이고 `dev-mode`는 계획과 루프를 한 세션에서 돌리므로, 둘 다 이 필드로 고정할 수 없다. 따라서 **호출 경계 = 세션 경계**로 운용한다:
 
 | 세션 | Claude | Codex | Grok Build | 근거 |
 | --- | --- | --- | --- | --- |
 | `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7 / xhigh** | 방향·경계·AC는 되돌릴 수 없음 |
-| **`hwi-mode`와 모든 `dev-loop` 실행** | **Opus** | **Sol / high** | **Grok 4.7 / high** | 컨트롤러가 계획·트리아지·검증을 직접 한다. 예전엔 사람 몫이던 판단이다. T1은 역할 핀 |
+| **`dev-mode`와 모든 `dev-loop` 실행** | **Opus** | **Sol / high** | **Grok 4.7 / high** | 컨트롤러가 계획·트리아지·검증을 직접 한다. 예전엔 사람 몫이던 판단이다. T1은 역할 핀 |
 
 `full`(4축)도 예외가 아니다 — 리뷰어 4종의 모델이 전부 파일에 명시돼 있으므로 세션 모델이 어떤 에이전트의 티어도 바꾸지 못한다.
 
@@ -358,7 +358,7 @@ Grok Build 전용 변형 설치 스크립트다(compat 경로를 쓰지 않는�
 - 런타임 스크립트를 `~/.agents/scripts`에 설치하고 `~/.grok/skills`에서 harness 이름을 제거한다.
 - `~/.grok/agents/`를 비운 뒤 `agents/grok/*.md`를 복사한다.
 - 훅 스크립트를 `~/.grok/hooks/`에 두고, `hooks/grok/hooks.json`을 **`~/.grok/hooks/harness.json`**으로 복사한다(Grok은 `~/.grok/hooks/*.json`을 머지).
-- 종료 시 **`[compat.*]` 끄기**와 세션 습관(plan-dev xhigh / hwi-mode·dev-loop high)을 안내한다.
+- 종료 시 **`[compat.*]` 끄기**와 세션 습관(plan-dev xhigh / dev-mode·dev-loop high)을 안내한다.
 
 ### apply-to-all.sh
 

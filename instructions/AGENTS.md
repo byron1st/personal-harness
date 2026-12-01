@@ -7,7 +7,7 @@ Two principles govern every change. Their full rules are skills; read them befor
 - **Simplicity First.** Minimum code that solves the problem, nothing speculative, the smallest diff that does it. Ask: would a senior engineer call this overcomplicated? Full rules: `~/.agents/skills/principle-simplicity-first/SKILL.md`.
 - **Surgical Changes.** Touch only what you must, match the existing style, and clean up only the orphans your own change made. Every changed line traces directly to the request. Full rules: `~/.agents/skills/principle-surgical-changes/SKILL.md`.
 
-The other principles (`principle-prove-it-works`, `principle-fix-root-causes`, `principle-test-behavior-not-implementation`, and the rest under `~/.agents/skills/principle-*/`) load when their situation comes up; `hwi-mode` names the ones each step needs.
+The other principles (`principle-prove-it-works`, `principle-fix-root-causes`, `principle-test-behavior-not-implementation`, and the rest under `~/.agents/skills/principle-*/`) load when their situation comes up; `dev-mode` names the ones each step needs.
 
 ## Common Development Rules
 

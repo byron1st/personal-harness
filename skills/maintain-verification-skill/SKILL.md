@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 A feature map goes stale the moment the app changes. This skill is the upkeep pass for a skill made by `create-verification-skill`, or any project-local verification skill with a feature map. The unit of rigor is the feature, not every sentence: cover every feature file from source and drive every feature live, without running every bullet.
 
-The Feature playbook of `hwi-mode` already updates a feature file when a change alters its surface. This pass catches what that misses: surfaces nobody mapped, drift from changes made outside the harness, and harness recipes that stopped working.
+The Feature playbook of `dev-mode` already updates a feature file when a change alters its surface. This pass catches what that misses: surfaces nobody mapped, drift from changes made outside the harness, and harness recipes that stopped working.
 
 ## Outcomes
 
@@ -30,7 +30,7 @@ Run notes (features covered, unreachable prerequisites, confirmed drift, outcome
 
 1. **Index hygiene.** Read `features/README.md` and list its sibling files. Fix missing, extra, duplicate, or dead entries. Keep this light; no generated inventory.
 
-2. **Source wave.** Start one read-only helper agent per feature file, all at once, with `Read $HOME/.agents/skills/hwi-mode/worker.md before anything else.` as the first line of each brief. Each explains how its user-facing feature works from source, flags likely drift with `file:line` citations, and returns one short live-verification recipe. Helpers never drive the app and never edit files, and each returns only its reduced findings (`principle-guard-the-context-window`). Return shape: feature summary, source entry points, likely drift or none, one recipe.
+2. **Source wave.** Start one read-only helper agent per feature file, all at once, with `Read $HOME/.agents/skills/dev-mode/worker.md before anything else.` as the first line of each brief. Each explains how its user-facing feature works from source, flags likely drift with `file:line` citations, and returns one short live-verification recipe. Helpers never drive the app and never edit files, and each returns only its reduced findings (`principle-guard-the-context-window`). Return shape: feature summary, source entry points, likely drift or none, one recipe.
 
 3. **Reconcile.** Every feature file has a returned summary. Merge overlapping recipes into as few app states as practical. Spot-check cited drift; do not re-prove clean claims. Sweep recent churn (`git log` since the map last changed) for user-facing surfaces missing from the map, and require a concrete source path before calling one missing.
 
@@ -41,7 +41,7 @@ Run notes (features covered, unreachable prerequisites, confirmed drift, outcome
 
    A doctor failure caused by drift in the skill is drift: fix it within the edit scope and retry once, restarting only what the fix invalidated, before calling the pass blocked. A feature counts as verified-unreachable only with the concrete prerequisite (auth, entitlement, OS, external state) and the route you tried; a prerequisite the map omits is drift. Re-drive every harness fix live before it lands. Tear down after the last drive of the run, re-proofs included.
 
-5. **Triage.** A wrong or missing user-POV description is doc drift: fix it. Working behavior the harness cannot drive is a harness gap: fix it, with any new helper executable and its invocation in the skill body. App behavior that is broken is a product gap: record it for the user and keep it out of this commit; the `hwi-mode` Bug fix playbook is the route for it.
+5. **Triage.** A wrong or missing user-POV description is doc drift: fix it. Working behavior the harness cannot drive is a harness gap: fix it, with any new helper executable and its invocation in the skill body. App behavior that is broken is a product gap: record it for the user and keep it out of this commit; the `dev-mode` Bug fix playbook is the route for it.
 
 6. **Land or stop.** For changed: re-read every changed file, then commit once with `commit-code` (`chore:` prefix) on a branch of its own, commit-only. Open a PR or MR only when the request asked for one. For clean or blocked: no commit. Report the outcome and the coverage honestly.
 

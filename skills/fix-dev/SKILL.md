@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Diagnose and patch **one** defect caught at a review or verification gate, then return a summary. Implementation noise — file reads, grep hits, diff iteration, test output — stays with the executor.
 
-This skill is methodology. It does not start a persona. Standalone (`/fix-dev`): the current session assembles the brief and does the work in place. Under `dev-loop` or an `hwi-mode` playbook: the caller assembles the brief and starts a fresh `implementer` persona per finding, sequentially, with this skill named in the brief.
+This skill is methodology. It does not start a persona. Standalone (`/fix-dev`): the current session assembles the brief and does the work in place. Under `dev-loop` or an `dev-mode` playbook: the caller assembles the brief and starts a fresh `implementer` persona per finding, sequentially, with this skill named in the brief.
 
 ## Scope — the boundary that defines this skill
 

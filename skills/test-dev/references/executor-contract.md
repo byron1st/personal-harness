@@ -73,7 +73,7 @@ pass | pass-with-suspected-defects | blocked | failed
 
 Scope one-liner, then per-phase one-liners: unit (added/result), e2e (added/result or skipped).
 
-Then `## Findings` **prominently and verbatim** — this is the headline, never summarised away. On `pass-with-suspected-defects`, do **not** silently proceed: a loop or `hwi-mode` playbook triages each finding by `review-code`'s caller-triage rules; a standalone run presents each finding as a `fix-dev` candidate. On `blocked`, surface `## Decision Needed` first and stop.
+Then `## Findings` **prominently and verbatim** — this is the headline, never summarised away. On `pass-with-suspected-defects`, do **not** silently proceed: a loop or `dev-mode` playbook triages each finding by `review-code`'s caller-triage rules; a standalone run presents each finding as a `fix-dev` candidate. On `blocked`, surface `## Decision Needed` first and stop.
 
 Translate to Korean if the executor returned English; keep paths, command names, and code identifiers as-is.
 

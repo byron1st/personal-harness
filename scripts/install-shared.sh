@@ -11,7 +11,7 @@ HARNESS_SKILLS=(
   dev-loop
   figure-it-out
   fix-dev
-  hwi-mode
+  dev-mode
   implement-dev
   learn-from-manual-edits
   loki-log-search
@@ -51,6 +51,7 @@ HARNESS_SKILLS=(
 # Removed from the harness. Deleted from install targets so old copies stop loading.
 RETIRED_SKILLS=(
   application-research-sync
+  hwi-mode
   notion-cli
   notion-daily-briefing
 )

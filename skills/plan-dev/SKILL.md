@@ -1,6 +1,6 @@
 ---
 name: plan-dev
-description: Create an implementation plan and write it, with its research, to a run directory inside the git dir — interactively in plan mode, or autonomously when hwi-mode routes here. Use when the user wants to plan before coding; single-step by default.
+description: Create an implementation plan and write it, with its research, to a run directory inside the git dir — interactively in plan mode, or autonomously when dev-mode routes here. Use when the user wants to plan before coding; single-step by default.
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Refine an implementation plan entirely inside plan mode, then write it to its run directory (see Artifacts) the moment plan mode ends.
 
-The main session runs the interview. When the work is ambiguous, cross-cutting, or architecture-sensitive, start the read-only `architect` persona with a plan-shaping brief — before drafting, for an architecture view plus the high-impact questions to put to the user, and again on the draft for a fit-and-over-planning pass. A persona cannot talk to the user, so every question it raises comes back through this session. Open every `architect` brief with `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.`, with `<home>` the expanded home directory. Skip both for trivial work.
+The main session runs the interview. When the work is ambiguous, cross-cutting, or architecture-sensitive, start the read-only `architect` persona with a plan-shaping brief — before drafting, for an architecture view plus the high-impact questions to put to the user, and again on the draft for a fit-and-over-planning pass. A persona cannot talk to the user, so every question it raises comes back through this session. Open every `architect` brief with `Read <home>/.agents/skills/dev-mode/worker.md before anything else.`, with `<home>` the expanded home directory. Skip both for trivial work.
 
 ## Plan-mode protocol
 
@@ -20,7 +20,7 @@ The **first writes after approval** are the persistence step, in this order: res
 
 ## Autonomous mode
 
-Use this mode when an `hwi-mode` playbook calls `plan-dev`, or when the user says to plan without waiting for approval ("알아서", "승인 없이", "don't wait for me"). It replaces the plan-mode protocol above and the interview in Process; everything else in this skill still holds.
+Use this mode when an `dev-mode` playbook calls `plan-dev`, or when the user says to plan without waiting for approval ("알아서", "승인 없이", "don't wait for me"). It replaces the plan-mode protocol above and the interview in Process; everything else in this skill still holds.
 
 - **Do not enter plan mode and do not wait for approval** (`principle-never-block-on-the-human`). Investigate, draft, run the cold hand-off check (Process step 5), persist, and hand the plan path back to the caller.
 - **Settle questions without the user first.** Answer every question the code, history, docs, or a throwaway probe can answer. Ask the user only about product or preference calls no run can settle, in one batch, once. If the user is not there to answer, take the most reasonable reading and record it.
@@ -37,7 +37,7 @@ Plan and research **file content is always Korean**, whatever the conversation l
 
 Every file a run produces lives in one **run directory** inside the git dir, never in the working tree. These files are how agents with no shared memory hand work to each other and how a dead session resumes. They are not documentation, so they are never committed and they go away when the work lands.
 
-- **Run directory**: `$(git rev-parse --absolute-git-dir)/hwi/{timestamp}_{Jira}_{title}/` — `{timestamp}` is local `YYYYMMDDHHMMSS`, `{Jira}` and `{title}` follow [single-step-plan.md](references/single-step-plan.md) §1. Each worktree has its own git dir, so runs in different worktrees never mix. Outside a git repository, use `${TMPDIR:-/tmp}/hwi/{stem}/`.
+- **Run directory**: `$(git rev-parse --absolute-git-dir)/dev-mode/{timestamp}_{Jira}_{title}/` — `{timestamp}` is local `YYYYMMDDHHMMSS`, `{Jira}` and `{title}` follow [single-step-plan.md](references/single-step-plan.md) §1. Each worktree has its own git dir, so runs in different worktrees never mix. Outside a git repository, use `${TMPDIR:-/tmp}/dev-mode/{stem}/`.
 - **Pass absolute paths** into every brief: a persona cannot resolve the git dir for you.
 
 | File | Path in the run directory | Written by | Format |
@@ -50,7 +50,7 @@ Every file a run produces lives in one **run directory** inside the git dir, nev
 | Verification evidence | `evidence/` | the project's verification skill, driven by the caller | that skill's Evidence section |
 | Designed workflow and decision trail | `WORKFLOW.md`, `TRAIL.md` | `figure-it-out` | [figure-it-out](../figure-it-out/SKILL.md) |
 
-**Lifetime.** The caller that commits the work (the `hwi-mode` playbooks) moves what is worth keeping into the commit message, then deletes the run directory. A stopped or failed run keeps its directory so it can resume or be diagnosed. **Copy a run directory into the repository** (`docs/agents/dev/{stem}/`) only when the user asks, or when the work must move to another machine or person.
+**Lifetime.** The caller that commits the work (the `dev-mode` playbooks) moves what is worth keeping into the commit message, then deletes the run directory. A stopped or failed run keeps its directory so it can resume or be diagnosed. **Copy a run directory into the repository** (`docs/agents/dev/{stem}/`) only when the user asks, or when the work must move to another machine or person.
 
 ## Granularity — the plan is direction, not a build script
 

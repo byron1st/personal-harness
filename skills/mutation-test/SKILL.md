@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Mutation Test
 
-Run the project's mutation tool over a git-defined scope and kill LIVED mutants by adding tests. This is the only place mutation testing happens in the harness: `test-dev`, `dev-loop`, and the `hwi-mode` playbooks never run it, in any mode. It runs when the user types `/mutation-test`, in the current session, with no persona.
+Run the project's mutation tool over a git-defined scope and kill LIVED mutants by adding tests. This is the only place mutation testing happens in the harness: `test-dev`, `dev-loop`, and the `dev-mode` playbooks never run it, in any mode. It runs when the user types `/mutation-test`, in the current session, with no persona.
 
 ## Scope
 

@@ -1,6 +1,6 @@
 ---
 name: figure-it-out
-description: Design an auditable workflow when no hwi-mode playbook fits, such as a large migration, an ambitious multi-part change, or a long run the user reviews after stepping away. Frames a falsifiable definition of done, picks the rigor per unit, runs each unit as a hypothesis through the harness skills, and keeps a decision trail. Use for /figure-it-out, "figure it out", or when hwi-mode routes work whose shape one plan cannot yet describe.
+description: Design an auditable workflow when no dev-mode playbook fits, such as a large migration, an ambitious multi-part change, or a long run the user reviews after stepping away. Frames a falsifiable definition of done, picks the rigor per unit, runs each unit as a hypothesis through the harness skills, and keeps a decision trail. Use for /figure-it-out, "figure it out", or when dev-mode routes work whose shape one plan cannot yet describe.
 disable-model-invocation: true
 ---
 
@@ -10,9 +10,9 @@ When no playbook fits, design one. The first deliverable is the workflow itself:
 
 ## Start
 
-Read the Principles and Autonomy sections of `$HOME/.agents/skills/hwi-mode/SKILL.md` first; they govern every phase. The principles each phase leans on are named below; read each one's skill before that phase. Then put the phases below in the host's todo list.
+Read the Principles and Autonomy sections of `$HOME/.agents/skills/dev-mode/SKILL.md` first; they govern every phase. The principles each phase leans on are named below; read each one's skill before that phase. Then put the phases below in the host's todo list.
 
-Create the run directory the way `plan-dev` does (`$(git rev-parse --absolute-git-dir)/hwi/{stem}/`). This skill adds two files to it: `WORKFLOW.md` (the designed phase list) and `TRAIL.md` (the decision trail). Each unit that changes code gets its own `STEP-N/` there, planned by `plan-dev`.
+Create the run directory the way `plan-dev` does (`$(git rev-parse --absolute-git-dir)/dev-mode/{stem}/`). This skill adds two files to it: `WORKFLOW.md` (the designed phase list) and `TRAIL.md` (the decision trail). Each unit that changes code gets its own `STEP-N/` there, planned by `plan-dev`.
 
 ## Phase A: Frame
 
@@ -22,7 +22,7 @@ Ground first, then commit to a run. Do not start until you can state, in `WORKFL
 - **Scope**, quantified: rough units and effort, and the blockers that grounding turned up.
 - **Rigor**, biased high. Rigor is concrete gates, not effort: the `dev-loop` mode per unit (`full` for one-way doors, authn/authz, secrets, concurrency, or partial-failure work; `light` otherwise; `noreview` only for mechanical units with a machine check), an equivalence harness for anything that must not change behavior, and `architect` review for one-way-door design.
 
-Post the framing and its tradeoffs to the user, then proceed without waiting (`principle-never-block-on-the-human`). Reversible work does not block on the human; the user course-corrects from the trail. Stop before running only for what the hwi-mode stop list names (a direction the request did not set, data deletion, a deploy, a write outside the run).
+Post the framing and its tradeoffs to the user, then proceed without waiting (`principle-never-block-on-the-human`). Reversible work does not block on the human; the user course-corrects from the trail. Stop before running only for what the dev-mode stop list names (a direction the request did not set, data deletion, a deploy, a write outside the run).
 
 ## Phase B: Design the workflow
 
@@ -54,6 +54,6 @@ The trail lives in the run directory like every other working file. Each unit's 
 
 Check the whole result against the Phase A predicate on the real product, not only the harness. When the run hit the same correction more than once, hand that mistake class to the `correct` skill instead of writing it into prose (`principle-encode-lessons-in-structure`).
 
-Delete the run directory once the last unit lands and the trail is in the commit bodies (or copied, per Phase D). A stopped run keeps it, so `hwi-mode`'s Session pickup playbook can resume from `WORKFLOW.md` and `TRAIL.md`.
+Delete the run directory once the last unit lands and the trail is in the commit bodies (or copied, per Phase D). A stopped run keeps it, so `dev-mode`'s Session pickup playbook can resume from `WORKFLOW.md` and `TRAIL.md`.
 
 **Reply:** the workflow you designed, the rigor per unit and why, the predicate and its verdict with evidence, the commits, what is still open, and **Decisions made for you**.

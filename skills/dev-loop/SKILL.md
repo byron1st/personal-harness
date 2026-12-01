@@ -14,7 +14,7 @@ The loop owns **when**: the state machine, which persona each stage starts, tria
 
 ## Inputs
 
-- **Plan path** (required) — a `plan-dev` plan. If the invocation omits it, use the newest single-step `PLAN.md` under `$(git rev-parse --absolute-git-dir)/hwi/` whose `LOOP.md` is missing or unfinished, and name it in the first line. With no such plan, route to `plan-dev`.
+- **Plan path** (required) — a `plan-dev` plan. If the invocation omits it, use the newest single-step `PLAN.md` under `$(git rev-parse --absolute-git-dir)/dev-mode/` whose `LOOP.md` is missing or unfinished, and name it in the first line. With no such plan, route to `plan-dev`.
 - **Mode** — `light` (default) | `full` | `noreview`. Frozen at preflight; **never changes mid-run**.
 - Multi-steps **main** plans are refused. Run each `STEP-N/PLAN.md` sub-plan through its own loop, in dependency order.
 
@@ -60,7 +60,7 @@ Each stage runs in a fresh persona so no stage grades its own work (`principle-f
 | REVIEWING | the mode's axis set, in parallel | `review-code` (executor section; the loop follows the caller section) |
 | FIXING | `implementer` (a fresh one per finding, sequential) | `fix-dev` |
 
-Every persona brief opens with `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.`, with `<home>` the expanded home directory. It carries the operator rules (no questions, reversible choices recorded, no commits) to a persona that cannot load `hwi-mode`.
+Every persona brief opens with `Read <home>/.agents/skills/dev-mode/worker.md before anything else.`, with `<home>` the expanded home directory. It carries the operator rules (no questions, reversible choices recorded, no commits) to a persona that cannot load `dev-mode`.
 
 The brief names the skill the persona follows; `implementer` runs both `implement-dev` and `fix-dev` briefs, and freshness comes from a new instance per stage, not a separate agent type.
 
@@ -100,7 +100,7 @@ REVIEWING exists in `light` and `full` only; in `noreview`, TESTING `pass` goes 
 The loop does not stop to ask (`principle-never-block-on-the-human`). Every reversible decision is the loop's, made with evidence and written to the LOOP file so a person can audit it afterward.
 
 1. **Triage.** `review-code`'s blocking findings and `test-dev`'s suspected defects use the same **Fix / Accept** vocabulary and the same rules: the caller triage in [review-code](../review-code/SKILL.md#triage-blocking-findings-caller). Fix is the default. Accept needs a basis (`disproven`, `pre-existing`, or `out-of-scope`) and its evidence, recorded as an AR entry; `TEST-NNN` acceptances use `Original severity: TEST (suspected defect)`. A `[CRITICAL]` authn/authz, secrets, or data-loss finding that cannot be fixed inside the plan's direction is a dead end, not an Accept.
-2. **READY_TO_COMMIT** is the terminal state, not a question. When every termination predicate holds, append `## Result` and report: the Mode that ran, an outcome summary, clickable links to the IMPL report and the LOOP file, open `[NORMAL]` / `[LOW]` findings, every AR the loop recorded with its basis, and any stage that ran in-session. **`light` must name the two axes that ran**, so the reader knows what was not reviewed. **`noreview` must point at the IMPL report's `## TODO Fulfillment` and AC evidence**, because no reviewer read the change. The loop itself never commits; the caller decides that (the `hwi-mode` Feature playbook runs `commit-code` next).
+2. **READY_TO_COMMIT** is the terminal state, not a question. When every termination predicate holds, append `## Result` and report: the Mode that ran, an outcome summary, clickable links to the IMPL report and the LOOP file, open `[NORMAL]` / `[LOW]` findings, every AR the loop recorded with its basis, and any stage that ran in-session. **`light` must name the two axes that ran**, so the reader knows what was not reviewed. **`noreview` must point at the IMPL report's `## TODO Fulfillment` and AC evidence**, because no reviewer read the change. The loop itself never commits; the caller decides that (the `dev-mode` Feature playbook runs `commit-code` next).
 
 The loop stops before the predicate holds only for these, and each one is a report, not a question:
 
