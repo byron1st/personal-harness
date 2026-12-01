@@ -15,6 +15,7 @@ HARNESS_SKILLS=(
   dev-mode
   implement-dev
   learn-from-manual-edits
+  library-docs
   loki-log-search
   maintain-verification-skill
   mutation-test

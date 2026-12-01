@@ -15,14 +15,14 @@ Agent Skills, persona subagents, hooks, and global instructions for **Claude Cod
 | `make` | the `auto-format` hook (runs the project's `fmt`/`format` target) | Xcode Command Line Tools or `build-essential` |
 | `rg` | the `enforce-rg` hook | `brew install ripgrep` |
 | `fd` | the `enforce-fd` hook | `brew install fd` |
-| `npx` (Node.js) | `ctx7` for the Context7 rule in the global instructions and `scripts/setup-ctx7.sh`; `codegraph` | install Node.js, then `npx ctx7 login` |
+| `npx` (Node.js) | `ctx7`, the Context7 CLI fallback of `library-docs`, and `scripts/setup-ctx7.sh`; `codegraph` | install Node.js, then `npx ctx7 login` |
 | `codegraph` | the CodeGraph rule, `setup-initial-repo` | `npx @colbymchenry/codegraph` |
 | `gh` | `commit-code` PRs and `setup-initial-repo` remotes in personal repositories | `brew install gh`, then `gh auth login` |
 | `glab` | `commit-code` MRs in work repositories | `brew install glab`, then `glab auth login` |
 | `gcx` | `loki-log-search` | install `gcx`, then `gcx config current-context` |
 | `grok` (Grok Build 0.2+) | the Grok Build variant | [Grok Build CLI](https://x.ai/cli), then `grok login` |
 
-`gh` and `glab` are only needed for the repository type you use. The build tools a generated project uses (`golangci-lint`, `mockery`, `vitest`, and so on) belong to that project, not to the harness.
+If your Claude or ChatGPT account has the official Context7 connector, sessions look library docs up through it and `npx ctx7` stays a fallback. `gh` and `glab` are only needed for the repository type you use. The build tools a generated project uses (`golangci-lint`, `mockery`, `vitest`, and so on) belong to that project, not to the harness.
 
 ### Run the installer
 
@@ -140,7 +140,7 @@ These load from plain words, with no slash command needed: `commit-code` ("commi
 | Router | `dev-mode` (playbooks in `skills/dev-mode/playbooks/`, the agent contract in `worker.md`) |
 | Development stages | `plan-dev`, `dev-loop`, `implement-dev`, `test-dev`, `fix-dev`, `review-code`, `commit-code` |
 | Workflow and upkeep | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
-| Language rules | `go-best-practices`, `typescript-best-practices` |
+| Rules read by steps | `go-best-practices`, `typescript-best-practices`, `library-docs` |
 | User-only tools | `setup-harness`, `mutation-test` |
 | Projects and notes | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search` |
 | Principles | 22 `principle-*` skills |
@@ -148,6 +148,8 @@ These load from plain words, with no slash command needed: `commit-code` ("commi
 **Principles.** Six apply to every change: `simplicity-first`, `surgical-changes`, `prove-it-works`, `fix-root-causes`, `fresh-eyes-judge`, `never-block-on-the-human`. The rest apply when their situation comes up: `foundational-thinking`, `model-the-domain`, `type-system-discipline`, `boundary-discipline`, `redesign-from-first-principles`, `subtract-before-you-add`, `migrate-callers-then-delete-legacy-apis`, `minimize-reader-load`, `sequence-verifiable-units`, `separate-before-serializing-shared-state`, `test-behavior-not-implementation`, `attack-the-premise`, `explain-the-number`, `encode-lessons-in-structure`, `guard-the-context-window`, `exhaust-the-design-space`. `dev-mode` routes each situation to its principle, and the global instructions summarize the first two.
 
 **Language rules.** For each language a change touches, the stage skills and the maintainability reviewer read `go-best-practices` or `typescript-best-practices`. A project's own `AGENTS.md` / `CLAUDE.md` and its surrounding code win where they decide differently.
+
+**Library docs.** The global instructions send any answer or change that depends on an outside library to `library-docs`, and `dev-mode`, `plan-dev`, `implement-dev`, and every agent brief name it too, so it does not wait on automatic loading. It pins the project's version, then uses the session's Context7 connector, `npx ctx7` when there is none, and the official docs or module-cache source when neither works.
 
 **Project verification skill.** When a project has a `verify-<app>` skill, plans prove user-surface outcomes by driving it, the implementer drives it inside the loop, the tester reads its feature map for e2e cases, and Feature, Bug fix, Refactoring, and Investigation use it to check the running app.
 
@@ -194,5 +196,5 @@ personal-harness/
 
 - **Skills.** Frontmatter holds `name`, `description`, and, for a skill hidden from automatic loading, `disable-model-invocation: true` plus an `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. The installer stops when those two disagree. Bodies are in English and name no host tool. New skills go into `HARNESS_SKILLS` in `scripts/install-shared.sh`.
 - **Personas and hooks.** Change the Claude variant first, then carry the change to Codex and Grok Build in their formats; [agents/AGENTS.md](agents/AGENTS.md) lists what differs. Change model pins with `/setup-harness`.
-- **Context7 instructions.** `scripts/setup-ctx7.sh` regenerates the Context7 block in `instructions/AGENTS.md` with the latest `ctx7` through `npx`; reinstall afterwards.
+- **Context7 CLI reference.** `scripts/setup-ctx7.sh` regenerates `skills/library-docs/references/ctx7-cli.md` from the latest `ctx7` through `npx`; reinstall afterwards.
 - **After any change**, run `scripts/apply-to.sh` for the hosts you use.

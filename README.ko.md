@@ -15,14 +15,14 @@
 | `make` | `auto-format` hook(프로젝트의 `fmt`/`format` 타깃 실행) | Xcode Command Line Tools 또는 `build-essential` |
 | `rg` | `enforce-rg` hook | `brew install ripgrep` |
 | `fd` | `enforce-fd` hook | `brew install fd` |
-| `npx` (Node.js) | 전역 지침의 Context7 규칙과 `scripts/setup-ctx7.sh`의 `ctx7`, `codegraph` | Node.js 설치 후 `npx ctx7 login` |
+| `npx` (Node.js) | `library-docs`의 Context7 CLI 대체 경로와 `scripts/setup-ctx7.sh`의 `ctx7`, `codegraph` | Node.js 설치 후 `npx ctx7 login` |
 | `codegraph` | CodeGraph 규칙, `setup-initial-repo` | `npx @colbymchenry/codegraph` |
 | `gh` | personal 레포의 `commit-code` PR, `setup-initial-repo` 원격 생성 | `brew install gh` 후 `gh auth login` |
 | `glab` | work 레포의 `commit-code` MR | `brew install glab` 후 `glab auth login` |
 | `gcx` | `loki-log-search` | `gcx` 설치 후 `gcx config current-context` |
 | `grok` (Grok Build 0.2+) | Grok Build 변형 | [Grok Build CLI](https://x.ai/cli) 설치 후 `grok login` |
 
-`gh`와 `glab`은 쓰는 레포 타입 쪽만 있으면 된다. 생성된 프로젝트가 쓰는 빌드 도구(`golangci-lint`, `mockery`, `vitest` 등)는 하네스가 아니라 그 프로젝트의 의존성이다.
+Claude나 ChatGPT 계정에 공식 Context7 커넥터가 연결되어 있으면 세션은 라이브러리 문서를 그걸로 찾고, `npx ctx7`은 대체 경로로만 쓴다. `gh`와 `glab`은 쓰는 레포 타입 쪽만 있으면 된다. 생성된 프로젝트가 쓰는 빌드 도구(`golangci-lint`, `mockery`, `vitest` 등)는 하네스가 아니라 그 프로젝트의 의존성이다.
 
 ### 설치 스크립트 실행
 
@@ -140,7 +140,7 @@ sessions = false
 | 라우터 | `dev-mode`(playbook은 `skills/dev-mode/playbooks/`, 에이전트 계약은 `worker.md`) |
 | 개발 단계 | `plan-dev`, `dev-loop`, `implement-dev`, `test-dev`, `fix-dev`, `review-code`, `commit-code` |
 | 워크플로와 유지보수 | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
-| 언어 규칙 | `go-best-practices`, `typescript-best-practices` |
+| 단계가 읽는 규칙 | `go-best-practices`, `typescript-best-practices`, `library-docs` |
 | 사용자 전용 도구 | `setup-harness`, `mutation-test` |
 | 프로젝트와 노트 | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search` |
 | 원칙 | `principle-*` 스킬 22개 |
@@ -148,6 +148,8 @@ sessions = false
 **원칙.** 여섯 개는 모든 변경에 적용된다. `simplicity-first`, `surgical-changes`, `prove-it-works`, `fix-root-causes`, `fresh-eyes-judge`, `never-block-on-the-human`. 나머지는 해당 상황이 생길 때 적용된다. `foundational-thinking`, `model-the-domain`, `type-system-discipline`, `boundary-discipline`, `redesign-from-first-principles`, `subtract-before-you-add`, `migrate-callers-then-delete-legacy-apis`, `minimize-reader-load`, `sequence-verifiable-units`, `separate-before-serializing-shared-state`, `test-behavior-not-implementation`, `attack-the-premise`, `explain-the-number`, `encode-lessons-in-structure`, `guard-the-context-window`, `exhaust-the-design-space`. `dev-mode`가 상황별로 원칙을 연결하고, 전역 지침에는 앞의 두 개 요약만 있다.
 
 **언어 규칙.** 변경이 건드리는 언어마다 단계 스킬과 maintainability 리뷰어가 `go-best-practices`나 `typescript-best-practices`를 읽는다. 프로젝트 자체의 `AGENTS.md` / `CLAUDE.md`와 주변 코드가 다르게 정해 두었으면 그쪽이 이긴다.
+
+**라이브러리 문서.** 외부 라이브러리에 기대는 답이나 변경은 전역 지침이 `library-docs`로 보내고, `dev-mode`, `plan-dev`, `implement-dev`, 모든 에이전트 브리프도 이 스킬을 이름으로 부른다. 그래서 자동 로딩을 기다리지 않는다. 스킬은 프로젝트가 고정한 버전을 먼저 확인하고, 세션의 Context7 커넥터, 없으면 `npx ctx7`, 둘 다 안 되면 공식 문서나 모듈 캐시의 소스를 본다.
 
 **프로젝트 검증 스킬.** 프로젝트에 `verify-<app>` 스킬이 있으면, 플랜은 사용자 표면 결과를 그 스킬로 증명하도록 쓰이고, implementer는 루프 안에서 그걸 직접 구동하며, tester는 feature map을 읽어 e2e 케이스를 고르고, Feature, Bug fix, Refactoring, Investigation은 실행 중인 앱을 그걸로 확인한다.
 
@@ -194,5 +196,5 @@ personal-harness/
 
 - **스킬.** 프론트매터에는 `name`, `description`만 두고, 자동 로딩에서 숨길 스킬이면 `disable-model-invocation: true`와 Codex용 `agents/openai.yaml`(`policy.allow_implicit_invocation: false`)을 함께 둔다. 둘이 어긋나면 설치 스크립트가 멈춘다. 본문은 영어로 쓰고 호스트 도구 이름을 넣지 않는다. 새 스킬은 `scripts/install-shared.sh`의 `HARNESS_SKILLS`에 추가한다.
 - **페르소나와 hook.** Claude 변형을 먼저 고치고, 같은 변경을 Codex와 Grok Build 형식으로 옮긴다. 무엇이 다른지는 [agents/AGENTS.md](agents/AGENTS.md)에 있다. 모델 핀은 `/setup-harness`로 바꾼다.
-- **Context7 지침.** `scripts/setup-ctx7.sh`가 `npx`로 최신 `ctx7`을 받아 `instructions/AGENTS.md`의 Context7 블록을 다시 만든다. 실행 후 다시 설치한다.
+- **Context7 CLI 참조.** `scripts/setup-ctx7.sh`가 `npx`로 최신 `ctx7`을 받아 `skills/library-docs/references/ctx7-cli.md`를 다시 만든다. 실행 후 다시 설치한다.
 - **무엇을 고쳤든** 쓰는 호스트에 대해 `scripts/apply-to.sh`를 다시 돌린다.

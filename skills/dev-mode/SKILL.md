@@ -27,7 +27,7 @@ Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, 
 - **Repository settings** (work or personal, commit identity, GitLab options) are recorded per repository in its local git config. Never infer them. When they are missing, `commit-code` asks the user once and records the answers; that is one of the few questions this mode asks.
 - **Commits** → `commit-code`, commit-only. Push, PR, or MR only when the request asks for it.
 - **Repeated corrections.** When the user corrects something the repository's agent instruction file already has a rule for, the rule did not hold (`principle-encode-lessons-in-structure`). Fix the mistake, and name the `correct` skill in the reply as the way to make that mistake impossible.
-- **Library or API details** → Context7, per the global instructions. **Work tools** (Loki logs, Jira, GitLab) → the matching harness skill.
+- **Library or API details** → `library-docs` (Context7 connector first, `npx ctx7` otherwise), and name it in a brief whose step touches an outside library. **Work tools** (Loki logs, Jira, GitLab) → the matching harness skill.
 
 ## Principles
 
