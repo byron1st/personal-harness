@@ -19,7 +19,7 @@ OpenCode는 Claude Code 호환 모드를 기본 제공하여 `~/.claude/skills/`
 - **리뷰 섹션명**: `## Accepted Review Exceptions`, `## Applied Exceptions`.
 - **상태 어휘**: `pass | blocked | failed | needs-confirmation | needs-decision | changes-required` (+ test-dev 전용 `pass-with-suspected-defects`). 번역·동의어 치환 금지.
 - **ID 규칙**: `AC-N`, `AR-NNN`, `TEST-NNN`(test Worker가 부여), `REVIEW-NNN`(aggregate 시 메인 세션이 부여 — reviewer 부여 금지).
-- **스킬·에이전트 이름**: `plan-dev`, `implement-dev`, `fix-dev`, `test-dev`, `review-code`, `commit-code` (optional PR/MR; `request-merge` is a routing alias), (도입 시) `dev-loop`; persona `planner`, `implementer`, `security-reviewer`, `reliability-reviewer`, `maintainability-reviewer`, `senior-generalist-reviewer`.
+- **스킬·에이전트 이름**: `plan-dev`, `implement-dev`, `fix-dev`, `test-dev`, `review-code`, `commit-code` (optional PR/MR; `request-merge` is a routing alias), (도입 시) `dev-loop`; persona `architect`, `implementer`, `security-reviewer`, `reliability-reviewer`, `maintainability-reviewer`, `senior-generalist-reviewer`.
 - **파일명 규칙**: `{timestamp}_{Jira}_PLAN|IMPL|LOOP_{title}.md`와 `-STEP-N` 접미 규칙.
 - **AR 불변식**: AR 엔트리는 사용자의 명시적 Accept 응답이 있을 때만 기록한다. 어떤 플랫폼 변형에서도 이 규칙을 완화하거나 자동화하는 번역을 하지 않는다.
 
@@ -222,9 +222,9 @@ Claude Code hook은 `settings.json`의 `hooks` 블록과 `hooks/*.sh` 스크립�
 - Claude Code 소스: `hooks/claude/settings.json` + `hooks/claude/hooks/*.sh`
 - OpenCode 대상: `hooks/opencode/<plugin-name>.js` (단일 JS 파일로 통합)
 - personal harness의 설치 대상은 `~/.config/opencode/personal-harness.js`다.
-- personal harness에서는 Claude Code의 hook script(`session-context.sh`, `git-identity-guard.sh`, `enforce-rg.sh`, `enforce-fd.sh`, `auto-format.sh`)를 **하나의 plugin 파일**로 통합한다. OpenCode plugin은 이벤트별 handler를 객체로 반환하므로, 여러 hook을 한 파일에서 처리하는 것이 자연스럽다.
+- personal harness에서는 Claude Code의 hook script(`session-context.sh`, `enforce-rg.sh`, `enforce-fd.sh`, `auto-format.sh`)를 **하나의 plugin 파일**로 통합한다. OpenCode plugin은 이벤트별 handler를 객체로 반환하므로, 여러 hook을 한 파일에서 처리하는 것이 자연스럽다.
 - 문서 드리프트 검사는 hook/plugin으로 구현하지 않는다. 모든 플랫폼의 `commit-code` skill이 커밋 후 변경 범위를 읽기 전용으로 검사하고, 필요한 문서와 업데이트 개요만 사용자에게 보고한다.
-- plugin은 `opencode.jsonc`가 있으면 이를 우선하고 없으면 `opencode.json`을 사용하는 config의 `plugin` 배열에 `"./personal-harness.js"` 문자열로 등록한다. Git identity는 기본적으로 환경변수에서 읽는다.
+- plugin은 `opencode.jsonc`가 있으면 이를 우선하고 없으면 `opencode.json`을 사용하는 config의 `plugin` 배열에 `"./personal-harness.js"` 문자열로 등록한다. 레포 설정(타입, 커밋 identity, GitLab 옵션)은 `~/.agents/scripts/repo-config.sh get`으로 읽는다.
 
 ### Event mapping
 
@@ -276,7 +276,7 @@ export const PersonalHarness = async ({ directory, worktree, client }, options =
 ```
 
 - plugin function의 첫 인자 `ctx`는 `directory`, `worktree`, `project`, `client`, `$`(Bun shell)를 제공한다. cwd fallback은 `worktree || directory`를 사용한다. session context를 `client.session.prompt`로 주입하므로 `client`를 반드시 destructure한다.
-- plugin function의 두 번째 인자 `options`는 tuple 형태로 plugin을 등록할 때 전달할 수 있는 선택적 옵션이다. personal harness의 표준 문자열 등록에서는 비어 있으며, `identityConfig()`가 `PERSONAL_GIT_EMAIL`, `PERSONAL_GIT_NAME`, `WORK_GIT_EMAIL`, `WORK_GIT_NAME`, `WORK_GITLAB_HOST` 환경변수로 fallback한다.
+- plugin function의 두 번째 인자 `options`는 tuple 형태로 plugin을 등록할 때 전달할 수 있는 선택적 옵션이다. personal harness의 표준 문자열 등록에서는 비어 있다. 레포 설정은 options나 환경변수가 아니라 `repo-config.sh get`에서 온다.
 - plugin function은 hook handler 객체를 반환한다. handler key는 이벤트명(`tool.execute.before`, `tool.execute.after`, `event` 등)이다.
 
 ### Plugin configuration in opencode.jsonc or opencode.json
@@ -293,7 +293,7 @@ plugin은 OpenCode config의 `plugin` 배열에 경로 문자열로 등록한다
 
 - plugin 경로는 `~/.config/opencode/` 기준 상대경로다. 설치 시 `hooks/opencode/personal-harness.js`를 `~/.config/opencode/personal-harness.js`로 복사한다.
 - `scripts/apply-to-personal.sh`는 `~/.config/opencode/opencode.jsonc`가 있으면 이를 검사하고, 없으면 `opencode.json`을 검사한다. 표준 등록은 정확히 `"./personal-harness.js"` 문자열이다.
-- Git identity는 Claude Code와 같은 환경변수(`PERSONAL_GIT_EMAIL`, `PERSONAL_GIT_NAME`, `WORK_GIT_EMAIL`, `WORK_GIT_NAME`, `WORK_GITLAB_HOST`)를 사용한다. plugin의 선택적 `gitIdentity` options는 호환용 override이며 표준 설치에 필수인 config가 아니다.
+- Git identity와 레포 타입은 환경변수가 아니라 각 레포의 로컬 git config에 있고, `~/.agents/scripts/repo-config.sh`가 읽고 쓴다(루트 `AGENTS.md` → Repository Settings).
 - Claude Code의 `hooks/claude/settings.json`은 OpenCode에서 대응물이 없다. plugin 파일 자체가 hook 정의이므로, `settings.json`의 `hooks` 블록을 별도로 둘 필요가 없다.
 
 ### Script I/O and blocking
@@ -310,13 +310,12 @@ Claude Code의 각 hook script를 OpenCode plugin function으로 매핑한다:
 
 | Claude Code script | OpenCode plugin function | 이벤트 |
 | --- | --- | --- |
-| `session-context.sh` | `repoContext(cwd, gitIdentity)` + `announceSessionContext(client, cwd, gitIdentity, sessionID)` | `event` (`session.created`) |
-| `git-identity-guard.sh` | `guardGitIdentity(command, cwd, gitIdentity)` | `tool.execute.before` |
+| `session-context.sh` | `repoContext(cwd)` (runs `repo-config.sh get`) + `announceSessionContext(client, cwd, sessionID)` | `event` (`session.created`) |
 | `enforce-rg.sh` | `guardSearchCommands(command)` (rg 부분) | `tool.execute.before` |
 | `enforce-fd.sh` | `guardSearchCommands(command)` (fd 부분) | `tool.execute.before` |
 | `auto-format.sh` | `runAutoFormat(cwd)` | `tool.execute.after` |
 
-- Claude Code의 3개 PreToolUse hook script(`git-identity-guard.sh`, `enforce-rg.sh`, `enforce-fd.sh`)는 OpenCode에서 `tool.execute.before` handler 하나로 통합된다. `input.tool === "bash"`인 경우에만 `guardSearchCommands`와 `guardGitIdentity`를 순차 호출한다.
+- Claude Code의 2개 PreToolUse hook script(`enforce-rg.sh`, `enforce-fd.sh`)는 OpenCode에서 `tool.execute.before` handler 하나로 통합된다. `input.tool === "bash"`인 경우에만 `guardSearchCommands`를 호출한다.
 - Claude Code의 `auto-format.sh`는 `tool.execute.after` handler에서 `runAutoFormat` 함수로 옮긴다. Makefile을 찾아 `fmt`/`format` target을 실행하는 로직은 동일하다. `spawnSync` 대신 Bun의 `$` shell API를 쓸 수도 있지만, `node:child_process`의 `spawnSync`를 써도 무방하다.
 
 
@@ -324,11 +323,11 @@ Claude Code의 각 hook script를 OpenCode plugin function으로 매핑한다:
 
 - plugin 파일이 유효한 JS module이고 `export`로 hook handler 객체를 반환하는가.
 - 선택된 OpenCode config(`opencode.jsonc` 우선, 없으면 `opencode.json`)의 `plugin` 배열에 `"./personal-harness.js"` 문자열이 등록되어 있는가.
-- `event` handler가 `event.type === "session.created"`를 필터링하고, work/personal context를 같은 sessionID에 한 번만 주입하는가.
-- `tool.execute.before` handler가 `input.tool === "bash"` 필터를 갖고, `guardSearchCommands`와 `guardGitIdentity`를 호출하는가.
+- `event` handler가 `event.type === "session.created"`를 필터링하고, 레포 설정 context를 같은 sessionID에 한 번만 주입하는가.
+- `tool.execute.before` handler가 `input.tool === "bash"` 필터를 갖고, `guardSearchCommands`를 호출하는가.
 - `tool.execute.after` handler가 `["edit","write","apply_patch"].includes(input.tool)` 필터를 갖고, `runAutoFormat`을 호출하는가.
 
-- plugin이 Claude Code와 같은 git identity 환경변수(`PERSONAL_GIT_EMAIL`, `WORK_GIT_EMAIL` 등)를 fallback으로 읽는가.
+- plugin이 레포 타입을 추론하지 않고 `repo-config.sh get`의 결과만 쓰며, 설정이 없으면 사용자에게 물으라고 안내하는가.
 - 샘플 입력으로 스모크 테스트: 차단 케이스가 `throw new Error`를 발생시키는가; auto-format이 실패 시 에러를 전달하는가.
 
 ## Out of scope
