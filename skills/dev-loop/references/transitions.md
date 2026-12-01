@@ -21,7 +21,7 @@ Mode is resolved at preflight (`light` | `full` | `noreview`) and frozen in the 
 | PLANNED | (preflight) | checks pass | all | IMPLEMENTING |
 | PLANNED | (preflight) | plan/AC/AB missing or not single-step | all | REFUSED — route to `plan-dev` |
 | IMPLEMENTING | implement-dev | `pass` | all | TESTING |
-| IMPLEMENTING | implement-dev | `needs-design-decision` | all | start `plan-consultant` read-only → resume `implementer` with the decision in the brief. Does not consume loop budget. Not `blocked`. |
+| IMPLEMENTING | implement-dev | `needs-design-decision` | all | start `architect` read-only → resume `implementer` with the decision in the brief. Does not consume loop budget. Not `blocked`. |
 | IMPLEMENTING | implement-dev | `blocked` | all | BLOCKED_DIRECTION — surface `## Decision Needed`, suggest `plan-dev` re-entry |
 | IMPLEMENTING | implement-dev | `failed` | all | start the same `implementer` once more; if still `failed` → ESCALATED |
 | TESTING | test-dev | `pass` | light, full | REVIEWING |
@@ -39,7 +39,7 @@ Mode is resolved at preflight (`light` | `full` | `noreview`) and frozen in the 
 | FIXING | fix-dev (per finding) | `pass` (all queued fixes) | all | TESTING(reduced) — opens round N+1 |
 | FIXING | fix-dev | `needs-confirmation` | all | Fix needs its own plan. Inside the plan's direction → classify the finding Accept with basis `out-of-scope`, record the follow-up, continue. Outside it → BLOCKED_DIRECTION |
 | FIXING | fix-dev | `blocked` | all | ESCALATED |
-| FIXING | fix-dev | `failed` | all | start the same `fixer` once more; if still `failed` → ESCALATED |
+| FIXING | fix-dev | `failed` | all | start a fresh `implementer` with the same `fix-dev` brief once more; if still `failed` → ESCALATED |
 
 Any unresolved `## Decision Needed` in any return stops the loop regardless of row: direction conflicts → BLOCKED_DIRECTION, everything else → ESCALATED.
 

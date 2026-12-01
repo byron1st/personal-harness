@@ -47,9 +47,9 @@ subagent_model=$(echo "$input" | jq -r '.subagent_model // ""')
 
 # Expected base model per agent, mirroring the placement table in agents/AGENTS.md.
 case "$subagent_type" in
-  planner|plan-consultant|security-reviewer|reliability-reviewer)
+  architect|security-reviewer|reliability-reviewer)
     expected="grok-4.7"; tier="T1" ;;
-  implementer|fixer|tester|maintainability-reviewer|senior-generalist-reviewer)
+  implementer|tester|maintainability-reviewer|senior-generalist-reviewer)
     expected="grok-4.7"; tier="T2" ;;
   *)
     allow ;;

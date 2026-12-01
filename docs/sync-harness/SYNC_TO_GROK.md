@@ -23,7 +23,7 @@
 - **리뷰 섹션명**: `## Accepted Review Exceptions`, `## Applied Exceptions`.
 - **상태 어휘**: `pass | blocked | failed | needs-confirmation | needs-decision | changes-required | needs-design-decision` (+ `pass-with-suspected-defects`). `needs-design-decision`은 공통 어휘다.
 - **ID 규칙**: `AC-N`, `AR-NNN`, `TEST-NNN`, `REVIEW-NNN`.
-- **스킬·에이전트 이름**: 기존 목록 + `plan-consultant` · `tester` · `fixer` · `dev-loop` (modes `light`/`full`/`noreview`).
+- **스킬·에이전트 이름**: 기존 목록 + `architect` · `tester` · `dev-loop` (modes `light`/`full`/`noreview`).
 - **파일명 규칙** · **AR 불변식** · **루프 상태 기계**: 플랫폼 무관 — 그대로.
 
 ## Shared skills
@@ -39,7 +39,7 @@
 - 런타임 스크립트는 `$HOME/.agents/scripts/detect-commands.sh` 와 `$HOME/.agents/scripts/resolve-scope.sh`만.
 - `agents/<platform>/` 경로를 스킬에 넣지 않는다. Reporting contract는 persona 본문의 `## Reporting contract`로 지칭한다.
 - 스테이지 스킬은 persona를 띄우지 않는다. `dev-loop`가 단계 persona를 띄운다. standalone implement/test/fix는 현재 세션 in-place.
-- `(design-bearing)` TODO는 `## Stage Status: needs-design-decision`을 반환한다. 실행자가 `plan-consultant`를 띄우지 않는다. `needs-design-decision`은 공통 상태 어휘이며 `blocked`와 섞지 않는다.
+- `(design-bearing)` TODO는 `## Stage Status: needs-design-decision`을 반환한다. 실행자가 `architect`를 띄우지 않는다. `needs-design-decision`은 공통 상태 어휘이며 `blocked`와 섞지 않는다.
 - `failed` 재시도는 루프가 같은 persona를 한 번 더 띄운다. 스킬에 호스트 모델명을 적지 않는다.
 
 설치: `~/.agents/skills`가 유일 설치본. Claude만 스킬 단위 심링크 `~/.claude/skills/<name> → ~/.agents/skills/<name>`. Cursor/Codex/Grok 플랫폼 스킬 디렉터리에서 harness 이름은 제거한다.
@@ -64,14 +64,14 @@ agents_md: true
 
 | Claude | Grok |
 | --- | --- |
-| T1 역할(planner · plan-consultant · security/reliability reviewer) | `model: grok-4.7` + `effort: high` |
-| T2 쓰기·tester(implementer · fixer · tester) | `model: grok-4.7` + `effort: medium` |
+| T1 역할(architect · security/reliability reviewer) | `model: grok-4.7` + `effort: high` |
+| T2 쓰기·tester(implementer · tester) | `model: grok-4.7` + `effort: medium` |
 | T2 리뷰어(maintainability · senior-generalist) | `model: grok-4.7` + `effort: medium` |
 | `tools: Read, …` (read-only) | `permission_mode: plan` + spawn `capability_mode: read-only` |
 | `tools: …, Agent` | 삭제. depth 1이라 Worker는 consultant를 부르지 않음 |
 | `inherit` | **금지** |
 
-**Claude의 `model:` 값으로 매핑하지 않는다 — 역할의 티어로 매핑한다.** Claude는 `implementer`·`fixer`를 `opus` / `medium`(T1 모델 + T2 effort)에 두므로, 모델명만 보고 옮기면 두 역할이 T1 effort로 올라간다. `agents/AGENTS.md`의 배치표가 source of truth다.
+**Claude의 `model:` 값으로 매핑하지 않는다 — 역할의 티어로 매핑한다.** Claude는 `implementer`를 `opus` / `medium`(T1 모델 + T2 effort)에 두므로, 모델명만 보고 옮기면 두 역할이 T1 effort로 올라간다. `agents/AGENTS.md`의 배치표가 source of truth다.
 
 **4.7 effort 메뉴는 `low` · `medium` · `high` · `xhigh`** (기본 high). `xhigh`는 `plan-dev` 세션에만 쓴다. 에이전트 핀에는 `xhigh`를 넣지 않는다.
 
@@ -117,7 +117,7 @@ agents_md: true
 - [ ] compat.claude / compat.cursor off
 - [ ] 9 agents under `agents/grok/` with explicit `model` + `effort`, no `inherit` (all `grok-4.7`; T1/T2 is effort)
 - [ ] read-only six use `permission_mode: plan`
-- [ ] implementer returns `needs-design-decision`; the loop starts `plan-consultant`
+- [ ] implementer returns `needs-design-decision`; the loop starts `architect`
 - [ ] shared `skills/<name>/` (one `dev-loop`, modes in SKILL.md); scripts path `$HOME/.agents/scripts`
 - [ ] no `ExitPlanMode` / Claude Agent tool leftovers in skills
 - [ ] hooks harness.json + five scripts; SessionStart does not rely on stdout inject

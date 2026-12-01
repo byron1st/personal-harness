@@ -69,14 +69,14 @@ pass | blocked | failed | needs-design-decision
 | `pass` | Every TODO fulfilled, verification green, every AC evidenced |
 | `blocked` | At least one TODO hit a direction-level conflict; no code was written past it. Detail-level obstacles are not blockers |
 | `failed` | Verification failed irrecoverably after 3 attempts on the same error, or an unexpected hard error |
-| `needs-design-decision` | A `(design-bearing)` TODO needs a `plan-consultant` decision the executor did not make. Not `blocked`; does not consume loop budget |
+| `needs-design-decision` | A `(design-bearing)` TODO needs an `architect` decision the executor did not make. Not `blocked`; does not consume loop budget |
 
 ## C. Caller chat summary (③)
 
 After ② arrives, the caller renders 2-4 bullets — what changed, verification status, red-flag and open-question gist, TODO completion at a glance ("7개 중 6개 완료, TODO4 blocked") — plus a clickable Markdown link to the ① report. Not ② verbatim, not ①'s sections verbatim.
 
-`blocked` surfaces `## Decision Needed` first and stops. `needs-design-decision` goes to `plan-consultant` (loop) or the user (standalone).
+`blocked` surfaces `## Decision Needed` first and stops. `needs-design-decision` goes to `architect` (loop) or the user (standalone).
 
 ## D. Boundary
 
-This contract covers implementation only. `test-dev` and `review-code` keep their own. Spawn failure, the same-persona `failed` retry, and starting `plan-consultant` belong to `dev-loop` or the standalone user, not to this skill.
+This contract covers implementation only. `test-dev` and `review-code` keep their own. Spawn failure, the same-persona `failed` retry, and starting `architect` belong to `dev-loop` or the standalone user, not to this skill.

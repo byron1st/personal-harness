@@ -7,7 +7,7 @@ description: Fix a bug found during review or verification after implementation.
 
 Diagnose and patch **one** defect caught at a review or verification gate, then return a summary. Implementation noise — file reads, grep hits, diff iteration, test output — stays with the executor.
 
-This skill is methodology. It does not start a persona. Standalone (`/fix-dev`): the current session assembles the brief and does the work in place. Under `dev-loop`: the loop assembles the brief and starts one `fixer` persona per finding, sequentially.
+This skill is methodology. It does not start a persona. Standalone (`/fix-dev`): the current session assembles the brief and does the work in place. Under `dev-loop` or an `hwi-mode` playbook: the caller assembles the brief and starts a fresh `implementer` persona per finding, sequentially, with this skill named in the brief.
 
 ## Scope — the boundary that defines this skill
 
@@ -15,7 +15,7 @@ This skill is methodology. It does not start a persona. Standalone (`/fix-dev`):
 
 A fix belongs here when it needs no new design decision — only "make the existing intent actually work" — and when a reasonable engineer would not write a plan for it. New public contracts, new features, and changes in product direction belong to `plan-dev`.
 
-**The guard fires after reading the code, not before.** Once the root cause is understood, judge it against that boundary again. If it no longer fits, return `needs-confirmation` with a paragraph on why it exceeds the boundary and a rough sketch of what a proper `plan-dev` implementation would touch (files, contracts, tests) — and **edit nothing**. The caller shows the user and routes the work to `plan-dev`; it does not start a follow-up persona, and this skill does not continue the work itself.
+**The guard fires after reading the code, not before.** Once the root cause is understood, judge it against that boundary again. If it no longer fits, return `needs-confirmation` with a paragraph on why it exceeds the boundary and a rough sketch of what a proper `plan-dev` implementation would touch (files, contracts, tests) — and **edit nothing**. The caller decides what happens next (`dev-loop` records an out-of-scope follow-up or stops on a direction conflict; standalone, the user routes it to `plan-dev`); it does not start a follow-up persona, and this skill does not continue the work itself.
 
 ## Rules
 

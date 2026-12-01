@@ -46,7 +46,7 @@ The global instructions own Simplicity First and Surgical Changes. These four co
 
 ## Subagents
 
-- **Personas own stages**: `planner` and `plan-consultant` (planning), `implementer`, `tester`, `fixer`, and the four reviewers (dev loop). Their model and effort are pinned in their own files. Never pass a model to override them.
+- **Personas own stages**: `architect` (plan shaping and design-bearing forks), `implementer` (`implement-dev` and `fix-dev` briefs), `tester`, and the four reviewers. Their model and effort are pinned in their own files. A fresh instance per task gives fresh eyes; a separate persona type is only for a different pin, permission, or lens. Never pass a model to override them.
 - **Ad-hoc helpers** (bulk reads, log or trace parsing, transcript reading) use the host's general or explore agent, with the same `worker.md` first line.
 - **Fresh agent per task.** Give a retry or a follow-up to a new agent with the original brief, every later directive, and the prior agent's report. Resume an agent only when the work needs state that lives in it.
 - **You own every agent's output.** Read the diff or the return yourself before you build on it.

@@ -15,7 +15,7 @@
 - **리뷰 섹션명**: `## Accepted Review Exceptions`, `## Applied Exceptions`.
 - **상태 어휘**: `pass | blocked | failed | needs-confirmation | needs-decision | changes-required | needs-design-decision` (+ test-dev 전용 `pass-with-suspected-defects`). 번역·동의어 치환 금지. `needs-design-decision`은 공통 어휘다.
 - **ID 규칙**: `AC-N`, `AR-NNN`, `TEST-NNN`(test Worker가 부여), `REVIEW-NNN`(aggregate 시 메인 세션이 부여 — reviewer 부여 금지).
-- **스킬·에이전트 이름**: `plan-dev`, `implement-dev`, `fix-dev`, `test-dev`, `review-code`, `commit-code` (optional PR/MR; `request-merge` is a routing alias), `dev-loop` (modes `light`/`full`/`noreview`); persona `planner`, `implementer`, `security-reviewer`, `reliability-reviewer`, `maintainability-reviewer`, `senior-generalist-reviewer`.
+- **스킬·에이전트 이름**: `plan-dev`, `implement-dev`, `fix-dev`, `test-dev`, `review-code`, `commit-code` (optional PR/MR; `request-merge` is a routing alias), `dev-loop` (modes `light`/`full`/`noreview`); persona `architect`, `implementer`, `security-reviewer`, `reliability-reviewer`, `maintainability-reviewer`, `senior-generalist-reviewer`.
 - **파일명 규칙**: `{timestamp}_{Jira}_PLAN|IMPL|LOOP_{title}.md`와 `-STEP-N` 접미 규칙.
 - **AR 불변식**: AR 엔트리는 사용자의 명시적 Accept 응답이 있을 때만 기록한다. 어떤 플랫폼 변형에서도 이 규칙을 완화하거나 자동화하는 번역을 하지 않는다.
 
@@ -32,7 +32,7 @@
 - 런타임 스크립트는 `$HOME/.agents/scripts/detect-commands.sh` 와 `$HOME/.agents/scripts/resolve-scope.sh`만.
 - `agents/<platform>/` 경로를 스킬에 넣지 않는다. Reporting contract는 persona 본문의 `## Reporting contract`로 지칭한다.
 - 스테이지 스킬은 persona를 띄우지 않는다. `dev-loop`가 단계 persona를 띄운다. standalone implement/test/fix는 현재 세션 in-place.
-- `(design-bearing)` TODO는 `## Stage Status: needs-design-decision`을 반환한다. 실행자가 `plan-consultant`를 띄우지 않는다. `needs-design-decision`은 공통 상태 어휘이며 `blocked`와 섞지 않는다.
+- `(design-bearing)` TODO는 `## Stage Status: needs-design-decision`을 반환한다. 실행자가 `architect`를 띄우지 않는다. `needs-design-decision`은 공통 상태 어휘이며 `blocked`와 섞지 않는다.
 - `failed` 재시도는 루프가 같은 persona를 한 번 더 띄운다. 스킬에 호스트 모델명을 적지 않는다.
 
 설치: `~/.agents/skills`가 유일 설치본. Claude만 스킬 단위 심링크 `~/.claude/skills/<name> → ~/.agents/skills/<name>`. Cursor/Codex/Grok 플랫폼 스킬 디렉터리에서 harness 이름은 제거한다.
@@ -63,19 +63,19 @@ Claude frontmatter의 `model` / `effort`는 Codex role TOML의 `model` / `model_
 
 | Claude | Codex TOML | 비고 |
 | --- | --- | --- |
-| T1 역할 (planner · plan-consultant · security/reliability reviewer) | `model = "gpt-6.1-sol"` | T1 judgment |
-| `implementer` · `fixer` | `model = "gpt-6.1-sol"` | Claude에서 `opus`인 두 T2 쓰기 역할 — T1 모델 + T2 effort |
+| T1 역할 (architect · security/reliability reviewer) | `model = "gpt-6.1-sol"` | T1 judgment |
+| `implementer` | `model = "gpt-6.1-sol"` | Claude에서 `opus`인 T2 쓰기 역할(구현과 수정) — T1 모델 + T2 effort |
 | 그 외 T2 | `model = "gpt-6.1-sol"` | tester / T2 reviewers |
 | `effort: high` / `medium` / … | `model_reasoning_effort = "high"` 등 | 공통 구간 값 그대로 |
 | `tools: Read, Grep, Glob, Bash` | `sandbox_mode = "read-only"` + 본문 hard rule | 툴 화이트리스트는 없음 |
-| (없음 — write agent) | `sandbox_mode = "workspace-write"` | implementer / tester / fixer |
+| (없음 — write agent) | `sandbox_mode = "workspace-write"` | implementer / tester |
 
 **배치 요약 (하네스 기준):**
 
 | 역할 | model | effort |
 | --- | --- | --- |
-| planner · plan-consultant · security-reviewer · reliability-reviewer | `gpt-6.1-sol` | high (리뷰어 T1은 medium) |
-| implementer · fixer | `gpt-6.1-sol` | medium |
+| architect · security-reviewer · reliability-reviewer | `gpt-6.1-sol` | high (리뷰어 T1은 medium) |
+| implementer | `gpt-6.1-sol` | medium |
 | tester · maintainability-reviewer · senior-generalist-reviewer | `gpt-6.1-sol` | medium |
 
 - **`ultra` 금지.** automatic task delegation을 동반해 dev-loop 위임과 충돌한다.

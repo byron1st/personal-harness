@@ -27,7 +27,7 @@
 - **리뷰 섹션명**: `## Accepted Review Exceptions`, `## Applied Exceptions`.
 - **상태 어휘**: `pass | blocked | failed | needs-confirmation | needs-decision | changes-required | needs-design-decision` (+ test-dev 전용 `pass-with-suspected-defects`). 번역·동의어 치환 금지. `needs-design-decision`은 공통 어휘다.
 - **ID 규칙**: `AC-N`, `AR-NNN`, `TEST-NNN`(test Worker가 부여), `REVIEW-NNN`(aggregate 시 메인 세션이 부여 — reviewer 부여 금지).
-- **스킬·에이전트 이름**: `plan-dev`, `implement-dev`, `fix-dev`, `test-dev`, `review-code`, `commit-code` (optional PR/MR; `request-merge` is a routing alias), `dev-loop` (modes `light`/`full`/`noreview`); persona `planner`, `plan-consultant`, `implementer`, `tester`, `fixer`, `security-reviewer`, `reliability-reviewer`, `maintainability-reviewer`, `senior-generalist-reviewer`.
+- **스킬·에이전트 이름**: `plan-dev`, `implement-dev`, `fix-dev`, `test-dev`, `review-code`, `commit-code` (optional PR/MR; `request-merge` is a routing alias), `dev-loop` (modes `light`/`full`/`noreview`); persona `architect`, `implementer`, `tester`, `security-reviewer`, `reliability-reviewer`, `maintainability-reviewer`, `senior-generalist-reviewer`.
 - **파일명 규칙**: `{timestamp}_{Jira}_PLAN|IMPL|LOOP_{title}.md`와 `-STEP-N` 접미 규칙.
 - **AR 불변식**: AR 엔트리는 사용자의 명시적 Accept 응답이 있을 때만 기록한다. 어떤 플랫폼 변형에서도 이 규칙을 완화하거나 자동화하는 번역을 하지 않는다.
 - **루프 상태 기계**: `dev-loop` 세 모드(`light`/`full`/`noreview`)의 전이표·종료 술어·휴먼 게이트(TESTING Fix/Accept, READY_TO_COMMIT)는 플랫폼 무관이다. 그대로 옮긴다.
@@ -45,7 +45,7 @@
 - 런타임 스크립트는 `$HOME/.agents/scripts/detect-commands.sh` 와 `$HOME/.agents/scripts/resolve-scope.sh`만.
 - `agents/<platform>/` 경로를 스킬에 넣지 않는다. Reporting contract는 persona 본문의 `## Reporting contract`로 지칭한다.
 - 스테이지 스킬은 persona를 띄우지 않는다. `dev-loop`가 단계 persona를 띄운다. standalone implement/test/fix는 현재 세션 in-place.
-- `(design-bearing)` TODO는 `## Stage Status: needs-design-decision`을 반환한다. 실행자가 `plan-consultant`를 띄우지 않는다. `needs-design-decision`은 공통 상태 어휘이며 `blocked`와 섞지 않는다.
+- `(design-bearing)` TODO는 `## Stage Status: needs-design-decision`을 반환한다. 실행자가 `architect`를 띄우지 않는다. `needs-design-decision`은 공통 상태 어휘이며 `blocked`와 섞지 않는다.
 - `failed` 재시도는 루프가 같은 persona를 한 번 더 띄운다. 스킬에 호스트 모델명을 적지 않는다.
 
 설치: `~/.agents/skills`가 유일 설치본. Claude만 스킬 단위 심링크 `~/.claude/skills/<name> → ~/.agents/skills/<name>`. Cursor/Codex/Grok 플랫폼 스킬 디렉터리에서 harness 이름은 제거한다.
@@ -82,7 +82,7 @@ readonly: true
 
 Claude의 `tools: Read, Grep, Glob, Bash`는 Cursor에서 `readonly: true` 하나로 축약된다. Cursor 서브에이전트는 **MCP 툴을 포함해 부모의 모든 툴을 상속**하고, 제한 수단은 이 불리언뿐이다.
 
-- **읽기 전용 6개 에이전트(리뷰어 4종 · `planner` · `plan-consultant`)에 `readonly: true`를 빠짐없이 넣는다.** 아무것도 안 쓰면 모든 에이전트가 모든 툴을 갖는다 — Claude와 반대 방향의 위험이다.
+- **읽기 전용 5개 에이전트(리뷰어 4종 · `architect`)에 `readonly: true`를 빠짐없이 넣는다.** 아무것도 안 쓰면 모든 에이전트가 모든 툴을 갖는다 — Claude와 반대 방향의 위험이다.
 - **정보 손실을 본문에 주석으로 남긴다**: read-only가 `readonly` 불리언으로만 강제되며 툴 화이트리스트는 존재하지 않는다는 한 줄.
 - `readonly`는 **파일시스템 write/edit만 막고 읽기 셸은 통과시킨다.** `git diff`·`rg`는 정상이므로 리뷰어의 조사 능력은 손상되지 않는다.
 - 반대로 **명시적 허용은 불필요해진다.** Claude에서 `implementer.md`의 `tools:`에 `Agent`를 추가해야 했던 문제가 Cursor에는 없다.

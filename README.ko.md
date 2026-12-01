@@ -185,9 +185,9 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | 스킬 | 설명 | 실행 방식 | 산출물 |
 | --- | --- | --- | --- |
 | `hwi-mode` | 라우터: 목표를 재진술하고 playbook(Feature, Bug fix, Investigation)을 골라 단계별 스킬을 부른다. 되돌릴 수 있는 일은 스스로 결정하고, 대신 내린 결정을 모두 보고한다. 모든 에이전트 브리프 첫 줄인 `worker.md`를 함께 둔다 | 메인 세션 | playbook 산출물 |
-| `plan-dev` | 내장 Plan 모드의 인터뷰로 구현 플랜을 수립·승인하거나, `hwi-mode`가 부르면 자율 모드로 수립. 완료 조건 라운드에서 `Acceptance Contract`·`Authority Boundaries` 확정, 필요 시 다단계(main + sub-plans) 분할 | 메인 세션 (`planner` 조건부 위임) | `PLAN.md`·`research/` (run 디렉터리) |
+| `plan-dev` | 내장 Plan 모드의 인터뷰로 구현 플랜을 수립·승인하거나, `hwi-mode`가 부르면 자율 모드로 수립. 완료 조건 라운드에서 `Acceptance Contract`·`Authority Boundaries` 확정, 필요 시 다단계(main + sub-plans) 분할 | 메인 세션 (`architect` 조건부 위임) | `PLAN.md`·`research/` (run 디렉터리) |
 | `implement-dev` | 승인된 플랜을 구현하고 AC별 증거를 수집. 방향 충돌 시 `blocked` 반환. `(design-bearing)` TODO에서는 `needs-design-decision` 반환 | 루프가 `implementer` 시작; standalone은 현재 세션 | 코드 + IMPL 리포트 (`## TODO Fulfillment` 축) |
-| `fix-dev` | 리뷰·검증에서 발견된 결함을 한 건씩 원인 분석·수정·검증. 커밋하지 않음 | 루프가 `fixer` 시작; standalone은 현재 세션 | IMPL 리포트에 `## Fix` 누적 |
+| `fix-dev` | 리뷰·검증에서 발견된 결함을 한 건씩 원인 분석·수정·검증. 커밋하지 않음 | 루프나 playbook이 결함마다 새 `implementer` 시작; standalone은 현재 세션 | IMPL 리포트에 `## Fix` 누적 |
 | `test-dev` | git scope(기본: `main` 대비 diff) 기준으로 유닛/E2E 갭 채움과 mutation LIVED 제거. production 코드는 불변. 호출자가 mutation을 범위 밖으로 지정할 수 있다 | 루프가 `tester` 시작; standalone은 현재 세션 | 테스트 코드 (파일 아티팩트 없음) |
 | `review-code` | 호출자가 리뷰 페르소나를 병렬로 시작(기본 4축, 호출자가 부분집합 지정 가능)한 뒤 finding 종합. 리뷰어는 `Confidence`를 달아 전부 보고하고 **필터링은 이 스킬의 집계 단계**가 한다. HIGH/CRITICAL은 호출자가 직접 트리아지(기본 Fix, 근거가 있을 때만 Accept), Accept는 AR로 기록해 이후 리뷰에서 Waived 강등 | 루프 또는 standalone이 caller | finding 리포트, `Accepted Review Exceptions` |
 | `dev-loop` | 승인된 플랜(AC·AB 필수)으로 구현→테스트→[리뷰]→fix 사이클을 종료 술어 충족까지 자율 반복, READY_TO_COMMIT에서 정지. 모드: `light`(기본값, 2축, mutation 제외), `full`(4축 + mutation), `noreview`(리뷰 없음, mutation 제외). 단계 persona를 띄운다. 트리아지는 스스로 하고 커밋은 하지 않는다 | 메인 세션 | LOOP 파일 (append-only) |
@@ -211,11 +211,9 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 | 에이전트 | 페르소나 · 담당 | 호출 스킬 | 권한 |
 | --- | --- | --- | --- |
-| `planner` | 소프트웨어 아키텍트 — 방향·경계·인터페이스·리스크 검토, 사용자에게 물을 질문 목록 반환, 플랜 초안 리뷰 | `plan-dev` (모호·횡단·아키텍처 민감 작업에서 조건부) | 읽기 전용 |
-| `plan-consultant` | escalation hatch — 두 접근이 모두 플랜과 정합하지만 되돌리기 비싼 갈림길을 판정. 짧은 결정만 반환하고 코드는 쓰지 않음 | `dev-loop`가 `needs-design-decision`일 때 | 읽기 전용 |
+| `architect` | 소프트웨어 아키텍트. 브리프에 따라 두 가지 일: 플랜 형성·리뷰(방향·경계·계약·리스크, 기본값 달린 질문 목록) 또는 design-bearing 분기를 몇 줄로 결정(코드 없음) | `plan-dev` (조건부) · `dev-loop`의 `needs-design-decision` | 읽기 전용 |
 | `implementer` | 최소 코드 규율(minimal-code discipline)의 구현 Worker — 스코프 재논의 없음 | `dev-loop` (IMPLEMENTING) | 편집 가능 |
 | `tester` | 테스트 보강 Worker — 유닛/E2E 갭, LIVED mutant. 테스트 코드 전용이며 의심 결함은 `TEST-NNN` finding으로 보고 | `dev-loop` (TESTING) | 편집 가능 |
-| `fixer` | 단일 결함 실행자 — 최소 올바른 수정 + 회귀 테스트. 별도 플랜이 필요하면 `needs-confirmation` | `dev-loop` (FIXING) | 편집 가능 |
 | `security-reviewer` | 보안 축 — authn/authz, 비밀 처리, 주입, 암호화 오용, TOCTOU | `review-code` (병렬) | 읽기 전용 |
 | `reliability-reviewer` | 신뢰성 축 — 오류 처리, 리소스 수명, 동시성, 타임아웃, 부분 실패 | `review-code` (병렬) | 읽기 전용 |
 | `maintainability-reviewer` | 유지보수성 축 — 스타일 일관성, 추상화 적정성, 네이밍, 모듈 경계, dead code | `review-code` (병렬) | 읽기 전용 |
@@ -269,29 +267,27 @@ Claude는 `model`·`effort` 두 필드를 쓴다. **Codex**는 TOML `model` + `m
 
 | 에이전트 | Claude | Codex | Cursor | Grok Build | 근거 |
 | --- | --- | --- | --- | --- | --- |
-| `planner` | `opus` / `high` | Sol / high | `grok-4.7[effort=high]` | `grok-4.7` / high (plan) | 아키텍처 판단 |
-| `plan-consultant` | `opus` / `high` | Sol / high | `grok-4.7[effort=high]` | `grok-4.7` / high (plan) | 루프가 `needs-design-decision`에서 시작 |
+| `architect` | `opus` / `high` | Sol / high | `grok-4.7[effort=high]` | `grok-4.7` / high (plan) | 아키텍처 판단과 design-bearing 분기 결정. **Grok: 분기 결정은 메인 세션이 띄운다** (깊이 1) |
 | `security-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7[effort=high]` | `grok-4.7` / high (plan) | miss 비용 최대 |
 | `reliability-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7[effort=high]` | `grok-4.7` / high (plan) | 반사실 시뮬레이션 |
 | `implementer` | **`opus` / `medium`** | **Sol / medium** | `grok-4.7[effort=medium]` | `grok-4.7` / **medium** | 장문맥; T1 모델 + T2 effort |
 | `tester` | `sonnet` / `medium` | Sol / medium | `grok-4.7[effort=medium]` | `grok-4.7` / medium | 기계 목표; Cursor·Grok noreview 품질 게이트 |
-| `fixer` | **`opus` / `medium`** | **Sol / medium** | **`grok-4.7[effort=medium]`** | `grok-4.7` / medium | finding = 명세; 단 전 플랫폼에서 `implementer`와 동급 |
 | `maintainability-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7[effort=medium]` | `grok-4.7` / medium (plan) | 패턴 매칭 |
 | `senior-generalist-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7[effort=medium]` | `grok-4.7` / medium (plan) | catch-all |
 
 **effort: 최상단은 사지 않는다.** 기본 effort에서 `max`까지 올려도 티어 전반에서 몇 점 차이라, `xhigh`는 되돌릴 수 없는 결정에만 쓴다. T2 행은 모든 플랫폼에서 `medium`이다.
 
-**`fixer`는 전 플랫폼에서 T2 bulk가 아니라 `implementer`를 따라간다.** 수정을 쓰는 일은 변경을 쓰는 일과 입력 모양이 같다(브리프 · 리포트 · 주변 코드), 그리고 싼 모델은 그 가격 이점을 턴 수로 반납했다. 그래서 Codex는 Sol, Cursor는 Grok 4.7, Claude는 Opus에 둔다. Cursor와 Grok Build의 `tester`도 4.7 medium이다 — 기본 루프 모드는 `light`이라 tester가 T2 리뷰어 2종 옆에 있고, Composer는 지시를 자주 무시했다. `maintainability-reviewer`와 `senior-generalist-reviewer`도 4.7 medium이다 — `grok-4.5`는 가격 메리트가 없다.
+**수정도 `implementer`가 맡는다.** 수정을 쓰는 일은 변경을 쓰는 일과 입력 모양이 같다(브리프 · 리포트 · 주변 코드), 그리고 싼 모델은 그 가격 이점을 턴 수로 반납했다. 그래서 Codex는 Sol, Cursor는 Grok 4.7, Claude는 Opus에 둔다. Cursor와 Grok Build의 `tester`도 4.7 medium이다 — 기본 루프 모드는 `light`이라 tester가 T2 리뷰어 2종 옆에 있고, Composer는 지시를 자주 무시했다. `maintainability-reviewer`와 `senior-generalist-reviewer`도 4.7 medium이다 — `grok-4.5`는 가격 메리트가 없다.
 
-**Claude의 쓰기 역할 둘은 T1 모델을 T2 effort로 돌린다.** `implementer`·`fixer`는 `sonnet`이 아니라 `opus` / `medium`이다 — 이 하네스에서 재보니 Sonnet은 같은 작업에 턴을 더 써서 1.67배 가격 차를 그대로(그 이상) 반납했고, 그 턴마다 플랜과 repo slice를 다시 읽었다. 티어는 여전히 T2이고 그걸 표현하는 건 effort다. T2의 나머지(`tester`·`maintainability-reviewer`·`senior-generalist-reviewer`)는 출력이 한정되고 재검증되므로 `sonnet`에 남는다. Codex는 T2를 모델로 나누지 않는다 — T2 역할은 모두 Sol / `medium`이고, T1/T2는 effort로만 구분된다.
+**Claude의 쓰기 역할은 T1 모델을 T2 effort로 돌린다.** `implementer`는 `sonnet`이 아니라 `opus` / `medium`이다 — 이 하네스에서 재보니 Sonnet은 같은 작업에 턴을 더 써서 1.67배 가격 차를 그대로(그 이상) 반납했고, 그 턴마다 플랜과 repo slice를 다시 읽었다. 티어는 여전히 T2이고 그걸 표현하는 건 effort다. T2의 나머지(`tester`·`maintainability-reviewer`·`senior-generalist-reviewer`)는 출력이 한정되고 재검증되므로 `sonnet`에 남는다. Codex는 T2를 모델로 나누지 않는다 — T2 역할은 모두 Sol / `medium`이고, T1/T2는 effort로만 구분된다.
 
 **Codex 전용.** `model_reasoning_effort = "ultra"`는 쓰지 않는다 — 자동 태스크 위임이 이 하네스의 dispatch와 충돌한다. Luna는 어떤 에이전트 역할에도, `dev-loop` 컨트롤러 세션에도 두지 않는다 — 리뷰어·`tester`의 diff+주변 코드와, 컨트롤러가 쌓는 LOOP·단계 반환이 모두 긴 컨텍스트 절벽에 걸린다. 공유 기본 루프 모드는 **`light`**다.
 
-**Grok Build 전용.** 쓰는 카탈로그는 `grok-4.7`만(SuperGrok 구독 쿼터). `grok-4.5`는 쓰지 않는다. 4.7 effort는 `low|medium|high|xhigh`. 서브에이전트 깊이 1이라 design-bearing은 루프가 `needs-design-decision`에서 `plan-consultant`를 시작한다. 기본 루프 모드는 **`light`**. `[compat.claude]`·`[compat.cursor]`를 끈다.
+**Grok Build 전용.** 쓰는 카탈로그는 `grok-4.7`만(SuperGrok 구독 쿼터). `grok-4.5`는 쓰지 않는다. 4.7 effort는 `low|medium|high|xhigh`. 서브에이전트 깊이 1이라 design-bearing은 루프가 `needs-design-decision`에서 `architect`를 시작한다. 기본 루프 모드는 **`light`**. `[compat.claude]`·`[compat.cursor]`를 끈다.
 
 **Cursor의 effort 값은 Claude 값이 아니다.** Grok 4.7은 `low/medium/high/xhigh`(기본 `high`)다. T1 리뷰어는 `high` — 예약된 `xhigh` 바로 아래이며 Claude/Codex T1 리뷰어와 같은 모양이다. Cursor T2는 Grok Build와 같다: 전 역할 `grok-4.7`, T2는 `[effort=medium]`. Composer 2.5와 `grok-4.5`는 쓰지 않는다.
 
-`implementer`와 `fixer`는 Cursor에서 T1 **모델**을 유지한다. 두 모델의 agentic 격차가 정확히 이 일에 떨어지고, plan+research+컨벤션+코드를 함께 싣는 역할에 200K 창은 맞지 않는다 — 그래서 모델 대신 effort를 내렸다.
+`implementer`는 Cursor에서 T1 **모델**을 유지한다. 두 모델의 agentic 격차가 정확히 이 일에 떨어지고, plan+research+컨벤션+코드를 함께 싣는 역할에 200K 창은 맞지 않는다 — 그래서 모델 대신 effort를 내렸다.
 
 **Cursor 표 행과 `hooks/cursor/hooks/model-pin-guard.sh`는 한 사실이 두 파일에 있는 것이다.** Cursor 행을 고치면 가드의 `case` 문도 같이 고친다. 갈라지면 가드가 정상 dispatch를 거부한다. Codex에는 해당 가드가 없다 — 역할 파일이 핀의 권위 소스다.
 

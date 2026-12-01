@@ -7,11 +7,11 @@ description: Create an implementation plan and write it, with its research, to a
 
 Refine an implementation plan entirely inside plan mode, then write it to its run directory (see Artifacts) the moment plan mode ends.
 
-The main session runs the interview. When the work is ambiguous, cross-cutting, or architecture-sensitive, start the read-only `planner` persona — before drafting, for an architecture view plus the high-impact questions to put to the user, and again on the draft for a fit-and-over-planning pass. A persona cannot talk to the user, so every question it raises comes back through this session. Open every `planner` brief with `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.`, with `<home>` the expanded home directory. Skip both for trivial work.
+The main session runs the interview. When the work is ambiguous, cross-cutting, or architecture-sensitive, start the read-only `architect` persona with a plan-shaping brief — before drafting, for an architecture view plus the high-impact questions to put to the user, and again on the draft for a fit-and-over-planning pass. A persona cannot talk to the user, so every question it raises comes back through this session. Open every `architect` brief with `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.`, with `<home>` the expanded home directory. Skip both for trivial work.
 
 ## Plan-mode protocol
 
-Everything up to approval is **read-only**: reads, searches, questions, the `planner` persona. No writes to the working tree or the run directory.
+Everything up to approval is **read-only**: reads, searches, questions, the `architect` persona. No writes to the working tree or the run directory.
 
 Present the finished plan and wait for the host's own approval flow — do not call a host-specific plan-exit tool.
 

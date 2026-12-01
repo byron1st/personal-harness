@@ -53,13 +53,15 @@ Two different modes named in one utterance → take the stricter one and say so.
 | IMPLEMENTING | `implementer` (one) | `implement-dev` |
 | TESTING | `tester` (one) | `test-dev` |
 | REVIEWING | the mode's axis set, in parallel | `review-code` (executor section; the loop follows the caller section) |
-| FIXING | `fixer` (one per finding, sequential) | `fix-dev` |
+| FIXING | `implementer` (a fresh one per finding, sequential) | `fix-dev` |
 
 Every persona brief opens with `Read <home>/.agents/skills/hwi-mode/worker.md before anything else.`, with `<home>` the expanded home directory. It carries the operator rules (no questions, reversible choices recorded, no commits) to a persona that cannot load `hwi-mode`.
 
+The brief names the skill the persona follows; `implementer` runs both `implement-dev` and `fix-dev` briefs, and freshness comes from a new instance per stage, not a separate agent type.
+
 Two things the brief must carry, because leaving them to description matching gets them wrong: in `light` / `noreview`, that **mutation is out of scope for this run**; and at REVIEWING, **the exact axis set** for this mode.
 
-With multiple Fix-classified findings in one round, start one `fixer` per finding sequentially — each brief carrying its `Finding ID` and `Loop context` — and re-enter TESTING/REVIEWING once, after all of them.
+With multiple Fix-classified findings in one round, start one fresh `implementer` with a `fix-dev` brief per finding, sequentially — each brief carrying its `Finding ID` and `Loop context` — and re-enter TESTING/REVIEWING once, after all of them.
 
 LOOP log lines stay skill names (`implement-dev: pass`); do not rename them to personas.
 
@@ -72,7 +74,7 @@ PLANNED → IMPLEMENTING → TESTING → [REVIEWING] → READY_TO_COMMIT
    │            │            │          └─ changes-required → FIXING
    │            │            └─ pass-with-suspected-defects → triage(loop) ─ Fix → FIXING
    │            │                                             └─ Accept → AR 기록(evidenced) → re-evaluate
-   │            ├─ needs-design-decision → plan-consultant (read-only) → resume implementer
+   │            ├─ needs-design-decision → architect (read-only) → resume implementer
    │            ├─ blocked (direction conflict) → BLOCKED_DIRECTION → report / plan-dev
    │            └─ failed → same persona once → still failed → ESCALATED → report
    └─ FIXING → TESTING(reduced) → [REVIEWING]     (= one remediation round)
@@ -84,7 +86,7 @@ REVIEWING exists in `light` and `full` only; in `noreview`, TESTING `pass` goes 
 
 **`failed` retry**: start the **same persona** once more with the same brief plus a line naming what the first attempt tried and observed. Still `failed` → ESCALATED. Do not name a host model. `blocked`, `needs-confirmation`, and `needs-design-decision` are never retried this way.
 
-**`needs-design-decision`**: start `plan-consultant` read-only with the fork brief, collect its short decision, resume `implementer` with it. Does not consume loop budget. Not `blocked`.
+**`needs-design-decision`**: start `architect` read-only with the fork brief, collect its short decision, resume `implementer` with it. Does not consume loop budget. Not `blocked`.
 
 ## Decisions the loop owns
 
