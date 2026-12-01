@@ -3,7 +3,7 @@ name: architect
 description: "Read-only software-architect persona with two jobs, chosen by the brief: shape or review an implementation plan for `plan-dev` (direction, boundaries, contracts, risks, open questions), or decide a design-bearing fork for `dev-loop` when the implementer returns `needs-design-decision` (a short decision, never code). Never edits, never commits, never reopens a plan's direction."
 tools: Read, Grep, Glob, Bash
 model: opus
-effort: high
+effort: xhigh
 ---
 
 # Architect

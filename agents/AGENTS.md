@@ -1,28 +1,36 @@
 # Agent Placement
 
-Per-agent `model` / `effort` pins for all three platforms, with the rationale for each. This file loads automatically when working with files under `agents/`; the tier *definitions* it builds on live in the root `AGENTS.md` `## Model Tier` section.
+Which tier each persona sits in and why, and how each platform writes a pin. This file loads automatically when working with files under `agents/`; the tier *definitions* live in the root `AGENTS.md` `## Model Tier` section.
 
-Claude keeps `model` and `effort` as two fields. **Codex** uses TOML `model` + `model_reasoning_effort` (+ `sandbox_mode` for read-only). **Grok Build** uses `model` + `effort` + `permission_mode` (plan = read-only edits blocked, read shell allowed); spawn may also pass `capability_mode: read-only`.
+**The pins themselves are not written here.** Every persona in a tier runs the same model and effort on a given platform, and the persona files are the only place that says which. `/setup-harness` shows the current pins (`scripts/tier.sh show` in that skill) and moves a whole tier on one platform at once. Do not hand-edit one persona's pin: a tier that drifts apart inside one platform is the mistake this layout exists to prevent.
 
-| Agent | Claude | Codex | Grok Build `model` / `effort` | Why this tier |
+## Tiers
+
+| Agent | Tier | Why this tier |
+| --- | --- | --- |
+| `architect` | T1 | Architecture calls and expensive-to-reverse forks are irreversible and unverifiable; one read-only persona serves `plan-dev` and the loop's `needs-design-decision` |
+| `security-reviewer` | T1 | A missed authz bypass is unrecoverable once shipped |
+| `reliability-reviewer` | T1 | Counterfactual simulation of races and partial failure is the first thing weaker models lose |
+| `implementer` | T2 | The plan is the spec and tests and review check the result, but the role reads plan, research, conventions, and code at once; also runs `fix-dev` briefs, one defect per instance |
+| `tester` | T2 | Unit and e2e gaps against a green suite; barred from production code; quality gate next to `light`'s two T2 reviewers |
+| `maintainability-reviewer` | T2 | Specified pattern matching against the surrounding code and the project rules |
+| `senior-generalist-reviewer` | T2 | Calibrated catch-all with the lowest miss cost of the four axes |
+
+Each persona body carries the same reasoning on its `Tier:` line, which is also how `tier.sh` finds a persona's tier. The line names no model, so a pin change never makes it stale.
+
+## Pin format per platform
+
+| Platform | File | Pin fields | Read-only switch | Effort values `tier.sh` accepts |
 | --- | --- | --- | --- | --- |
-| `architect` | `opus` / `high` | `gpt-6.1-sol` / `high` | `grok-4.7` / `high` (plan) | Architecture calls and expensive-to-reverse forks are irreversible and unverifiable; one read-only persona serves `plan-dev` and the loop's `needs-design-decision` |
-| `security-reviewer` | `opus` / `medium` | `gpt-6.1-sol` / `medium` | `grok-4.7` / `high` (plan) | Missed authz bypass is unrecoverable |
-| `reliability-reviewer` | `opus` / `medium` | `gpt-6.1-sol` / `medium` | `grok-4.7` / `high` (plan) | Counterfactual simulation is the first thing weaker models lose |
-| `implementer` | **`opus` / `medium`** | **`gpt-6.1-sol` / `medium`** | `grok-4.7` / **`medium`** (default) | Long-context agentic role; T1 model at T2 effort. Also runs `fix-dev` briefs (one defect per instance) |
-| `tester` | `sonnet` / `medium` | `gpt-6.1-sol` / `medium` | `grok-4.7` / `medium` | Unit and e2e gaps against a green suite; barred from production code; quality gate alongside `light`'s two T2 reviewers |
-| `maintainability-reviewer` | `sonnet` / `medium` | `gpt-6.1-sol` / `medium` | `grok-4.7` / `medium` (plan) | Specified pattern matching |
-| `senior-generalist-reviewer` | `sonnet` / `medium` | `gpt-6.1-sol` / `medium` | `grok-4.7` / `medium` (plan) | Calibrated catch-all, lowest miss cost |
+| Claude Code | `agents/claude/*.md` | frontmatter `model`, `effort` | `tools` list without write tools | `low` `medium` `high` `xhigh` `max` |
+| Codex | `agents/codex/*.toml` | `model`, `model_reasoning_effort` | `sandbox_mode = "read-only"` | `low` `medium` `high` `xhigh` `max` |
+| Grok Build | `agents/grok/*.md` | frontmatter `model`, `effort` | `permission_mode: plan` (edits blocked, read shell allowed); a spawn may also pass `capability_mode: read-only` | `low` `medium` `high` `xhigh` |
 
-**effort: do not buy the top of the scale.** The jump from a model's default effort to `max` is worth a couple of points across the board, so `xhigh` is reserved for decisions that cannot be revisited. Every T2 row sits at `medium` on every platform.
+**Codex:** never `model_reasoning_effort = "ultra"`; it adds automatic task delegation that collides with this harness's own dispatch, and `tier.sh` refuses it.
 
-**The write-heavy T2 role runs the T1 model at T2 effort.** `implementer` (which also runs `fix-dev` briefs) is `opus` / `medium` on Claude, not `sonnet`: measured on this harness, Sonnet needed enough extra turns per task to hand back the 1.67x price gap and then some, and each of those turns re-read the plan and the repo slice. The tier is still T2 — the *effort* is what encodes that, and everything else in the T2 block stays on `sonnet` (`tester`, `maintainability-reviewer`, `senior-generalist-reviewer`), where the output is bounded and re-verified. Codex does not split T2 by model: every T2 role runs `gpt-6.1-sol` / `medium`, so effort alone distinguishes T1 from T2 there, as on Grok Build.
+**Grok Build:** subagent nesting depth is **1**, so the implementer must not start `architect`; it returns `needs-design-decision` and the loop starts the architect. A pin on a non-Grok model (a Claude model, for example) depends on the plan including it; when it does not, Grok Build falls back to a compatible model without an error. Turn off Grok's `[compat.*]` scanners so pure Grok agent and hook paths win and skills load from `~/.agents/skills`. Global instructions install to **`~/.grok/rules/AGENTS.md`**.
 
-**Codex-specific:** never set `model_reasoning_effort = "ultra"` — it adds automatic task delegation that collides with this harness's own dispatch. **`gpt-6-luna` is unused**: its long-context cliff (MRCR 41.3%) hits reviewers and `tester` (diff plus surrounding code) and the `dev-loop` controller (LOOP + plan + stage returns). The controller session runs on Sol / high (root `AGENTS.md` Session operating rules), because the controller now triages findings itself. The shared default loop mode is **`light`**.
-
-**One write persona for building and fixing.** `fixer` used to be a separate agent with exactly the `implementer` pins on every platform; the only difference was the procedure, and that lives in `fix-dev`. It is now an `implementer` instance with a `fix-dev` brief. Freshness comes from starting a new instance per defect, not from a separate agent type. The same reasoning merged `planner` and `plan-consultant` into `architect`: identical read-only T1 pins, two output contracts chosen by the brief.
-
-**Grok Build-specific:** catalog in use is **`grok-4.7` only** (SuperGrok subscription quota). `grok-4.5` is unused. Effort menu is `low|medium|high|xhigh` (default `high`). T1 reviewers sit at `high`, one step below the `xhigh` slot reserved for plan-dev sessions, and every T2 role sits at `medium`, `tester` included, because the default loop mode `light` puts it next to the two T2 reviewers. Subagent nesting depth is **1** — the implementer must not start `architect`; it returns `needs-design-decision` and the loop starts the architect. No multi-model cascade and no `implementer-strict`. Default loop mode is **`light`**. Turn off Grok's `[compat.*]` scanners so pure Grok agent/hook paths win and skills load from `~/.agents/skills`. Global instructions install to **`~/.grok/rules/AGENTS.md`**.
+**One write persona for building and fixing.** `fixer` used to be a separate agent with exactly the `implementer` pins; the only difference was the procedure, and that lives in `fix-dev`. It is now an `implementer` instance with a `fix-dev` brief, and freshness comes from a new instance per defect. The same reasoning merged `planner` and `plan-consultant` into `architect`: identical read-only T1 pins, two output contracts chosen by the brief.
 
 ## Keeping the variants in step
 

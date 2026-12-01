@@ -205,6 +205,7 @@ Each skill lives once under `skills/<name>/` and installs to `~/.agents/skills`.
 | `unslop` | Cuts AI tells from English and Korean prose | `commit-code` bodies and PR/MR descriptions · `hwi-mode` replies and briefs · `figure-it-out` trail · `reflect` lists | None |
 | `correct` | Makes a repeated mistake class impossible: architecture, then types, then a lint whose error names the fix, then a test, docs last; proves each check fails on a real past mistake | `hwi-mode` on a repeated correction · `learn-from-manual-edits` on a repeated convention · `figure-it-out` Phase E · `reflect` Backlog | Commits · `## Enforced Rules` table in the instruction file |
 | `mutation-test` | Runs mutation testing over a git scope and adds tests until efficacy reaches 80%, test code only. The only place mutation runs: no loop mode, playbook, or persona runs it | User-invoked only (`/mutation-test`); hidden from the model and named by no step | Test code |
+| `setup-harness` | Shows the persona pins and moves a whole tier (T1 or T2) on one platform to a new model and effort through `scripts/tier.sh`, then reinstalls that platform | User-invoked only (`/setup-harness`); hidden from the model | Persona files in the harness checkout (left uncommitted) |
 | `reflect` | Mines the session (and its run directory) for durable learnings, routes each to a harness skill, agent, or the verify skill, and edits the harness source after approval | User-invoked; finds the checkout through `~/.agents/harness-source` | Commit on a `reflect/<date>` branch in the harness repo |
 
 **Principles:** one skill per principle, read by name. `hwi-mode`'s Principles section routes each situation to its principle, `worker.md` tells every agent to read the ones its brief names, and the global instructions keep a summary of the first two. Simplicity First absorbs pstack's laziness protocol.
@@ -282,37 +283,19 @@ Every agent pins its model and effort in its own frontmatter (or Codex TOML). `i
 
 The tier of a role is a property of the **work**, not of the model generation. Each agent body therefore carries a one-line `Tier:` rationale so the reasoning survives when the model names change.
 
-| Tier | Definition | Claude | Codex | Grok Build |
-| --- | --- | --- | --- | --- |
-| **T1 judgment** | Irreversible decisions that cannot be machine-verified | `opus` | `gpt-6.1-sol` | `grok-4.7` |
-| **T2 execution** | Specified work whose result is machine-checkable | `sonnet`, except the two write-heavy roles (`opus` / `medium`) | Sol (effort distinguishes T1 vs T2) | `grok-4.7` (effort distinguishes T1 vs T2) |
-| **T3 mechanical** | Transformation and aggregation with no real judgement | *(unused — see below)* | *(unused)* | *(unused)* |
+| Tier | Definition | Roles |
+| --- | --- | --- |
+| **T1 judgment** | Irreversible decisions that cannot be machine-verified | `architect` · `security-reviewer` · `reliability-reviewer` |
+| **T2 execution** | Specified work whose result is machine-checkable | `implementer` · `tester` · `maintainability-reviewer` · `senior-generalist-reviewer` |
+| **T3 mechanical** | Transformation and aggregation with no real judgement | *(unused — see below)* |
 
-**T3 is empty on purpose.** Haiku's 200K context, 4096-token minimum cache prefix, and lack of model-level effort make it a poor fit for this harness, whose T2 work is mostly repo-slice reasoning — the thing the smallest tier is worst at. Luna's long-context cliff (MRCR 41.3%) puts it out for the same reason — no Codex agent role uses it, and the `dev-loop` controller session does not either (it holds the LOOP, the plan, and stage returns; Luna dropped the loop early and misread subagent results). **Grok Build uses `grok-4.7` only.** `grok-4.5` is unused — it has no meaningful price advantage over 4.7. Tiers are effort, not model. Genuinely mechanical work goes to the shell (Runtime Scripts above). Billing is SuperGrok **subscription quota**.
+Every persona in a tier runs the same model and effort on a given platform. **The pins live only in the persona files**: no document repeats them, so none can go stale. `/setup-harness` (user-invoked only) shows them and moves a whole tier on one platform to a new model and effort, then reinstalls that platform.
+
+**T3 is empty on purpose.** The smallest models' short context and missing model-level effort make them a poor fit for this harness, whose T2 work is mostly repo-slice reasoning — the thing the smallest tier is worst at. `gpt-6-luna`'s long-context cliff (MRCR 41.3%) puts it out for the same reason, for agent roles and for the `dev-loop` controller session alike. Genuinely mechanical work goes to the shell (Runtime Scripts above), not to a smaller model.
 
 ### Agent placement
 
-Claude uses the two fields `model` and `effort`. **Codex** uses TOML `model` + `model_reasoning_effort` (plus read-only `sandbox_mode`). **Grok Build** uses `model` + `effort` + `permission_mode` (plan = no edits, read-only shell allowed).
-
-| Agent | Claude | Codex | Grok Build | Rationale |
-| --- | --- | --- | --- | --- |
-| `architect` | `opus` / `high` | Sol / high | `grok-4.7` / high (plan) | Architecture judgement and design-bearing forks. **Grok: the main session spawns it for forks** (depth 1) |
-| `security-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7` / high (plan) | Highest miss cost |
-| `reliability-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7` / high (plan) | Counterfactual simulation |
-| `implementer` | **`opus` / `medium`** | **Sol / medium** | `grok-4.7` / **medium** | Long context; T1 model + T2 effort |
-| `tester` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium | Machine-checkable goal; quality gate alongside `light`'s two T2 reviewers |
-| `maintainability-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium (plan) | Pattern matching |
-| `senior-generalist-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium (plan) | Catch-all |
-
-**Effort: do not buy the top of the ladder.** Even raising default effort to `max` is only a few points across tiers, so `xhigh` is reserved for irreversible decisions. Every T2 row sits at `medium` on every platform.
-
-**Fixes run on `implementer` too.** Writing a fix has the same input shape as writing a change (brief · report · surrounding code), and cheaper models gave the price advantage back in extra turns. So Codex uses Sol, Grok Build uses Grok 4.7, Claude uses Opus. Grok Build `tester` is also 4.7 medium — default loop mode is `light`, so tester sits next to the two T2 reviewers. `maintainability-reviewer` and `senior-generalist-reviewer` are 4.7 medium too — `grok-4.5` has no price advantage.
-
-**Claude's write role runs a T1 model at T2 effort.** `implementer` is `opus` / `medium`, not `sonnet` — re-running this harness, Sonnet spent extra turns on the same work and gave back (or more than) the 1.67× price gap, rereading the plan and repo slice on every one of those turns. The tier is still T2; effort is what expresses that. The rest of T2 (`tester` · `maintainability-reviewer` · `senior-generalist-reviewer`) stays on `sonnet` because output is bounded and re-verified. Codex does not split T2 by model: every T2 role runs Sol / `medium`, so effort alone distinguishes T1 from T2 there.
-
-**Codex-only.** Do not use `model_reasoning_effort = "ultra"` — automatic task delegation collides with this harness's dispatch. Do not use Luna on any agent role or on the `dev-loop` controller session — its long-context cliff hits reviewers, `tester`, and the accumulating LOOP + stage returns. The shared default loop mode is **`light`**.
-
-**Grok Build-only.** The catalog in use is `grok-4.7` only (SuperGrok subscription quota). `grok-4.5` is unused. 4.7 effort is `low|medium|high|xhigh` (default `high`). T1 reviewers use `high`, one step below `xhigh`, which is reserved for plan-dev sessions. Subagent depth is 1, so design-bearing work has the loop start `architect` on `needs-design-decision`. Default loop mode is **`light`**. Turn off the `[compat.*]` scanners.
+Why each role sits in its tier, each platform's pin format, and how the variants stay in step: [agents/AGENTS.md](agents/AGENTS.md). To see or change the pins, run `/setup-harness`.
 
 ### Session operating rules
 

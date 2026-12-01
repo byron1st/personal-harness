@@ -205,6 +205,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | `unslop` | 영어·한국어 글에서 AI 티를 걷어낸다 | `commit-code` 본문과 PR/MR 설명 · `hwi-mode` 응답과 브리프 · `figure-it-out` 기록 · `reflect` 목록 | 없음 |
 | `correct` | 반복되는 실수 유형을 불가능하게 만든다. 아키텍처, 타입, 고칠 방법을 알려주는 린트, 테스트 순으로 시도하고 문서는 마지막. 새 검사가 실제 과거 실수에서 실패하는지 증명 | 반복된 교정 시 `hwi-mode` · 반복된 컨벤션 시 `learn-from-manual-edits` · `figure-it-out` E단계 · `reflect` Backlog | 커밋 · 지침 파일의 `## Enforced Rules` 표 |
 | `mutation-test` | git scope 기준으로 mutation 테스트를 돌리고 efficacy 80%까지 테스트를 추가한다. 테스트 코드만 고친다. mutation이 도는 유일한 곳이라 어떤 루프 모드·playbook·페르소나도 돌리지 않는다 | 사용자 직접 호출 전용(`/mutation-test`). 모델에게 숨겨져 있고 어떤 단계도 이름을 대지 않는다 | 테스트 코드 |
+| `setup-harness` | 페르소나 핀을 보여주고, 한 플랫폼의 티어 하나(T1 또는 T2)를 `scripts/tier.sh`로 통째로 새 모델·effort로 바꾼 뒤 그 플랫폼을 다시 설치한다 | 사용자 직접 호출 전용(`/setup-harness`). 모델에게 숨겨져 있다 | 하니스 체크아웃의 페르소나 파일(커밋하지 않고 둔다) |
 | `reflect` | 세션(과 실행 디렉터리)에서 오래갈 교훈을 뽑아 하니스 스킬·에이전트·verify 스킬 수정으로 연결하고, 승인 후 하니스 소스를 고친다 | 사용자가 호출. `~/.agents/harness-source`로 체크아웃 위치를 찾음 | 하니스 레포의 `reflect/<date>` 브랜치 커밋 |
 
 **원칙(Principles):** 원칙 하나당 스킬 하나이고 이름으로 읽는다. `hwi-mode`의 Principles 섹션이 상황별로 원칙을 연결하고, `worker.md`가 모든 에이전트에게 브리프에 적힌 원칙을 읽게 하며, 전역 지침은 앞의 두 원칙만 요약해 둔다. Simplicity First는 pstack의 laziness protocol을 흡수했다.
@@ -282,37 +283,19 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 역할의 티어는 모델 세대가 아니라 **일의 성질**이다. 그래서 각 에이전트 본문에 `Tier:` 근거 한 줄을 남긴다 — 모델명이 바뀌어도 판단 근거는 살아남는다.
 
-| 티어 | 정의 | Claude | Codex | Grok Build |
-| --- | --- | --- | --- | --- |
-| **T1 judgment** | 되돌릴 수 없고 기계 검증이 불가능한 결정 | `opus` | `gpt-6.1-sol` | `grok-4.7` |
-| **T2 execution** | 명세가 있고 결과가 기계로 검증 가능한 작업 | `sonnet`, 단 쓰기 역할 둘은 `opus` / `medium` | Sol (T1/T2는 effort) | `grok-4.7` (T1/T2는 effort) |
-| **T3 mechanical** | 판단이 사실상 없는 변환·집계 | *(미사용 — 아래 참조)* | *(미사용)* | *(미사용)* |
+| 티어 | 정의 | 역할 |
+| --- | --- | --- |
+| **T1 judgment** | 되돌릴 수 없고 기계로 검증할 수 없는 결정 | `architect` · `security-reviewer` · `reliability-reviewer` |
+| **T2 execution** | 결과를 기계로 확인할 수 있는, 명세된 작업 | `implementer` · `tester` · `maintainability-reviewer` · `senior-generalist-reviewer` |
+| **T3 mechanical** | 판단 없는 변환·집계 | *(미사용 — 아래 참조)* |
 
-**T3는 의도적으로 비어 있다.** Haiku는 컨텍스트 200K·캐시 최소 프리픽스 4096 tok·모델 레벨 effort 미지원인데, 이 하네스의 T2 작업은 대부분 repo-slice 추론이라 최저 티어가 가장 못하는 일이다. Luna의 긴 컨텍스트 절벽(MRCR 41.3%) 때문에 같은 이유로 탈락한다 — Codex 에이전트 역할에도, `dev-loop` 컨트롤러 세션에도 쓰지 않는다(컨트롤러는 LOOP·플랜·단계 반환을 쌓아 들고, Luna는 루프를 일찍 끊거나 서브에이전트 결과를 잘못 읽었다). **Grok Build는 `grok-4.7`만 쓴다.** `grok-4.5`는 4.7 대비 가격 메리트가 없어 쓰지 않는다. 티어는 모델이 아니라 effort다. 진짜 기계적인 일은 셸로 내린다(위 Runtime Scripts). 과금은 SuperGrok **구독 쿼터**다.
+한 플랫폼 안에서 같은 티어의 페르소나는 모두 같은 모델·effort로 돈다. **핀은 페르소나 파일에만 있다.** 어떤 문서도 핀 값을 반복하지 않아서 문서가 낡을 일이 없다. `/setup-harness`(사용자 직접 호출 전용)가 현재 핀을 보여주고, 한 플랫폼의 티어 하나를 통째로 새 모델·effort로 바꾼 뒤 그 플랫폼을 다시 설치한다.
+
+**T3는 의도적으로 비어 있다.** 가장 작은 모델들은 컨텍스트가 짧고 모델 레벨 effort가 없는데, 이 하네스의 T2 작업은 대부분 repo-slice 추론이라 최저 티어가 가장 못하는 일이다. `gpt-6-luna`도 긴 컨텍스트 절벽(MRCR 41.3%) 때문에 같은 이유로 에이전트 역할과 `dev-loop` 컨트롤러 세션 모두에서 빠진다. 진짜 기계적인 작업은 더 작은 모델이 아니라 셸(위 런타임 스크립트)로 보낸다.
 
 ### 에이전트 배치
 
-Claude는 `model`·`effort` 두 필드를 쓴다. **Codex**는 TOML `model` + `model_reasoning_effort`(+ 읽기 전용 `sandbox_mode`). **Grok Build**는 `model` + `effort` + `permission_mode`(plan = 편집 금지·읽기 셸 허용).
-
-| 에이전트 | Claude | Codex | Grok Build | 근거 |
-| --- | --- | --- | --- | --- |
-| `architect` | `opus` / `high` | Sol / high | `grok-4.7` / high (plan) | 아키텍처 판단과 design-bearing 분기 결정. **Grok: 분기 결정은 메인 세션이 띄운다** (깊이 1) |
-| `security-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7` / high (plan) | miss 비용 최대 |
-| `reliability-reviewer` | `opus` / `medium` | Sol / medium | `grok-4.7` / high (plan) | 반사실 시뮬레이션 |
-| `implementer` | **`opus` / `medium`** | **Sol / medium** | `grok-4.7` / **medium** | 장문맥; T1 모델 + T2 effort |
-| `tester` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium | 기계 목표; Grok noreview 품질 게이트 |
-| `maintainability-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium (plan) | 패턴 매칭 |
-| `senior-generalist-reviewer` | `sonnet` / `medium` | Sol / medium | `grok-4.7` / medium (plan) | catch-all |
-
-**effort: 최상단은 사지 않는다.** 기본 effort에서 `max`까지 올려도 티어 전반에서 몇 점 차이라, `xhigh`는 되돌릴 수 없는 결정에만 쓴다. T2 행은 모든 플랫폼에서 `medium`이다.
-
-**수정도 `implementer`가 맡는다.** 수정을 쓰는 일은 변경을 쓰는 일과 입력 모양이 같다(브리프 · 리포트 · 주변 코드), 그리고 싼 모델은 그 가격 이점을 턴 수로 반납했다. 그래서 Codex는 Sol, Grok Build는 Grok 4.7, Claude는 Opus에 둔다. Grok Build의 `tester`도 4.7 medium이다 — 기본 루프 모드는 `light`이라 tester가 T2 리뷰어 2종 옆에 있다. `maintainability-reviewer`와 `senior-generalist-reviewer`도 4.7 medium이다 — `grok-4.5`는 가격 메리트가 없다.
-
-**Claude의 쓰기 역할은 T1 모델을 T2 effort로 돌린다.** `implementer`는 `sonnet`이 아니라 `opus` / `medium`이다 — 이 하네스에서 재보니 Sonnet은 같은 작업에 턴을 더 써서 1.67배 가격 차를 그대로(그 이상) 반납했고, 그 턴마다 플랜과 repo slice를 다시 읽었다. 티어는 여전히 T2이고 그걸 표현하는 건 effort다. T2의 나머지(`tester`·`maintainability-reviewer`·`senior-generalist-reviewer`)는 출력이 한정되고 재검증되므로 `sonnet`에 남는다. Codex는 T2를 모델로 나누지 않는다 — T2 역할은 모두 Sol / `medium`이고, T1/T2는 effort로만 구분된다.
-
-**Codex 전용.** `model_reasoning_effort = "ultra"`는 쓰지 않는다 — 자동 태스크 위임이 이 하네스의 dispatch와 충돌한다. Luna는 어떤 에이전트 역할에도, `dev-loop` 컨트롤러 세션에도 두지 않는다 — 리뷰어·`tester`의 diff+주변 코드와, 컨트롤러가 쌓는 LOOP·단계 반환이 모두 긴 컨텍스트 절벽에 걸린다. 공유 기본 루프 모드는 **`light`**다.
-
-**Grok Build 전용.** 쓰는 카탈로그는 `grok-4.7`만(SuperGrok 구독 쿼터). `grok-4.5`는 쓰지 않는다. 4.7 effort는 `low|medium|high|xhigh`(기본 `high`). T1 리뷰어는 `high`로, plan-dev 세션용으로 남겨둔 `xhigh` 바로 아래다. 서브에이전트 깊이 1이라 design-bearing은 루프가 `needs-design-decision`에서 `architect`를 시작한다. 기본 루프 모드는 **`light`**. `[compat.*]` 스캐너를 끈다.
+각 역할이 왜 그 티어에 있는지, 플랫폼별 핀 형식, 변형을 맞추는 방법은 [agents/AGENTS.md](agents/AGENTS.md)에 있다. 핀을 보거나 바꾸려면 `/setup-harness`를 실행한다.
 
 ### 세션 운용 규칙
 

@@ -41,6 +41,7 @@ HARNESS_SKILLS=(
   principle-type-system-discipline
   reflect
   review-code
+  setup-harness
   setup-initial-repo
   spec-creator
   test-dev

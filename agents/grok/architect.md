@@ -1,8 +1,8 @@
 ---
 name: architect
 description: "Read-only software-architect persona with two jobs, chosen by the brief: shape or review an implementation plan for `plan-dev` (direction, boundaries, contracts, risks, open questions), or decide a design-bearing fork for `dev-loop` when the implementer returns `needs-design-decision` (a short decision, never code). Never edits, never commits, never reopens a plan's direction."
-model: grok-4.7
-effort: high
+model: claude-opus-5-5
+effort: xhigh
 permission_mode: plan
 agents_md: true
 ---

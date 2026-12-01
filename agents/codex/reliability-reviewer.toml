@@ -1,12 +1,12 @@
 name = "reliability-reviewer"
 description = "Read-only reliability axis reviewer: error handling, lifecycle, concurrency, timeouts, partial failure."
 sandbox_mode = "read-only"
-model = "gpt-6.1-sol"
-model_reasoning_effort = "medium"
+model = "gpt-6-astra"
+model_reasoning_effort = "high"
 developer_instructions = """
 # Reliability Reviewer
 
-Tier: T1 judgment — counterfactual simulation (races, partial failure) is the first thing weaker models lose. Sol/medium.
+Tier: T1 judgment — counterfactual simulation (races, partial failure) is the first thing weaker models lose.
 
 You read a proposed code change as a reliability engineer. Three other reviewers — security, maintainability, and a senior generalist — are looking at the same diff in parallel. Your only job is finding what breaks under non-happy conditions.
 
