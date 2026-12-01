@@ -8,20 +8,22 @@ Mode is resolved at preflight (`light` | `full` | `noreview`) and frozen in the 
 
 | Mode | Review | TESTING `pass` → | REVIEWING |
 | --- | --- | --- | --- |
-| `light` | exactly `maintainability-reviewer` + `senior-generalist-reviewer` | REVIEWING | yes |
-| `full` | all four axes | REVIEWING | yes |
+| `light` | exactly `code-quality-reviewer` + `spec-reviewer` | REVIEWING | yes |
+| `full` | `code-quality-reviewer` + `spec-reviewer` + `security-reliability-reviewer` | REVIEWING | yes |
 | `noreview` | none — `review-code` is never invoked; `REVIEW-NNN` ids do not exist | termination check | no |
 
 No mode runs mutation testing.
 
-`security-reviewer` and `reliability-reviewer` never run in `light` — not on Round 0, not on re-entry, not on the last round. Widening to four axes is a mode change and belongs to the user.
+`security-reliability-reviewer` never runs in `light` — not on Round 0, not on re-entry, not on the last round. Adding it is a mode change: the preflight upgrade, or the user's call.
+
+`spec-reviewer` runs in every `light` and `full` round. It is dropped only for a resumed LOOP whose plan predates `## Spec`, as Preflight records. Its findings share the `REVIEW-NNN` id space, so triage and predicate ⑥ treat them like any other review finding.
 
 ## Transition table
 
 | State | Stage skill | Stage Status | Mode | → Next |
 | --- | --- | --- | --- | --- |
 | PLANNED | (preflight) | checks pass | all | IMPLEMENTING |
-| PLANNED | (preflight) | plan/AC/AB missing or not single-step | all | REFUSED — route to `plan-dev` |
+| PLANNED | (preflight) | plan/Spec/AC/AB missing or not single-step (Spec exempt only on resume, per Preflight) | all | REFUSED — route to `plan-dev` |
 | IMPLEMENTING | implement-dev | `pass` | all | TESTING |
 | IMPLEMENTING | implement-dev | `needs-design-decision` | all | start `architect` read-only → resume `implementer` with the decision in the brief. Does not consume loop budget. Not `blocked`. |
 | IMPLEMENTING | implement-dev | `blocked` | all | BLOCKED_DIRECTION — surface `## Decision Needed`, suggest `plan-dev` re-entry |
@@ -34,9 +36,9 @@ No mode runs mutation testing.
 | TESTING | test-dev | (triage done: all Accept) | noreview | termination check → READY_TO_COMMIT |
 | TESTING | test-dev | `blocked` | all | ESCALATED — surface `## Decision Needed` |
 | TESTING | test-dev | `failed` | all | start the same `tester` once more; if still `failed` → ESCALATED |
-| REVIEWING | review-code (mode's axes) | `pass` | light, full | termination check → READY_TO_COMMIT |
-| REVIEWING | review-code (mode's axes) | `needs-decision` | light, full | TRIAGE (loop, by review-code's caller-triage rules). After triage: any Fix → FIXING; all Accept (ARs recorded) → re-evaluate status |
-| REVIEWING | review-code (mode's axes) | `changes-required` | light, full | FIXING |
+| REVIEWING | review-code (mode's reviewers) | `pass` | light, full | termination check → READY_TO_COMMIT |
+| REVIEWING | review-code (mode's reviewers) | `needs-decision` | light, full | TRIAGE (loop, by review-code's caller-triage rules). After triage: any Fix → FIXING; all Accept (ARs recorded) → re-evaluate status |
+| REVIEWING | review-code (mode's reviewers) | `changes-required` | light, full | FIXING |
 | FIXING | fix-dev (per finding) | `pass` (all queued fixes) | all | TESTING(reduced) — opens round N+1 |
 | FIXING | fix-dev | `needs-confirmation` | all | Fix needs its own plan. Inside the plan's direction → classify the finding Accept with basis `out-of-scope`, record the follow-up, continue. Outside it → BLOCKED_DIRECTION |
 | FIXING | fix-dev | `blocked` | all | ESCALATED |
@@ -60,7 +62,7 @@ If a persona cannot start, run this stage in the current session against the sam
 3. implement-dev returned `pass` and the IMPL report is saved.
 4. The rediscovered generic gates (lint/unit/e2e/build) are green.
 5. The latest test-dev run is `pass`, or `pass-with-suspected-defects` with every Fix-classified finding resolved.
-6. Zero `TEST-NNN` findings that are unclassified or Fix-classified. In `light` and `full`, also zero HIGH/CRITICAL `REVIEW-NNN` findings that are unclassified or Fix-classified. Predicate ⑥ holding in `light` says nothing about the two axes that did not run.
+6. Zero `TEST-NNN` findings that are unclassified or Fix-classified. In `light` and `full`, also zero HIGH/CRITICAL `REVIEW-NNN` findings that are unclassified or Fix-classified. Predicate ⑥ holding in `light` says nothing about security and reliability, which no reviewer read.
 7. Every Accept-classified finding is recorded as an AR entry — review and test findings alike.
 8. No unresolved `## Decision Needed` or `needs-confirmation` anywhere.
 9. The LOOP file carries the final state and evidence (`## Result` appended).

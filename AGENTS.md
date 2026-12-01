@@ -21,19 +21,19 @@ Every agent a skill starts, persona or helper, gets `Read <home>/.agents/skills/
 plan-dev → dev-loop( implement-dev → test-dev → [review-code] → (fix-dev → test-dev → [review-code])* ) → commit-code
 ```
 
-A loop drives one approved single-step plan (its `Acceptance Contract` / `Authority Boundaries` are required at preflight) through the cycle until every termination predicate holds, then stops at READY_TO_COMMIT with a report. State is checkpointed append-only to `LOOP.md` in the plan's run directory (one shared format across all platform variants). The loop triages findings itself — Fix by default, Accept only with a `disproven`, `pre-existing`, or `out-of-scope` basis recorded as an AR entry — and never commits; the caller does (`dev-mode` runs `commit-code`).
+A loop drives one approved single-step plan (its `Spec`, `Acceptance Contract`, and `Authority Boundaries` are required at preflight) through the cycle until every termination predicate holds, then stops at READY_TO_COMMIT with a report. State is checkpointed append-only to `LOOP.md` in the plan's run directory (one shared format across all platform variants). The loop triages findings itself — Fix by default, Accept only with a `disproven`, `pre-existing`, or `out-of-scope` basis recorded as an AR entry — and never commits; the caller does (`dev-mode` runs `commit-code`).
 
 **One skill, three modes.** Pass `light` (default), `full`, or `noreview`. Mode is frozen in the LOOP file at preflight; the loop does not switch mid-run.
 
 | Mode | Review | Use for |
 | --- | --- | --- |
-| `light` (default) | `maintainability` + `senior-generalist` | Everyday work that wants a review without four axes |
-| `full` | all four axes | Genuinely serious or large work, or anything touching security-/reliability-sensitive paths |
+| `light` (default) | `code-quality` + `spec` (the two T2 reviewers, in parallel) | Everyday work: the code is sound to live with and does what the plan asked |
+| `full` | `light` plus `security-reliability` (T1) | Genuinely serious or large work, or anything touching security-/reliability-sensitive paths |
 | `noreview` | none | Cheapest path; no reviewer reads the change |
 
-`light` deliberately omits the two axes whose misses are unrecoverable. A change touching authn/authz, secrets, concurrency, or partial-failure paths belongs in `full`.
+`light` deliberately omits the T1 reviewer, whose misses are unrecoverable. A change touching authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations belongs in `full`.
 
-**No mode is triage-free.** All three triage `test-dev`'s suspected defects with the same **Fix / Accept** rules as review findings, and every Accept is an evidenced AR entry. Dropping review drops the reviewers, not the triage. The loop upgrades itself to `full` at preflight when the work touches authn/authz, secrets, concurrency, or partial-failure paths.
+**No mode is triage-free.** All three triage `test-dev`'s suspected defects with the same **Fix / Accept** rules as review findings, and every Accept is an evidenced AR entry. Dropping review drops the reviewers, not the triage. The loop upgrades itself to `full` at preflight when the work touches authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations.
 
 **`noreview` has no reviewer reading the change**, so the IMPL report is the only record of what the implementer did. The loop's report points at its `## TODO Fulfillment` and AC evidence, and `dev-mode` re-runs the AC evidence itself before committing, because instruction drift is what review would otherwise catch.
 
@@ -56,12 +56,12 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 | Skill | Description | Execution | Artifacts |
 | --- | --- | --- | --- |
 | `dev-mode` | Router: restates the goal, picks a playbook (Design, Feature, Bug fix, Refactoring, Investigation, Session pickup), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user | Main session | Whatever the playbook produces · `worker.md` for every agent brief |
-| `plan-dev` | Drafts an implementation plan via Plan-mode interview, or autonomously (no approval wait, assumptions recorded as `[ASSUMED]`) when `dev-mode` calls it; locks `Acceptance Contract` / `Authority Boundaries`; splits into multi-step when needed | Main session (conditionally delegates to `architect`) | `PLAN.md` · `research/` in the run directory |
+| `plan-dev` | Drafts an implementation plan via Plan-mode interview, or autonomously (no approval wait, assumptions recorded as `[ASSUMED]`) when `dev-mode` calls it; writes the `Spec` first, then locks `Acceptance Contract` / `Authority Boundaries`; splits into multi-step when needed | Main session (conditionally delegates to `architect`) | `PLAN.md` · `research/` in the run directory |
 | `implement-dev` | Executes the approved plan and collects per-AC evidence; returns `blocked` on direction conflicts; returns `needs-design-decision` on `(design-bearing)` TODOs | Loop starts `implementer`; standalone runs in-place | Code + `IMPL.md` in the run directory |
 | `fix-dev` | Fixes one reviewed defect at a time (root cause → fix → verify); never commits | Loop or playbook starts a fresh `implementer` per finding; standalone runs in-place | `## Fix` entries appended to the IMPL report |
 | `test-dev` | Fills unit/e2e gaps over a git scope (default: diff vs `main`); never modifies production code; no mutation testing | Loop starts `tester`; standalone runs in-place | Test code (no file artifact) |
-| `review-code` | Caller starts reviewer personas in parallel (4 by default, or a caller-named subset) and aggregates findings; reviewers report everything with a `Confidence` tag and **this skill filters**; the caller triages HIGH/CRITICAL itself (Fix by default; Accept only with an evidenced basis), accepted items recorded as AR and waived in later reviews | Loop or standalone is the caller | Findings, `Accepted Review Exceptions` |
-| `dev-loop` | Thin controller repeating implement→test→[review]→fix until termination predicates hold; stops at READY_TO_COMMIT. Modes: `light` (default, 2 axes), `full` (4 axes), `noreview` (no review). No mode runs mutation. Starts each stage's persona. Triages findings itself; never commits | Main session | `LOOP.md` in the run directory (append-only) |
+| `review-code` | Caller starts reviewer personas in parallel (all three by default, or a caller-named subset; `spec-reviewer` only when a plan with `## Spec` is found) and aggregates code findings and spec findings separately; reviewers report everything with a `Confidence` tag and **this skill filters**; the caller triages HIGH/CRITICAL itself (Fix by default; Accept only with an evidenced basis), accepted items recorded as AR and waived in later reviews | Loop or standalone is the caller | Findings, `Accepted Review Exceptions` |
+| `dev-loop` | Thin controller repeating implement→test→[review]→fix until termination predicates hold; stops at READY_TO_COMMIT. Modes: `light` (default, code quality and spec), `full` (adds security and reliability), `noreview` (no review). No mode runs mutation. Starts each stage's persona. Triages findings itself; never commits | Main session | `LOOP.md` in the run directory (append-only) |
 | `commit-code` | Creates a commit; runs a read-only documentation-drift check afterward. Opens a PR (`gh`, personal) or MR (`glab`, work) only when the prompt asks (`request-merge` is a routing alias). Dirty tree + PR request: commit first | Main session | Commit · (optional) PR/MR |
 
 **Workflow and upkeep:**
@@ -150,7 +150,7 @@ Consumers call them by literal `$HOME/.agents/scripts/…`. `${CLAUDE_SKILL_DIR}
 
 ## Model Tier
 
-Every agent's model and effort is pinned in its own frontmatter. `inherit` is not used anywhere: it is not a tier, it is whatever the session happened to hold, and it would silently demote `security-reviewer` and `reliability-reviewer` to T2 the moment a loop runs in a session on a weaker model.
+Every agent's model and effort is pinned in its own frontmatter. `inherit` is not used anywhere: it is not a tier, it is whatever the session happened to hold, and it would silently demote `security-reliability-reviewer` to T2 the moment a loop runs in a session on a weaker model.
 
 The tier of a role is a property of the work, not of the model generation. Each agent body carries a one-line `Tier:` rationale so the reasoning survives when the model names change.
 
@@ -174,7 +174,7 @@ A skill's `model:` frontmatter applies **only to the current turn** and reverts 
 
 | Session | Claude | Codex | Grok Build | Why |
 | --- | --- | --- | --- | --- |
-| `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7 / xhigh** | Direction, boundaries, and ACs are irreversible |
+| `plan-dev` | **Opus** | **Sol / xhigh** | **Grok 4.7 / xhigh** | Direction, spec, boundaries, and ACs are irreversible |
 | **`dev-mode`, and every `dev-loop` run** | **Opus** | **Sol / high** | **Grok 4.7 / high** | The controller plans, triages findings, and verifies on its own. T1 agents stay on role pins |
 
 The session model decides no agent's tier: every persona, in every loop mode, runs on the pin in its own file.

@@ -22,7 +22,7 @@ Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, 
 - **New behavior or a design change** → a plan first (`plan-dev` in autonomous mode). A fix that restores established intent follows the Bug fix playbook instead. Name the data shape before the logic (`principle-foundational-thinking`).
 - **A fork you can settle by running something** → run a throwaway probe in a scratch directory instead of asking.
 - **Tests** come from a context that did not write the code (`test-dev` through the `tester` persona; `principle-fresh-eyes-judge`).
-- **Review** → `review-code`, two axes by default; all four when the change touches authn/authz, secrets, concurrency, or partial-failure paths.
+- **Review** → `review-code`, `code-quality` and `spec` by default; all three reviewers when the change touches authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations.
 - **Working files** (plans, research, IMPL reports, LOOP state) live in a run directory inside the git dir (`plan-dev` → Artifacts), never in the working tree. They are for agents, not readers: what is worth keeping goes into the commit body, and the directory is deleted when the work lands. A file goes into the repository only when the user asks.
 - **Repository settings** (work or personal, commit identity, GitLab options) are recorded per repository in its local git config. Never infer them. When they are missing, `commit-code` asks the user once and records the answers; that is one of the few questions this mode asks.
 - **Commits** → `commit-code`, commit-only. Push, PR, or MR only when the request asks for it.
@@ -68,7 +68,7 @@ This section is `principle-never-block-on-the-human` applied to a run.
 
 ## Subagents
 
-- **Personas own stages**: `architect` (plan shaping, candidate designs, and design-bearing forks), `implementer` (`implement-dev` and `fix-dev` briefs), `tester`, and the four reviewers. Their model and effort are pinned in their own files. A fresh instance per task gives fresh eyes; a separate persona type is only for a different pin, permission, or lens. Never pass a model to override them.
+- **Personas own stages**: `architect` (plan shaping, candidate designs, and design-bearing forks), `implementer` (`implement-dev` and `fix-dev` briefs), `tester`, and the three reviewers. Their model and effort are pinned in their own files. A fresh instance per task gives fresh eyes; a separate persona type is only for a different pin, permission, or lens. Never pass a model to override them.
 - **Ad-hoc helpers** (bulk reads, log or trace parsing, transcript reading) use the host's general or explore agent, with the same `worker.md` first line. They return reduced findings, not raw payloads (`principle-guard-the-context-window`). Helpers that run in parallel each return to you and never write a shared file (`principle-separate-before-serializing-shared-state`).
 - **Fresh agent per task.** Give a retry or a follow-up to a new agent with the original brief, every later directive, and the prior agent's report. Resume an agent only when the work needs state that lives in it.
 - **You own every agent's output.** Read the diff or the return yourself before you build on it.
@@ -91,4 +91,4 @@ Match the task and open its steps at `playbooks/<name>.md`.
 
 Lead with what changed for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the user a check you could run. When the run changed a user surface and the project has no verification skill (`.agents/skills/verify-*/`), say so in one line and name `create-verification-skill`. Write it, and every brief and commit body, under the `unslop` rules.
 
-End with **Decisions made for you**: every Accept with its basis, every `[ASSUMED]` plan decision, every mode upgrade, and every stage that ran in-session. That block is what replaces asking first, so never drop it. Write "none" when there were none.
+End with **Decisions made for you**: every Accept with its basis, every `[ASSUMED]` plan decision, every mode upgrade, every spec ambiguity `spec-reviewer` raised with the reading it judged by, and every stage that ran in-session. That block is what replaces asking first, so never drop it. Write "none" when there were none.

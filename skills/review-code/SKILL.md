@@ -1,6 +1,6 @@
 ---
 name: review-code
-description: Review code changes for bugs, security, reliability, maintainability, and missing tests. Use for diff, PR, branch, or file reviews.
+description: Review code changes for security, reliability, code quality, and conformance to the plan's spec. Use for diff, PR, branch, or file reviews.
 disable-model-invocation: true
 ---
 
@@ -8,25 +8,32 @@ disable-model-invocation: true
 
 One file, two audiences. This skill does not name a host spawn tool.
 
-- **Executor** — a review-axis persona. Reads the diff, reports findings for its own axis, follows that persona body's `## Reporting contract`.
+- **Executor** — a reviewer persona. Reads the diff, reports findings for its own axis, follows that persona body's `## Reporting contract`.
 - **Caller** — the current session. Standalone `/review-code` or `dev-loop` in REVIEWING. Gathers scope once, starts the named axis personas as blocking children in parallel, then aggregates, filters, triages (itself, without asking), records AR, and writes Stage Status.
 
 Personas do not start children. Spawn failure is the caller's: run the failed axes in the current session, one axis at a time with that persona's own body as the brief, and say so in the final output. Never substitute silently.
 
 ## Reviewer roles
 
-Four review axes. Start one persona per axis:
+Three reviewers, one persona each:
 
-- `security-reviewer` — adversarial. Authn/authz, secret handling, injection, crypto misuse, malicious-input resistance, TOCTOU.
-- `reliability-reviewer` — failure-mode imaginer. Error handling, resource lifecycle, concurrency, idempotency, timeouts, partial failure, boundary conditions.
-- `maintainability-reviewer` — fit critic. Codebase-style consistency, abstractions that don't pay rent, naming, module boundaries, project-rule violations, dead code introduced by the change.
-- `senior-generalist-reviewer` — calibrated catch-all for the remaining ISO 25010 axes. Performance efficiency, compatibility, interaction capability, functional suitability, operational safety, flexibility.
+- `code-quality-reviewer` (T2) — project standards, readability, structure and module boundaries, abstractions, boundary and type discipline, testability, performance shapes, environment assumptions, user-facing surface quality, dead code.
+- `spec-reviewer` (T2) — the diff against the plan's `## Spec`, `## Non-goals`, and `## Key decisions`: missing or partial, unrequested, or wrong, each finding quoting its plan line. It runs only when a spec was found (see "Find the spec" below).
+- `security-reliability-reviewer` (T1) — two passes, attacker then failure: authn/authz, secrets, injection, crypto misuse, TOCTOU, error handling, resource lifecycle, concurrency, idempotency, timeouts, partial failure, operational safety.
 
-Each persona explicitly defers what the others cover, so duplicates should be rare. When they do overlap on the same `Location`, the caller deduplicates during aggregation.
+The three split into two kinds of question, and the output keeps them apart. **Code** (`code-quality` and `security-reliability`) asks whether the code is sound. **Spec** (`spec-reviewer`) asks whether it is what the plan asked for. A change can pass one and fail the other, and ranking them together lets the axis with more findings bury the other, so spec findings are never deduplicated against or reranked with code findings.
 
-**Axis subset**: the caller may name a subset of these axes, and the default is **all four**. `dev-loop` mode `light` names `maintainability-reviewer` + `senior-generalist-reviewer`; a user may ask for any subset directly. Start exactly the named axes in parallel and run the rest of this skill unchanged — aggregation, triage, the AR registry, and Stage Status do not care how many axes reported. State which axes ran at the top of the final output: a clean verdict from a subset is a statement about what was looked at, not about the change, and the axes that did not run are exactly the ones nobody checked.
+**Reviewer set.** The caller names which reviewers run:
 
-The loop names the axis set for the mode. Do not leave axis selection to description matching.
+| Caller | Reviewers |
+| --- | --- |
+| `dev-loop` `light` | `code-quality-reviewer` + `spec-reviewer` |
+| `dev-loop` `full` | all three |
+| standalone `/review-code` | all three, unless the user names a subset |
+
+`spec-reviewer` is dropped from any set when no spec is found; say "no spec available" at the top of the output. Start exactly the named reviewers in parallel and run the rest of this skill unchanged — aggregation, triage, the AR registry, and Stage Status do not care how many reviewers reported. State which reviewers ran at the top of the final output: a clean verdict from a subset is a statement about what was looked at, not about the change, and the reviewers that did not run are exactly the axes nobody checked.
+
+The loop names the reviewer set for the mode. Do not leave reviewer selection to description matching.
 
 ## Scope of the Review
 
@@ -45,44 +52,48 @@ Before starting personas, do these once. The result becomes part of every person
 1. Capture the diff:
    - Normal branch: `git diff main...HEAD` (or `git diff origin/main...HEAD`).
    - On `main`: `git diff HEAD` for staged+unstaged and `git status` for untracked files.
-2. Read `AGENTS.md` / `CLAUDE.md` at the repo root and any nested copies in directories the diff touches. Extract any rules relevant to the four axes.
+2. Read `AGENTS.md` / `CLAUDE.md` at the repo root and any nested copies in directories the diff touches. Extract any rules relevant to the review axes.
 3. List the touched files with absolute paths and the language(s) involved. `$HOME/.agents/scripts/resolve-scope.sh {branch|head|uncommitted|all}` returns both — plus the diff range used in step 1 — as one JSON blob. These are shell facts; computing them once here is what stops each persona from re-deriving them.
-4. From the same instruction files, load the `## Accepted Review Exceptions` registry (see "Accepted Review Exceptions registry" below) and keep the entries whose `Applies to` scope plausibly overlaps the diff. When none exist or none overlap, pass nothing — do not mention the mechanism to the reviewers.
+4. **Find the spec** for `spec-reviewer`, taking the first that exists: (a) the plan path the caller passed (`dev-loop` always passes it); (b) a plan file, spec file, or ticket the user named; (c) the plan `dev-loop` would pick, the newest single-step `PLAN.md` under `$(git rev-parse --absolute-git-dir)/dev-mode/` whose `LOOP.md` is missing or unfinished; (d) an issue or ticket the commit messages in scope reference, when a tool in this session can read it. Read it far enough to confirm it has a `## Spec` section; a plan without one counts as no spec. Also note a `DESIGN.md` in the same run directory. With no spec, drop `spec-reviewer` and do not ask: reconstructing a spec from the conversation would hand the reviewer requirements nobody agreed to.
+5. From the same instruction files, load the `## Accepted Review Exceptions` registry (see "Accepted Review Exceptions registry" below) and keep the entries whose `Applies to` scope plausibly overlaps the diff. When none exist or none overlap, pass nothing — do not mention the mechanism to the reviewers.
 
 If the diff is very large (roughly >2000 changed lines), review one file at a time and use one set of personas per file (still all started axes in parallel each round). When a missing axis runs in the current session after a start failure, run that pass per file too. Note the file-by-file mode at the end of the final output so the user knows the review was chunked.
 
 ## Caller: start the axis personas
 
-Start all required axis personas in parallel as blocking children — all four by default, or exactly the axes the caller named (see "Axis subset" above). If a named persona cannot start, keep the successful returns, run each failed axis in the current session against that persona's `## Reporting contract`, and list the axes that ran in-session at the top of the final output.
+Start the named reviewers in parallel as blocking children (see "Reviewer set" above). If a named persona cannot start, keep the successful returns, run each failed axis in the current session against that persona's `## Reporting contract`, and list the axes that ran in-session at the top of the final output.
 
 **Order the brief stable-first.** Prefix caching matches on a prefix, so anything that varies invalidates everything after it. Compose each persona brief in this order — never the reverse:
 
-1. **Invariant** — one line only: `Read <home>/.agents/skills/dev-mode/worker.md before anything else.`, with `<home>` the expanded home directory. The bug bar, priority definitions, confidence scale, per-finding block, specificity rules, and lane reminder are **not passed at all**: they live in each reviewer's own body (the persona file's `## Reporting contract` section), where they are part of a cached system prompt instead of being re-sent four times every round. Reference that section; do not restate it here or inline it into the brief. Do not point at `agents/<platform>/` paths.
-2. **Semi-stable** — the relevant `AGENTS.md` / `CLAUDE.md` content, and the list of touched files with absolute paths. The reviewer may read/search further files if it needs to verify a finding against code outside the diff.
-3. **Conditional** — the relevant `## Accepted Review Exceptions` entries, only when step 4 of gather found any, with this suppression rule verbatim: *"A finding is waived only when ALL four conditions hold: (1) its file·symbol·behavior scope exactly matches the entry's `Applies to`; (2) the entry's premises and compensating controls are still valid in this diff; (3) the impact has not expanded beyond the accepted behavior; (4) no `Re-open when` condition is met. A waived finding is downgraded, never deleted: keep its block but replace the priority tag with `[WAIVED:AR-NNN]`. Any doubt about any condition = not waived; return the finding normally."* This one stays in the brief because it is only sent when entries exist.
+1. **Invariant** — one line only: `Read <home>/.agents/skills/dev-mode/worker.md before anything else.`, with `<home>` the expanded home directory. The bug bar, priority definitions, confidence scale, per-finding block, specificity rules, and lane reminder are **not passed at all**: they live in each reviewer's own body (the persona file's `## Reporting contract` section), where they are part of a cached system prompt instead of being re-sent to every reviewer each round. Reference that section; do not restate it here or inline it into the brief. Do not point at `agents/<platform>/` paths.
+2. **Semi-stable** — the relevant `AGENTS.md` / `CLAUDE.md` content, and the list of touched files with absolute paths. The reviewer may read/search further files if it needs to verify a finding against code outside the diff. For `spec-reviewer`, add the absolute path of the spec (and of `DESIGN.md` when there is one) and leave out the IMPL report and the LOOP file: it judges from the plan and the diff only, so it checks the code rather than the implementer's account of it.
+3. **Conditional** — the relevant `## Accepted Review Exceptions` entries, only when step 5 of gather found any, with this suppression rule verbatim: *"A finding is waived only when ALL four conditions hold: (1) its file·symbol·behavior scope exactly matches the entry's `Applies to`; (2) the entry's premises and compensating controls are still valid in this diff; (3) the impact has not expanded beyond the accepted behavior; (4) no `Re-open when` condition is met. A waived finding is downgraded, never deleted: keep its block but replace the priority tag with `[WAIVED:AR-NNN]`. Any doubt about any condition = not waived; return the finding normally."* This one stays in the brief because it is only sent when entries exist.
 4. **Volatile** — the diff (verbatim, scoped per "Scope of the Review"). Last, always.
 
-The personas do not see each other's output. They each return a list of per-finding blocks plus a one-sentence axis verdict (e.g., *"보안 축은 깨끗합니다"* / *"신뢰성 측면에서 차단성 이슈 1건과 비차단성 2건이 있습니다"*).
+The personas do not see each other's output. They each return a list of per-finding blocks plus a one-sentence axis verdict (e.g., *"보안 축은 깨끗합니다"* / *"신뢰성 측면에서 차단성 이슈 1건과 비차단성 2건이 있습니다"*), and `spec-reviewer` also a `## Spec ambiguities` list.
 
 ## Executor: axis findings
 
-A review-axis persona reads the brief, inspects the diff for its own axis, and returns per-finding blocks plus a one-sentence axis verdict. It follows its own body's `## Reporting contract`. It does not assign `REVIEW-NNN` ids (the caller does, after aggregation). It does not start another persona. It does not ask the user.
+A reviewer persona reads the brief, inspects the diff for its own axis, and returns per-finding blocks plus a one-sentence axis verdict. It follows its own body's `## Reporting contract`. It does not assign `REVIEW-NNN` ids (the caller does, after aggregation). It does not start another persona. It does not ask the user.
 
 ## Caller: aggregate
 
 Once every started return arrives:
 
-1. **Deduplicate by `Location`.** If two reviewers flagged the same file and overlapping line range with the same root issue, keep the framing that is most specific (usually the specialist whose axis the issue most closely sits in). If both framings add value, keep the better-worded one and append a one-line note that another persona corroborated. Do not stack two entries for the same defect. When two framings differ in `Confidence`, keep the higher one — corroboration is evidence.
+Aggregate the two kinds separately: code findings (`code-quality`, `security-reliability`) and spec findings (`spec-reviewer`) go through the steps below each on their own, and nothing moves between them.
+
+1. **Deduplicate by `Location`**, within code findings only. If both code reviewers flagged the same file and overlapping line range with the same root issue, keep the framing that is most specific (usually the specialist whose axis the issue most closely sits in). If both framings add value, keep the better-worded one and append a one-line note that another persona corroborated. Do not stack two entries for the same defect. When two framings differ in `Confidence`, keep the higher one — corroboration is evidence.
 2. **Filter.** This is where suppression happens now that the reviewers no longer self-censor. Judge each finding on `Confidence` × priority:
    - `Confidence: high` — keep, at its stated priority.
    - `Confidence: medium` — keep. Verify it yourself when it is `[CRITICAL]` / `[HIGH]`: read the cited code, and either confirm the priority or demote it with a one-line note saying why.
    - `Confidence: low` — keep `[CRITICAL]` / `[HIGH]` ones and mark them clearly as unverified; demote `[NORMAL]` / `[LOW]` ones into a single `## Low-confidence notes` list of one-liners, not full blocks.
    - Drop only what is genuinely out of scope (a pre-existing issue the diff did not touch, a duplicate of an `## Applied Exceptions` waiver, an explicit taste preference). **Uncertainty is never a reason to drop** — that is what the demotion path is for.
 3. **Collect Applied Exceptions.** Pull findings tagged `[WAIVED:AR-NNN]` out of the finding list and collapse each to one line under `## Applied Exceptions` (AR id + what was waived). Waived findings are excluded from the Stage Status / verdict computation but always displayed — a waiver downgrades, it never hides.
-4. **Sort by priority** (`[CRITICAL]` → `[HIGH]` → `[NORMAL]` → `[LOW]`). Within the same priority, group by file path.
-5. **Assign finding ids.** Give each blocking finding (`[CRITICAL]` / `[HIGH]`) that survived the filter a sequential `REVIEW-NNN` id (REVIEW-001, REVIEW-002, …) and prefix it to the block title: `### [HIGH] REVIEW-001 — {title}`. The caller assigns ids, never the reviewers — four parallel reviewers would collide.
-6. **Triage** when any blocking finding exists — see "Triage blocking findings" below.
-7. **Compose the Stage Status and overall verdict** — see "Stage Status and overall verdict" under Output format.
+4. **Sort by priority** (`[CRITICAL]` → `[HIGH]` → `[NORMAL]` → `[LOW]`) within each kind. Within the same priority, group by file path.
+5. **Assign finding ids.** Give each blocking finding (`[CRITICAL]` / `[HIGH]`) that survived the filter a sequential `REVIEW-NNN` id (REVIEW-001, REVIEW-002, …), one sequence across both kinds with code findings first, and prefix it to the block title: `### [HIGH] REVIEW-001 — {title}`. The caller assigns ids, never the reviewers — parallel reviewers would collide.
+6. **Carry the spec ambiguities** `spec-reviewer` listed into the final output unchanged. They are not findings and never block, but whoever reads the output is the person who can settle them.
+7. **Triage** when any blocking finding exists — see "Triage blocking findings" below.
+8. **Compose the Stage Status and overall verdict** — see "Stage Status and overall verdict" under Output format.
 
 ## Triage blocking findings (caller)
 
@@ -146,9 +157,9 @@ The `Related Requirements` field of a finding names a sub-characteristic from th
 
 ## The bug bar lives in the reviewers
 
-The bug bar, the priority definitions, the confidence scale, the per-finding block, and the specificity rules are **not defined here and not passed in the persona brief**. They are in each reviewer's `## Reporting contract` section, identical across all four.
+The bug bar, the priority definitions, the confidence scale, the per-finding block, and the specificity rules are **not defined here and not passed in the persona brief**. They are in each reviewer's `## Reporting contract` section, identical across all three.
 
-Two reasons. **Cost**: it is static text that used to be re-sent four times every round, and a system prompt is cached where a dispatch prompt's tail is not. **Recall**: the old bar was seven AND-ed conditions plus *"ignore style, formatting, typos, and nits"* — the shape current models follow literally, dropping findings they actually detected. The reviewers now report everything they can name concretely, tagged with `Confidence`, and **this skill filters during aggregation**. Filtering downstream is recoverable; a reviewer's silence is not.
+Two reasons. **Cost**: it is static text that used to be re-sent to every reviewer each round, and a system prompt is cached where a dispatch prompt's tail is not. **Recall**: the old bar was seven AND-ed conditions plus *"ignore style, formatting, typos, and nits"* — the shape current models follow literally, dropping findings they actually detected. The reviewers now report everything they can name concretely, tagged with `Confidence`, and **this skill filters during aggregation**. Filtering downstream is recoverable; a reviewer's silence is not.
 
 Keep it that way. Re-adding a suppression instruction to the persona brief undoes both benefits at once.
 
@@ -168,6 +179,14 @@ The block shape and the specificity rules are defined in the reviewers' `## Repo
 ```
 
 Keep `Confidence` in the displayed block. It is what tells the user whether a `[HIGH]` was traced or inferred, and it is the basis for the aggregation filter above.
+
+### Sections
+
+Code findings and spec findings never share a list. After the Stage Status, the output has:
+
+- `## Code findings` — the `code-quality` and `security-reliability` blocks, sorted by priority.
+- `## Spec findings` — the `spec-reviewer` blocks, sorted by priority, each quoting its plan line. Omitted when `spec-reviewer` did not run; the top of the output already says why.
+- `## Spec ambiguities` — `spec-reviewer`'s one-line list, unchanged, when it is not empty.
 
 ### Low-confidence notes
 
@@ -204,7 +223,7 @@ pass | needs-decision | changes-required
 - `needs-decision` — blocking findings exist and at least one is still unclassified. With caller triage this happens only when a run stopped before triage finished; the next caller finishes the classification. Takes precedence over `changes-required` when both apply.
 - `changes-required` — every blocking finding is classified and at least one is Fix.
 
-The human-readable verdict sentence stays, as the closing line: `Correct` when Stage Status is `pass` with no exceptions applied and no Accept items; `Correct (with accepted risks)` when `pass` was reached through Applied Exceptions or Accept classifications; `Incorrect` otherwise. One Korean sentence explaining why; when an axis returned clean, you may surface that explicitly. `Correct` means existing code and tests will not break and the patch is free of blocking issues; ignore non-blocking nits when judging.
+The human-readable verdict sentence stays, as the closing line: `Correct` when Stage Status is `pass` with no exceptions applied and no Accept items; `Correct (with accepted risks)` when `pass` was reached through Applied Exceptions or Accept classifications; `Incorrect` otherwise. One Korean sentence explaining why; when an axis returned clean, you may surface that explicitly. Before the verdict, give one line per kind: the number of findings in `## Code findings` and in `## Spec findings`, and the worst one within each. Do not pick one worst finding across both: that is the reranking the separate sections exist to prevent. `Correct` means existing code and tests will not break and the patch is free of blocking issues; ignore non-blocking nits when judging.
 
 ### Language rule
 
@@ -212,25 +231,40 @@ Prose inside the comment body and the verdict sentence is in **Korean**. Titles,
 
 ### When every started reviewer returns clean
 
-Output the Stage Status and the Overall Correctness verdict, plus `## Applied Exceptions` when any waiver was applied — a clean result that leaned on waivers must still show them. Do not fabricate findings to fill space. When the run used an axis subset, name the axes that ran alongside the verdict so a clean result is not read as broader than it is.
+Output the Stage Status and the Overall Correctness verdict, plus `## Applied Exceptions` when any waiver was applied — a clean result that leaned on waivers must still show them. Do not fabricate findings to fill space. Name the reviewers that ran alongside the verdict, and say "no spec available" when `spec-reviewer` did not run, so a clean result is not read as broader than it is.
 
 ### Example output
 
 ```
+Reviewers: code-quality-reviewer, spec-reviewer, security-reliability-reviewer (full)
+
 ## Stage Status
 changes-required
-```
 
-```
+## Code findings
+
 ### [HIGH] REVIEW-001 — Context not propagated to downstream call
 - Location: `internal/billing/service.go:L88-L92`
 - Confidence: high
 - Related Requirements: Reliability > Fault tolerance; AGENTS.md §3 "Always pass ctx"
 
 새 `chargeCustomer` 호출이 상위에서 받은 `ctx` 대신 `context.Background()`를 넘기고 있습니다. 상위 요청이 취소되어도 결제 호출이 계속 진행되어 이중 청구 위험과 고루틴 누수가 발생할 수 있습니다. 파라미터로 받은 `ctx`를 그대로 전달하세요.
+
+## Spec findings
+
+### [HIGH] REVIEW-002 — Refund path ignores the partial-refund rule
+- Location: `internal/billing/refund.go:L30-L41`
+- Confidence: high
+- Related Requirements: SPEC-2; Functional Suitability > correctness
+
+SPEC-2는 "부분 환불은 원 결제 금액을 넘지 않는 범위에서 여러 번 허용한다"인데, 새 `Refund`는 두 번째 환불 요청을 무조건 거절합니다. 이미 환불된 누적 금액을 기준으로 한도를 확인하도록 고쳐야 합니다.
+
+## Spec ambiguities
+- SPEC-4 — "환불 알림을 보낸다"의 채널이 정해지지 않음. 기존 이메일 알림을 쓰는 것으로 판단함.
 ```
 
 ```
-Classification: Fix — REVIEW-001. Accept — none. Unclassified — none.
-Overall Correctness: Incorrect — 결제 경로에서 컨텍스트 전파가 누락되어 취소/타임아웃 동작이 보장되지 않습니다.
+Classification: Fix — REVIEW-001, REVIEW-002. Accept — none. Unclassified — none.
+Code: 1건, 가장 큰 문제는 REVIEW-001. Spec: 1건, 가장 큰 문제는 REVIEW-002.
+Overall Correctness: Incorrect — 결제 경로의 컨텍스트 전파가 누락됐고, 부분 환불 동작이 SPEC-2와 다릅니다.
 ```

@@ -102,12 +102,12 @@ sessions = false
 
 **알아서 정하는 것.** 되돌릴 수 있는 일은 묻지 않고 진행한다. 편집, 트리아지, 수정 라운드, 재시도, 테스트, 버리는 실험, 브랜치, 기본 브랜치가 아닌 곳의 로컬 커밋이 여기 든다. 멈추는 때는 방향 변경, 데이터 삭제, force-push나 공유 브랜치 푸시, 배포, run 밖으로의 쓰기, 막다른 길, 그리고 Design의 제약 라운드와 선택이다. 모든 응답은 묻지 않고 정한 것을 모은 **Decisions made for you**로 끝난다. 푸시, PR, MR은 요청할 때만 한다.
 
-**루프 모드.** Feature와 Refactoring은 지정한 모드로 `dev-loop`를 돌리고, 기본값은 `light`다. authn/authz, 시크릿, 동시성, 부분 실패 경로를 건드리면 루프가 스스로 `full`로 올린다.
+**루프 모드.** Feature와 Refactoring은 지정한 모드로 `dev-loop`를 돌리고, 기본값은 `light`다. authn/authz, 시크릿, 동시성, 부분 실패 경로, 되돌릴 수 없는 데이터 연산을 건드리면 루프가 스스로 `full`로 올린다.
 
 | 모드 | 리뷰 |
 | --- | --- |
-| `light` (기본값) | maintainability + senior-generalist |
-| `full` | 4축 전부 |
+| `light` (기본값) | code quality + spec |
+| `full` | code quality + spec + security and reliability |
 | `noreview` | 없음. 테스트가 찾은 결함 트리아지는 그대로 한다 |
 
 **작업 파일.** 플랜, 리서치, 리포트, 루프 상태, 설계 후보, 증거는 working tree가 아니라 git dir 안의 run 디렉터리 `$(git rev-parse --absolute-git-dir)/dev-mode/{stem}/`에 둔다. 남길 내용은 커밋 본문으로 옮기고, 작업이 커밋되면 디렉터리는 지운다. 멈춘 run은 디렉터리를 남기며, Session pickup이 그걸 읽는다.
@@ -122,11 +122,11 @@ Feature 흐름의 각 단계는 페르소나 없이 현재 세션에서 따로�
 
 | 호출 | 입력 | 결과 |
 | --- | --- | --- |
-| `/plan-dev <목표>` | 목표, 또는 `SPEC.md` | plan 모드에서 인터뷰하고 승인을 기다린다. `PLAN.md`와 `research/`가 run 디렉터리에 한국어로 남는다 |
+| `/plan-dev <목표>` | 목표, 또는 `SPEC.md` | plan 모드에서 인터뷰하고 승인을 기다린다. 플랜은 변경이 해야 할 일과 지켜야 할 성질을 적은 `## Spec`으로 시작하고, spec 리뷰어가 나중에 diff를 여기에 대조한다. 인수 조건은 그중 실행으로 증명할 수 있는 부분이다. `PLAN.md`와 `research/`가 run 디렉터리에 한국어로 남는다 |
 | `/implement-dev <플랜 경로>` | `plan-dev`가 만든 플랜 | 코드와, 플랜 옆의 `IMPL.md`(인수 조건마다 증거). 플랜이 정하지 않은 건 묻는다 |
 | `/dev-loop [플랜 경로] [light\|full\|noreview]` | 단일 단계 플랜. 경로가 없으면 가장 최근의 끝나지 않은 플랜 | READY_TO_COMMIT까지 구현, 테스트, 리뷰, 수정을 반복한다. 커밋은 하지 않고, 사용자나 `commit-code`가 한다 |
 | `/test-dev [범위]` | "최근 커밋", "커밋 안 된 변경", "이 파일", "코드베이스 전체" 같은 말. 기본은 `main` 대비 diff | 새 unit, e2e 테스트만 쓴다. 운영 코드 버그를 드러낸 테스트는 빨간 채로 두고 `TEST-NNN` 결함으로 보고한다 |
-| `/review-code [범위] [축]` | 범위는 같은 말로, 축은 이름을 대지 않으면 넷 다("보안이랑 신뢰성만") | 우선순위와 확신도가 붙은 결함 목록. 트리아지까지 스스로 하고, 받아들인 건 AR로 기록한다 |
+| `/review-code [범위] [리뷰어]` | 범위는 같은 말로, 리뷰어는 이름을 대지 않으면 셋 다("보안이랑 신뢰성만"). spec 리뷰어는 `## Spec`이 있는 plan을 찾았을 때만 돈다 | 코드 결함과 spec 결함을 따로 나눈 목록, 각각 우선순위와 확신도가 붙는다. 트리아지까지 스스로 하고, 받아들인 건 AR로 기록한다 |
 | `/fix-dev <결함>` | 결함이나 버그 하나 | 근본 원인, 수정, 검증, IMPL 리포트의 `## Fix` 항목. 커밋하지 않는다. 결함 하나로 감당 못 할 수정은 `needs-confirmation`으로 돌아오며, `plan-dev`로 플랜을 세우라는 뜻이다 |
 | `commit-code` | "커밋해줘", "PR 올려줘", "MR 올려줘", "request-merge" | 커밋. 요청할 때만 PR(`gh`, personal)이나 MR(`glab`, work)을 연다. 레포에서 첫 커밋일 때 레포 설정을 한 번 묻는다 |
 
