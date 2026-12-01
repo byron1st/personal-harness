@@ -31,7 +31,7 @@ One `## Round N` section per round. **Round 0** is the initial IMPLEMENTING → 
 ## Round 0 — started {YYYY-MM-DD HH:MM}
 - implement-dev: pass
 - AC evidence: AC-1 ✓, AC-2 ✓
-- test-dev: pass (mutation: skipped — no tooling)
+- test-dev: pass
 - review-code: needs-decision
 - Findings: REVIEW-001 HIGH → Fix (user), REVIEW-002 HIGH → Accept (user, AR-004)
 - Applied AR: none

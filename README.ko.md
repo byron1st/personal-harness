@@ -25,11 +25,11 @@ plan-dev (autonomous) → dev-loop → commit-code
 1. **`plan-dev`**: 플랜을 세우고 `Acceptance Contract`·`Authority Boundaries`를 잠근다. `hwi-mode`가 부르면 승인을 기다리지 않고 가정을 `[ASSUMED]` key decision으로 남기며, 직접 부르면 plan 모드에서 인터뷰한다. 산출물(PLAN, research)은 working tree가 아니라 git dir 안의 run 디렉터리에 둔다.
 2. **루프 실행**: `dev-loop`가 플랜을 받는다. 모드는 `light`(기본값), `full`, `noreview`이고 preflight에서 고정되며, 보안·신뢰성 민감 작업이면 루프가 스스로 `full`로 올린다.
 
-| 모드 | 리뷰 | mutation | 용도 |
-| --- | --- | --- | --- |
-| `light` (기본값) | maintainability + senior-generalist | 안 함 | 리뷰는 필요하지만 4축은 과한 일상 작업 |
-| `full` | 4축 전부 | 함 | 심각·대형 작업, 또는 보안·신뢰성 민감 경로 |
-| `noreview` | 없음 | 안 함 | 가장 싼 경로; 리뷰어가 변경을 읽지 않음 |
+| 모드 | 리뷰 | 용도 |
+| --- | --- | --- |
+| `light` (기본값) | maintainability + senior-generalist | 리뷰는 필요하지만 4축은 과한 일상 작업 |
+| `full` | 4축 전부 | 심각·대형 작업, 또는 보안·신뢰성 민감 경로 |
+| `noreview` | 없음 | 가장 싼 경로; 리뷰어가 변경을 읽지 않음 |
 
 상세 사이클·게이트·중단 재개는 [Development](#development)를 본다.
 
@@ -134,11 +134,11 @@ plan-dev → dev-loop( implement-dev → test-dev → [review-code] → (fix-dev
 
 **스킬은 하나, 모드는 셋.** `light`(기본값), `full`, `noreview`. preflight에서 고정되며 도중에 바꾸지 않는다.
 
-| 모드 | 리뷰 | mutation | 용도 |
-| --- | --- | --- | --- |
-| `light` (기본값) | `maintainability` + `senior-generalist` 2축 | 안 함 | 리뷰는 필요하지만 4축까지는 과한 일상 작업 |
-| `full` | 4축 전부 | 함 | 진짜 심각하거나 거대한 기능 개발, 또는 보안·신뢰성 민감 경로를 건드리는 변경 |
-| `noreview` | 없음 | 안 함 | 가장 싼 경로; 리뷰어가 변경을 읽지 않음 |
+| 모드 | 리뷰 | 용도 |
+| --- | --- | --- |
+| `light` (기본값) | `maintainability` + `senior-generalist` 2축 | 리뷰는 필요하지만 4축까지는 과한 일상 작업 |
+| `full` | 4축 전부 | 진짜 심각하거나 거대한 기능 개발, 또는 보안·신뢰성 민감 경로를 건드리는 변경 |
+| `noreview` | 없음 | 가장 싼 경로; 리뷰어가 변경을 읽지 않음 |
 
 `light`이 버리는 두 축(`security`·`reliability`)은 miss 비용이 회복 불가능한 쪽이다. authn/authz·비밀·동시성·부분 실패 경로를 건드리면 `light`이 아니라 `full`이다.
 
@@ -180,9 +180,9 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | `plan-dev` | 내장 Plan 모드의 인터뷰로 구현 플랜을 수립·승인하거나, `hwi-mode`가 부르면 자율 모드로 수립. 완료 조건 라운드에서 `Acceptance Contract`·`Authority Boundaries` 확정, 필요 시 다단계(main + sub-plans) 분할 | 메인 세션 (`architect` 조건부 위임) | `PLAN.md`·`research/` (run 디렉터리) |
 | `implement-dev` | 승인된 플랜을 구현하고 AC별 증거를 수집. 방향 충돌 시 `blocked` 반환. `(design-bearing)` TODO에서는 `needs-design-decision` 반환 | 루프가 `implementer` 시작; standalone은 현재 세션 | 코드 + IMPL 리포트 (`## TODO Fulfillment` 축) |
 | `fix-dev` | 리뷰·검증에서 발견된 결함을 한 건씩 원인 분석·수정·검증. 커밋하지 않음 | 루프나 playbook이 결함마다 새 `implementer` 시작; standalone은 현재 세션 | IMPL 리포트에 `## Fix` 누적 |
-| `test-dev` | git scope(기본: `main` 대비 diff) 기준으로 유닛/E2E 갭 채움과 mutation LIVED 제거. production 코드는 불변. 호출자가 mutation을 범위 밖으로 지정할 수 있다 | 루프가 `tester` 시작; standalone은 현재 세션 | 테스트 코드 (파일 아티팩트 없음) |
+| `test-dev` | git scope(기본: `main` 대비 diff) 기준으로 유닛/E2E 갭을 채운다. production 코드는 불변. mutation 테스트는 하지 않는다 | 루프가 `tester` 시작; standalone은 현재 세션 | 테스트 코드 (파일 아티팩트 없음) |
 | `review-code` | 호출자가 리뷰 페르소나를 병렬로 시작(기본 4축, 호출자가 부분집합 지정 가능)한 뒤 finding 종합. 리뷰어는 `Confidence`를 달아 전부 보고하고 **필터링은 이 스킬의 집계 단계**가 한다. HIGH/CRITICAL은 호출자가 직접 트리아지(기본 Fix, 근거가 있을 때만 Accept), Accept는 AR로 기록해 이후 리뷰에서 Waived 강등 | 루프 또는 standalone이 caller | finding 리포트, `Accepted Review Exceptions` |
-| `dev-loop` | 승인된 플랜(AC·AB 필수)으로 구현→테스트→[리뷰]→fix 사이클을 종료 술어 충족까지 자율 반복, READY_TO_COMMIT에서 정지. 모드: `light`(기본값, 2축, mutation 제외), `full`(4축 + mutation), `noreview`(리뷰 없음, mutation 제외). 단계 persona를 띄운다. 트리아지는 스스로 하고 커밋은 하지 않는다 | 메인 세션 | LOOP 파일 (append-only) |
+| `dev-loop` | 승인된 플랜(AC·AB 필수)으로 구현→테스트→[리뷰]→fix 사이클을 종료 술어 충족까지 자율 반복, READY_TO_COMMIT에서 정지. 모드: `light`(기본값, 2축), `full`(4축), `noreview`(리뷰 없음). 어떤 모드도 mutation을 돌리지 않는다. 단계 persona를 띄운다. 트리아지는 스스로 하고 커밋은 하지 않는다 | 메인 세션 | LOOP 파일 (append-only) |
 | `commit-code` | 수정된 파일 기반 커밋 생성 + 커밋 후 문서 드리프트 검사(읽기 전용 보고). 프롬프트가 요청할 때만 PR/MR 생성(`gh` personal / `glab` work; `request-merge`는 라우팅 별칭). dirty tree + PR 요청이면 먼저 커밋 | 메인 세션 | 커밋 · (선택) PR/MR |
 
 **Misc:**
@@ -204,6 +204,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | `maintain-verification-skill` | verify 스킬과 기능 맵을 정직하게 유지한다. 기능별 읽기 전용 헬퍼로 소스를 읽고, 모든 기능을 한 번씩 실제로 구동하고, 증명된 수정만 커밋 하나로 남긴다 | 주기적으로 실행. 표면을 바꾸는 Feature는 해당 기능 파일을 같은 커밋에서 갱신 | 커밋(또는 없음) |
 | `unslop` | 영어·한국어 글에서 AI 티를 걷어낸다 | `commit-code` 본문과 PR/MR 설명 · `hwi-mode` 응답과 브리프 · `figure-it-out` 기록 · `reflect` 목록 | 없음 |
 | `correct` | 반복되는 실수 유형을 불가능하게 만든다. 아키텍처, 타입, 고칠 방법을 알려주는 린트, 테스트 순으로 시도하고 문서는 마지막. 새 검사가 실제 과거 실수에서 실패하는지 증명 | 반복된 교정 시 `hwi-mode` · 반복된 컨벤션 시 `learn-from-manual-edits` · `figure-it-out` E단계 · `reflect` Backlog | 커밋 · 지침 파일의 `## Enforced Rules` 표 |
+| `mutation-test` | git scope 기준으로 mutation 테스트를 돌리고 efficacy 80%까지 테스트를 추가한다. 테스트 코드만 고친다. mutation이 도는 유일한 곳이라 어떤 루프 모드·playbook·페르소나도 돌리지 않는다 | 사용자 직접 호출 전용(`/mutation-test`). 모델에게 숨겨져 있고 어떤 단계도 이름을 대지 않는다 | 테스트 코드 |
 | `reflect` | 세션(과 실행 디렉터리)에서 오래갈 교훈을 뽑아 하니스 스킬·에이전트·verify 스킬 수정으로 연결하고, 승인 후 하니스 소스를 고친다 | 사용자가 호출. `~/.agents/harness-source`로 체크아웃 위치를 찾음 | 하니스 레포의 `reflect/<date>` 브랜치 커밋 |
 
 **원칙(Principles):** 원칙 하나당 스킬 하나이고 이름으로 읽는다. `hwi-mode`의 Principles 섹션이 상황별로 원칙을 연결하고, `worker.md`가 모든 에이전트에게 브리프에 적힌 원칙을 읽게 하며, 전역 지침은 앞의 두 원칙만 요약해 둔다. Simplicity First는 pstack의 laziness protocol을 흡수했다.
@@ -242,7 +243,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | --- | --- | --- | --- |
 | `architect` | 소프트웨어 아키텍트. 브리프에 따라 두 가지 일: 플랜 형성·리뷰(방향·경계·계약·리스크, 기본값 달린 질문 목록) 또는 design-bearing 분기를 몇 줄로 결정(코드 없음) | `plan-dev` (조건부) · `dev-loop`의 `needs-design-decision` | 읽기 전용 |
 | `implementer` | 최소 코드 규율(minimal-code discipline)의 구현 Worker — 스코프 재논의 없음 | `dev-loop` (IMPLEMENTING) | 편집 가능 |
-| `tester` | 테스트 보강 Worker — 유닛/E2E 갭, LIVED mutant. 테스트 코드 전용이며 의심 결함은 `TEST-NNN` finding으로 보고 | `dev-loop` (TESTING) | 편집 가능 |
+| `tester` | 테스트 보강 Worker — 유닛/E2E 갭. 테스트 코드 전용이며 의심 결함은 `TEST-NNN` finding으로 보고 | `dev-loop` (TESTING) | 편집 가능 |
 | `security-reviewer` | 보안 축 — authn/authz, 비밀 처리, 주입, 암호화 오용, TOCTOU | `review-code` (병렬) | 읽기 전용 |
 | `reliability-reviewer` | 신뢰성 축 — 오류 처리, 리소스 수명, 동시성, 타임아웃, 부분 실패 | `review-code` (병렬) | 읽기 전용 |
 | `maintainability-reviewer` | 유지보수성 축 — 스타일 일관성, 추상화 적정성, 네이밍, 모듈 경계, dead code | `review-code` (병렬) | 읽기 전용 |
@@ -269,7 +270,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 | 스크립트 | 소비 스킬 | 반환 |
 | --- | --- | --- |
-| `detect-commands.sh` | `implement-dev` · `test-dev` · `fix-dev` | `Makefile` 타겟과 `package.json` 스크립트에서 lint/format/test/build/mutation/e2e 커맨드를 JSON으로. 산문에만 있는 것은 `null` — 그건 호출자가 직접 읽는다 |
+| `detect-commands.sh` | `implement-dev` · `test-dev` · `fix-dev` · `mutation-test` | `Makefile` 타겟과 `package.json` 스크립트에서 lint/format/test/build/mutation/e2e 커맨드를 JSON으로. 산문에만 있는 것은 `null` — 그건 호출자가 직접 읽는다 |
 | `resolve-scope.sh` | `test-dev` · `review-code` | diff 범위, 변경 파일 절대경로, 관여 언어를 JSON 한 덩어리로 |
 | `repo-config.sh` | 세션 훅 · `commit-code` · `setup-initial-repo` · `plan-dev` | `get`: 이 레포에 기록된 설정을 JSON으로 (추론하지 않음), `set`: 레포 타입·커밋 identity·GitLab 옵션을 로컬 git config에 기록 |
 

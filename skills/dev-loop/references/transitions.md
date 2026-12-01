@@ -6,11 +6,13 @@ Mode is resolved at preflight (`light` | `full` | `noreview`) and frozen in the 
 
 ## Mode effects
 
-| Mode | Review | Mutation | TESTING `pass` → | REVIEWING | Final mutation round |
-| --- | --- | --- | --- | --- | --- |
-| `light` | exactly `maintainability-reviewer` + `senior-generalist-reviewer` | out of scope — say so in the `test-dev` invocation so Phase 3 is skipped and a missing mutation command does not return `blocked` | REVIEWING | yes | no — the rule is deleted, not conditionally skipped |
-| `full` | all four axes | in scope | REVIEWING | yes | yes, when owed (see below) |
-| `noreview` | none — `review-code` is never invoked; `REVIEW-NNN` ids do not exist | out of scope — same `test-dev` invocation rule as `light` | termination check | no | no |
+| Mode | Review | TESTING `pass` → | REVIEWING |
+| --- | --- | --- | --- |
+| `light` | exactly `maintainability-reviewer` + `senior-generalist-reviewer` | REVIEWING | yes |
+| `full` | all four axes | REVIEWING | yes |
+| `noreview` | none — `review-code` is never invoked; `REVIEW-NNN` ids do not exist | termination check | no |
+
+No mode runs mutation testing.
 
 `security-reviewer` and `reliability-reviewer` never run in `light` — not on Round 0, not on re-entry, not on the last round. Widening to four axes is a mode change and belongs to the user.
 
@@ -32,8 +34,7 @@ Mode is resolved at preflight (`light` | `full` | `noreview`) and frozen in the 
 | TESTING | test-dev | (triage done: all Accept) | noreview | termination check → READY_TO_COMMIT |
 | TESTING | test-dev | `blocked` | all | ESCALATED — surface `## Decision Needed` |
 | TESTING | test-dev | `failed` | all | start the same `tester` once more; if still `failed` → ESCALATED |
-| REVIEWING | review-code (mode's axes) | `pass` | light | termination check → READY_TO_COMMIT |
-| REVIEWING | review-code (mode's axes) | `pass` | full | termination check → READY_TO_COMMIT (final mutation round first when owed — see below) |
+| REVIEWING | review-code (mode's axes) | `pass` | light, full | termination check → READY_TO_COMMIT |
 | REVIEWING | review-code (mode's axes) | `needs-decision` | light, full | TRIAGE (loop, by review-code's caller-triage rules). After triage: any Fix → FIXING; all Accept (ARs recorded) → re-evaluate status |
 | REVIEWING | review-code (mode's axes) | `changes-required` | light, full | FIXING |
 | FIXING | fix-dev (per finding) | `pass` (all queued fixes) | all | TESTING(reduced) — opens round N+1 |
@@ -49,9 +50,8 @@ If a persona cannot start, run this stage in the current session against the sam
 
 ## TESTING scope
 
-- **Round 0**: unit + e2e over the resolved scope. Mutation is in scope only in `full`. In `light` and `noreview`, mutation is out of scope.
-- **Reduced (re-entry after fixes)**: unit/e2e over the changed files only; mutation skipped (`full`) or already out of scope (`light` / `noreview`).
-- **Final mutation round** (`full` only): when REVIEWING returns `pass` and a reduced round skipped mutation **the project has tooling for**, run one mutation-only `test-dev` pass before READY_TO_COMMIT. Test-code-only additions do not void review evidence. `pass` → READY_TO_COMMIT; `pass-with-suspected-defects` → TESTING triage. No final mutation round is owed when the loop had no remediation rounds and Round 0 already satisfied mutation policy, **or when the project has no mutation tooling at all** (the recorded no-tooling skip satisfies predicate ⑤ directly, so a final round would be a no-op).
+- **Round 0**: unit + e2e over the resolved scope.
+- **Reduced (re-entry after fixes)**: unit + e2e over the changed files only.
 
 ## Termination predicate (all 9 must hold for READY_TO_COMMIT)
 
@@ -59,7 +59,7 @@ If a persona cannot start, run this stage in the current session against the sam
 2. Every AC in `## Acceptance Contract` is linked to verification evidence (return `## Evidence` / report `AC:` lines).
 3. implement-dev returned `pass` and the IMPL report is saved.
 4. The rediscovered generic gates (lint/unit/e2e/build) are green.
-5. The latest test-dev run is `pass`, or `pass-with-suspected-defects` with every Fix-classified finding resolved. In `full`, mutation meets the policy threshold, or `test-dev` recorded `mutation: skipped — no tooling`. In `light` and `noreview`, mutation is out of scope and is never part of this predicate.
+5. The latest test-dev run is `pass`, or `pass-with-suspected-defects` with every Fix-classified finding resolved.
 6. Zero `TEST-NNN` findings that are unclassified or Fix-classified. In `light` and `full`, also zero HIGH/CRITICAL `REVIEW-NNN` findings that are unclassified or Fix-classified. Predicate ⑥ holding in `light` says nothing about the two axes that did not run.
 7. Every Accept-classified finding is recorded as an AR entry — review and test findings alike.
 8. No unresolved `## Decision Needed` or `needs-confirmation` anywhere.

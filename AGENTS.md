@@ -25,11 +25,11 @@ A loop drives one approved single-step plan (its `Acceptance Contract` / `Author
 
 **One skill, three modes.** Pass `light` (default), `full`, or `noreview`. Mode is frozen in the LOOP file at preflight; the loop does not switch mid-run.
 
-| Mode | Review | Mutation | Use for |
-| --- | --- | --- | --- |
-| `light` (default) | `maintainability` + `senior-generalist` | no | Everyday work that wants a review without four axes |
-| `full` | all four axes | yes | Genuinely serious or large work, or anything touching security-/reliability-sensitive paths |
-| `noreview` | none | no | Cheapest path; no reviewer reads the change |
+| Mode | Review | Use for |
+| --- | --- | --- |
+| `light` (default) | `maintainability` + `senior-generalist` | Everyday work that wants a review without four axes |
+| `full` | all four axes | Genuinely serious or large work, or anything touching security-/reliability-sensitive paths |
+| `noreview` | none | Cheapest path; no reviewer reads the change |
 
 `light` deliberately omits the two axes whose misses are unrecoverable. A change touching authn/authz, secrets, concurrency, or partial-failure paths belongs in `full`.
 
@@ -59,9 +59,9 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 | `plan-dev` | Drafts an implementation plan via Plan-mode interview, or autonomously (no approval wait, assumptions recorded as `[ASSUMED]`) when `hwi-mode` calls it; locks `Acceptance Contract` / `Authority Boundaries`; splits into multi-step when needed | Main session (conditionally delegates to `architect`) | `PLAN.md` · `research/` in the run directory |
 | `implement-dev` | Executes the approved plan and collects per-AC evidence; returns `blocked` on direction conflicts; returns `needs-design-decision` on `(design-bearing)` TODOs | Loop starts `implementer`; standalone runs in-place | Code + `IMPL.md` in the run directory |
 | `fix-dev` | Fixes one reviewed defect at a time (root cause → fix → verify); never commits | Loop or playbook starts a fresh `implementer` per finding; standalone runs in-place | `## Fix` entries appended to the IMPL report |
-| `test-dev` | Fills unit/e2e gaps and removes LIVED mutants over a git scope (default: diff vs `main`); never modifies production code; the caller may put mutation out of scope | Loop starts `tester`; standalone runs in-place | Test code (no file artifact) |
+| `test-dev` | Fills unit/e2e gaps over a git scope (default: diff vs `main`); never modifies production code; no mutation testing | Loop starts `tester`; standalone runs in-place | Test code (no file artifact) |
 | `review-code` | Caller starts reviewer personas in parallel (4 by default, or a caller-named subset) and aggregates findings; reviewers report everything with a `Confidence` tag and **this skill filters**; the caller triages HIGH/CRITICAL itself (Fix by default; Accept only with an evidenced basis), accepted items recorded as AR and waived in later reviews | Loop or standalone is the caller | Findings, `Accepted Review Exceptions` |
-| `dev-loop` | Thin controller repeating implement→test→[review]→fix until termination predicates hold; stops at READY_TO_COMMIT. Modes: `light` (default, 2 axes, no mutation), `full` (4 axes + mutation), `noreview` (no review, no mutation). Starts each stage's persona. Triages findings itself; never commits | Main session | `LOOP.md` in the run directory (append-only) |
+| `dev-loop` | Thin controller repeating implement→test→[review]→fix until termination predicates hold; stops at READY_TO_COMMIT. Modes: `light` (default, 2 axes), `full` (4 axes), `noreview` (no review). No mode runs mutation. Starts each stage's persona. Triages findings itself; never commits | Main session | `LOOP.md` in the run directory (append-only) |
 | `commit-code` | Creates a commit; runs a read-only documentation-drift check afterward. Opens a PR (`gh`, personal) or MR (`glab`, work) only when the prompt asks (`request-merge` is a routing alias). Dirty tree + PR request: commit first | Main session | Commit · (optional) PR/MR |
 
 **Workflow and upkeep:**
@@ -73,6 +73,7 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 | `maintain-verification-skill` | Keeps the verify skill and its feature map honest: source wave of read-only helpers per feature, one live pass over every feature, at most one commit of proven corrections | Periodic; the Feature playbook updates a feature file when a change alters its surface | Commit (or none) |
 | `unslop` | Cuts AI tells from English and Korean prose | `commit-code` bodies and PR/MR descriptions · `hwi-mode` replies and briefs · `figure-it-out` trail · `reflect` lists | None |
 | `correct` | Makes a repeated mistake class impossible: architecture, then types, then a lint whose error names the fix, then a test, docs last; proves each check fails on a real past mistake | `hwi-mode` on a repeated correction · `learn-from-manual-edits` on a repeated convention · `figure-it-out` Phase E · `reflect` Backlog | Commits · `## Enforced Rules` table in the instruction file |
+| `mutation-test` | Runs mutation testing over a git scope and adds tests until efficacy reaches 80%, test code only. The only place mutation runs: no loop mode, playbook, or persona runs it | User-invoked only (`/mutation-test`); hidden from the model and named by no step | Test code |
 | `reflect` | Mines the session (and its run directory) for durable learnings, routes each to a harness skill, agent, or the verify skill, and edits the harness source after approval | User-invoked; finds the checkout through `~/.agents/harness-source` | Commit on a `reflect/<date>` branch in the harness repo |
 
 **Principles:** one skill per principle, read by name. `hwi-mode`'s Principles section routes each situation to its principle, `worker.md` tells every agent to read the ones its brief names, and the global instructions keep a summary of the first two. Simplicity First absorbs pstack's laziness protocol.
@@ -111,7 +112,7 @@ Every agent pins its own `model` and `effort` — see [Model Tier](#model-tier).
 | --- | --- | --- | --- |
 | `architect` | Software architect with two jobs chosen by the brief: shape or review a plan (direction, boundaries, contracts, risks, question list with defaults), or decide a design-bearing fork in a few lines, never code | `plan-dev` (conditional) · `dev-loop` on `needs-design-decision` | Read-only |
 | `implementer` | Minimal-code Worker for an approved plan (`implement-dev`) or one reviewed defect (`fix-dev`, `needs-confirmation` when the fix needs its own plan); does not relitigate scope | `dev-loop` (IMPLEMENTING, FIXING) · Bug fix playbook | Write |
-| `tester` | Test-hardening Worker — unit/e2e gaps, LIVED mutants; test code only, records suspected defects as `TEST-NNN` findings | `dev-loop` (TESTING) | Write |
+| `tester` | Test-hardening Worker — unit/e2e gaps; test code only, records suspected defects as `TEST-NNN` findings | `dev-loop` (TESTING) | Write |
 | `security-reviewer` | Security axis — authn/authz, secrets, injection, crypto misuse, TOCTOU | `review-code` (parallel) | Read-only |
 | `reliability-reviewer` | Reliability axis — error handling, lifecycle, concurrency, timeouts, partial failure | `review-code` (parallel) | Read-only |
 | `maintainability-reviewer` | Maintainability axis — style consistency, abstractions, naming, module boundaries, dead code | `review-code` (parallel) | Read-only |
@@ -138,7 +139,7 @@ Platform-specific config files: Claude Code uses the `hooks` block in `settings.
 
 | Script | Consumers | Returns |
 | --- | --- | --- |
-| `detect-commands.sh` | `implement-dev` · `test-dev` · `fix-dev` | lint/format/test/build/mutation/e2e commands from `Makefile` targets and `package.json` scripts, as JSON. `null` for anything only named in prose — the caller reads that itself |
+| `detect-commands.sh` | `implement-dev` · `test-dev` · `fix-dev` · `mutation-test` | lint/format/test/build/mutation/e2e commands from `Makefile` targets and `package.json` scripts, as JSON. `null` for anything only named in prose — the caller reads that itself |
 | `resolve-scope.sh` | `test-dev` · `review-code` | diff range, changed-file absolute paths, and languages involved, as JSON |
 | `repo-config.sh` | session hooks · `commit-code` · `setup-initial-repo` · `plan-dev` | `get`: this repository's recorded settings as JSON (never inferred); `set`: records the repo type, commit identity, and GitLab options in the local git config |
 

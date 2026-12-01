@@ -10,7 +10,7 @@ Claude keeps `model` and `effort` as two fields. **Codex** uses TOML `model` + `
 | `security-reviewer` | `opus` / `medium` | `gpt-6.1-sol` / `medium` | `grok-4.7` / `high` (plan) | Missed authz bypass is unrecoverable |
 | `reliability-reviewer` | `opus` / `medium` | `gpt-6.1-sol` / `medium` | `grok-4.7` / `high` (plan) | Counterfactual simulation is the first thing weaker models lose |
 | `implementer` | **`opus` / `medium`** | **`gpt-6.1-sol` / `medium`** | `grok-4.7` / **`medium`** (default) | Long-context agentic role; T1 model at T2 effort. Also runs `fix-dev` briefs (one defect per instance) |
-| `tester` | `sonnet` / `medium` | `gpt-6.1-sol` / `medium` | `grok-4.7` / `medium` | Mutation score ≥80%; barred from production code; quality gate alongside `light`'s two T2 reviewers |
+| `tester` | `sonnet` / `medium` | `gpt-6.1-sol` / `medium` | `grok-4.7` / `medium` | Unit and e2e gaps against a green suite; barred from production code; quality gate alongside `light`'s two T2 reviewers |
 | `maintainability-reviewer` | `sonnet` / `medium` | `gpt-6.1-sol` / `medium` | `grok-4.7` / `medium` (plan) | Specified pattern matching |
 | `senior-generalist-reviewer` | `sonnet` / `medium` | `gpt-6.1-sol` / `medium` | `grok-4.7` / `medium` (plan) | Calibrated catch-all, lowest miss cost |
 

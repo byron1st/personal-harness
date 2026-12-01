@@ -16,6 +16,7 @@ HARNESS_SKILLS=(
   learn-from-manual-edits
   loki-log-search
   maintain-verification-skill
+  mutation-test
   plan-dev
   principle-attack-the-premise
   principle-boundary-discipline

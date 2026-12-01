@@ -19,7 +19,6 @@ Verification commands:
 - lint: {LINT_CMD}
 - unit: {UNIT_CMD}
 - e2e: {E2E_CMD or none}
-- mutation: {MUTATION_CMD, "none", or "out of scope" when the caller excluded mutation from this run}
 
 Optional intent hint (NOT the scope):
 {IMPLEMENTATION_REPORT_PATH or none}
@@ -40,7 +39,7 @@ Fixed `##` headings, Markdown. The caller parses these headings by name, so emit
 pass | pass-with-suspected-defects | blocked | failed
 
 ## Findings
-{suspected business-logic defects, one bullet per finding with a sequential `TEST-NNN` id: file:line, test path (Phase 1/2/3), observed vs expected, red/skipped status. "none" when empty}
+{suspected business-logic defects, one bullet per finding with a sequential `TEST-NNN` id: file:line, test path (Phase 1/2), observed vs expected, red/skipped status. "none" when empty}
 
 ## Decision Needed
 {only when status is blocked: the obstacle + the choices the user must pick between. Otherwise "none"}
@@ -57,9 +56,6 @@ pass | pass-with-suspected-defects | blocked | failed
 ## E2E
 {tests added and final result, or skipped reason}
 
-## Mutation
-{starting efficacy -> final efficacy, LIVED before -> after, whether 80% reached, or skipped reason}
-
 ## Remaining Attention Items
 {bullets, or "none"}
 ```
@@ -70,12 +66,12 @@ pass | pass-with-suspected-defects | blocked | failed
 | --- | --- |
 | `pass` | Gaps filled, all suites green, `## Findings` empty |
 | `pass-with-suspected-defects` | Suites green but `## Findings` is non-empty |
-| `blocked` | A required verification command or tooling is missing, or a direction-level decision is needed. **Missing mutation tooling is never a blocker**: skip mutation and record `mutation: skipped — no tooling` |
+| `blocked` | A required verification command is missing, or a direction-level decision is needed |
 | `failed` | A pre-existing test broke and reverting recent test changes did not restore it, or an irrecoverable hard error |
 
 ## C. Caller chat summary (③)
 
-Scope one-liner, then per-phase one-liners: unit (added/result), e2e (added/result or skipped), mutation (start→final efficacy, threshold reached?).
+Scope one-liner, then per-phase one-liners: unit (added/result), e2e (added/result or skipped).
 
 Then `## Findings` **prominently and verbatim** — this is the headline, never summarised away. On `pass-with-suspected-defects`, do **not** silently proceed: a loop or `hwi-mode` playbook triages each finding by `review-code`'s caller-triage rules; a standalone run presents each finding as a `fix-dev` candidate. On `blocked`, surface `## Decision Needed` first and stop.
 

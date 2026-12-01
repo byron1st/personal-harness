@@ -1,6 +1,6 @@
 ---
 name: dev-loop
-description: "Drive an approved single-step plan through implement/test/[review]/(triage-fix) until READY_TO_COMMIT, deciding triage itself. Modes: light (default, 2-axis, no mutation), full (4-axis + mutation), noreview (no review). Use when asked to run a saved plan as a loop. Requires Acceptance Contract + Authority Boundaries."
+description: "Drive an approved single-step plan through implement/test/[review]/(triage-fix) until READY_TO_COMMIT, deciding triage itself. Modes: light (default, 2-axis), full (4-axis), noreview (no review). Use when asked to run a saved plan as a loop. Requires Acceptance Contract + Authority Boundaries."
 disable-model-invocation: true
 ---
 
@@ -27,11 +27,13 @@ The loop owns **when**: the state machine, which persona each stage starts, tria
 
 Two different modes named in one utterance → take the stricter one and say so. **Upgrade to `full` at preflight** when the plan or the expected change touches authn/authz, secrets, concurrency, or partial-failure paths, and record why in the LOOP file. The loop never downgrades a mode the user named.
 
-| Mode | Review | Mutation |
-| --- | --- | --- |
-| `light` (default) | `maintainability-reviewer` + `senior-generalist-reviewer` | out of scope |
-| `full` | all four axes | in scope |
-| `noreview` | none — `review-code` is never invoked | out of scope |
+| Mode | Review |
+| --- | --- |
+| `light` (default) | `maintainability-reviewer` + `senior-generalist-reviewer` |
+| `full` | all four axes |
+| `noreview` | none — `review-code` is never invoked |
+
+No mode runs mutation testing. `test-dev` covers unit and e2e gaps only; mutation runs only when the user invokes it directly.
 
 `light`'s two axes were chosen for cost, not for miss cost: **`security` and `reliability` do not run.** A change touching authn/authz, secrets, concurrency, or partial-failure paths belongs in `full`. `noreview` drops the reviewer fleet, not triage — `test-dev`'s suspected defects still go through Fix/Accept every round, and they are that mode's only source of remediation work.
 
@@ -62,7 +64,7 @@ Every persona brief opens with `Read <home>/.agents/skills/hwi-mode/worker.md be
 
 The brief names the skill the persona follows; `implementer` runs both `implement-dev` and `fix-dev` briefs, and freshness comes from a new instance per stage, not a separate agent type.
 
-Two things the brief must carry, because leaving them to description matching gets them wrong: in `light` / `noreview`, that **mutation is out of scope for this run**; and at REVIEWING, **the exact axis set** for this mode.
+One thing the brief must carry, because leaving it to description matching gets it wrong: at REVIEWING, **the exact axis set** for this mode.
 
 With multiple Fix-classified findings in one round, start one fresh `implementer` with a `fix-dev` brief per finding, sequentially — each brief carrying its `Finding ID` and `Loop context` — and re-enter TESTING/REVIEWING once, after all of them.
 
