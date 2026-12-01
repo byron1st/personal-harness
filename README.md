@@ -15,7 +15,7 @@ Agent Skills, persona subagents, hooks, and global instructions for **Claude Cod
 | `make` | the `auto-format` hook (runs the project's `fmt`/`format` target) | Xcode Command Line Tools or `build-essential` |
 | `rg` | the `enforce-rg` hook | `brew install ripgrep` |
 | `fd` | the `enforce-fd` hook | `brew install fd` |
-| `ctx7` | the Context7 rule in the global instructions, `scripts/setup-ctx7.sh` | `npm install -g ctx7`, then `ctx7 login` |
+| `npx` (Node.js) | `ctx7` for the Context7 rule in the global instructions and `scripts/setup-ctx7.sh`; `codegraph` | install Node.js, then `npx ctx7 login` |
 | `codegraph` | the CodeGraph rule, `setup-initial-repo` | `npx @colbymchenry/codegraph` |
 | `gh` | `commit-code` PRs and `setup-initial-repo` remotes in personal repositories | `brew install gh`, then `gh auth login` |
 | `glab` | `commit-code` MRs in work repositories | `brew install glab`, then `glab auth login` |
@@ -194,5 +194,5 @@ personal-harness/
 
 - **Skills.** Frontmatter holds `name`, `description`, and, for a skill hidden from automatic loading, `disable-model-invocation: true` plus an `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. The installer stops when those two disagree. Bodies are in English and name no host tool. New skills go into `HARNESS_SKILLS` in `scripts/install-shared.sh`.
 - **Personas and hooks.** Change the Claude variant first, then carry the change to Codex and Grok Build in their formats; [agents/AGENTS.md](agents/AGENTS.md) lists what differs. Change model pins with `/setup-harness`.
-- **Context7 instructions.** `scripts/setup-ctx7.sh` regenerates the Context7 block in `instructions/AGENTS.md` from the current `ctx7` CLI; reinstall afterwards.
+- **Context7 instructions.** `scripts/setup-ctx7.sh` regenerates the Context7 block in `instructions/AGENTS.md` with the latest `ctx7` through `npx`; reinstall afterwards.
 - **After any change**, run `scripts/apply-to.sh` for the hosts you use.

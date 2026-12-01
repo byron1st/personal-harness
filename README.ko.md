@@ -15,7 +15,7 @@
 | `make` | `auto-format` hook(프로젝트의 `fmt`/`format` 타깃 실행) | Xcode Command Line Tools 또는 `build-essential` |
 | `rg` | `enforce-rg` hook | `brew install ripgrep` |
 | `fd` | `enforce-fd` hook | `brew install fd` |
-| `ctx7` | 전역 지침의 Context7 규칙, `scripts/setup-ctx7.sh` | `npm install -g ctx7` 후 `ctx7 login` |
+| `npx` (Node.js) | 전역 지침의 Context7 규칙과 `scripts/setup-ctx7.sh`의 `ctx7`, `codegraph` | Node.js 설치 후 `npx ctx7 login` |
 | `codegraph` | CodeGraph 규칙, `setup-initial-repo` | `npx @colbymchenry/codegraph` |
 | `gh` | personal 레포의 `commit-code` PR, `setup-initial-repo` 원격 생성 | `brew install gh` 후 `gh auth login` |
 | `glab` | work 레포의 `commit-code` MR | `brew install glab` 후 `glab auth login` |
@@ -194,5 +194,5 @@ personal-harness/
 
 - **스킬.** 프론트매터에는 `name`, `description`만 두고, 자동 로딩에서 숨길 스킬이면 `disable-model-invocation: true`와 Codex용 `agents/openai.yaml`(`policy.allow_implicit_invocation: false`)을 함께 둔다. 둘이 어긋나면 설치 스크립트가 멈춘다. 본문은 영어로 쓰고 호스트 도구 이름을 넣지 않는다. 새 스킬은 `scripts/install-shared.sh`의 `HARNESS_SKILLS`에 추가한다.
 - **페르소나와 hook.** Claude 변형을 먼저 고치고, 같은 변경을 Codex와 Grok Build 형식으로 옮긴다. 무엇이 다른지는 [agents/AGENTS.md](agents/AGENTS.md)에 있다. 모델 핀은 `/setup-harness`로 바꾼다.
-- **Context7 지침.** `scripts/setup-ctx7.sh`가 현재 `ctx7` CLI로 `instructions/AGENTS.md`의 Context7 블록을 다시 만든다. 실행 후 다시 설치한다.
+- **Context7 지침.** `scripts/setup-ctx7.sh`가 `npx`로 최신 `ctx7`을 받아 `instructions/AGENTS.md`의 Context7 블록을 다시 만든다. 실행 후 다시 설치한다.
 - **무엇을 고쳤든** 쓰는 호스트에 대해 `scripts/apply-to.sh`를 다시 돌린다.

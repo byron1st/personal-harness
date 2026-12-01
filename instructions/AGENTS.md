@@ -11,7 +11,7 @@ The other principles (`principle-prove-it-works`, `principle-fix-root-causes`, `
 
 ## Common Development Rules
 
-- Always use Context7 for code generation, setup/configuration steps, or library/API documentation. Prefer the Context7 connector/plugin/MCP server (Context7 MCP tools such as `resolve-library-id` and `query-docs`) when it is available in the current host; fall back to the `ctx7` CLI steps below only when no such tool is available.
+- Always use Context7 for code generation, setup/configuration steps, or library/API documentation. Prefer the Context7 connector/plugin/MCP server (Context7 MCP tools such as `resolve-library-id` and `query-docs`) when it is available in the current host; fall back to the `npx ctx7` CLI steps below only when no such tool is available.
 - Always read `Makefile` or `package.json` to find useful commands for verifying the code, generating mocks/database models/swagger documentation, testing the code, building the application, or listing outdated direct dependencies.
 - When writing Markdown documents, do not insert line breaks solely for readability; keep each paragraph or bullet as a single logical line unless the format requires line breaks.
 
@@ -22,16 +22,16 @@ Do not use for: refactoring, debugging, or reviewing code that does not depend o
 
 ### Context7 Steps
 
-1. Resolve library: `ctx7 library <name> "<what to look up>"` — use the official library name with proper punctuation (e.g., "Next.js" not "nextjs", "Customer.io" not "customerio", "Three.js" not "threejs")
+1. Resolve library: `npx ctx7 library <name> "<what to look up>"` — use the official library name with proper punctuation (e.g., "Next.js" not "nextjs", "Customer.io" not "customerio", "Three.js" not "threejs")
 2. Pick the best match (ID format: `/org/project`) by: exact name match, description relevance, code snippet count, source reputation (High/Medium preferred), and benchmark score (higher is better). If results don't look right, try alternate names or queries (e.g., "next.js" not "nextjs", or rephrase the question)
-3. Fetch docs: `ctx7 docs <libraryId> "<what to look up>"` — run a separate `docs` command per distinct concept if the question spans multiple topics, unless it's about how they interact
+3. Fetch docs: `npx ctx7 docs <libraryId> "<what to look up>"` — run a separate `docs` command per distinct concept if the question spans multiple topics, unless it's about how they interact
 4. Answer using the fetched documentation
 
 You MUST call `library` first to get a valid ID unless the user provides one directly in `/org/project` format. Be specific about what to look up in the library's documentation — specific and detailed queries return better results than vague single words, but keep each query to a single concept unless the question is about how concepts interact; combined multi-topic queries dilute ranking and return shallow results for each topic. Do not run more than 3 commands per question. Do not include sensitive information (API keys, passwords, credentials) in queries.
 
 For version-specific docs, use `/org/project/version` from the `library` output (e.g., `/vercel/next.js/v16.2.9`).
 
-If a command fails with a quota error, inform the user and suggest `ctx7 login` or setting `CONTEXT7_API_KEY` env var for higher limits. Do not silently fall back to training data.
+If a command fails with a quota error, inform the user and suggest `npx ctx7 login` or setting `CONTEXT7_API_KEY` env var for higher limits. Do not silently fall back to training data.
 <!-- context7 -->
 
 <!-- CODEGRAPH_START -->

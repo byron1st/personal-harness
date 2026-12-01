@@ -7,14 +7,11 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
-echo "Check if there is any update for ctx7"
-ctx7 upgrade
-
 # Only the context7 rule is consumed; the find-docs skill ctx7 also emits is
 # deliberately not vendored — instructions/AGENTS.md carries the same guidance.
 WORKDIR="${TMP_DIR}/claude"
 mkdir -p "${WORKDIR}"
-(cd "${WORKDIR}" && ctx7 setup --cli --claude -y -p)
+(cd "${WORKDIR}" && npx -y ctx7@latest setup --cli --claude -y -p)
 
 CONTEXT7_RULE_SRC="${WORKDIR}/.claude/rules/context7.md"
 
@@ -23,7 +20,7 @@ if [[ ! -f "${CONTEXT7_RULE_SRC}" ]]; then
   exit 1
 fi
 
-sed -i '' -E 's/npx ctx7(@latest)?/ctx7/g' "${CONTEXT7_RULE_SRC}"
+sed -i '' 's/npx ctx7@latest/npx ctx7/g' "${CONTEXT7_RULE_SRC}"
 
 # ctx7 emits a bare `## Steps`, which lands as a top-level sibling of the
 # harness's own H2 sections once the block is appended to AGENTS.md. Demote it
