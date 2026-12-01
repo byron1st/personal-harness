@@ -53,7 +53,7 @@ When genuinely unsure which bucket applies, treat it as direction-level — but 
 ### Finish
 
 1. Run the verification commands resolved in Prepare. All must pass. After a second failed attempt on the same error, write down what both attempts assumed and test it before a third (`principle-attack-the-premise`). Stop after **3 failed attempts on the same error** and return `failed` (loop) or ask the user (standalone); this skill never retries under a different model.
-2. **Evidence each AC** (`principle-prove-it-works`): for every row in `## Acceptance Contract`, collect the proof its Evidence column names and record it on the report's `AC:` lines and in the return's `## Evidence`. An unevidenced AC blocks `pass`.
+2. **Evidence each AC** (`principle-prove-it-works`): for every row in `## Acceptance Contract`, collect the proof its Evidence column names and record it on the report's `AC:` lines and in the return's `## Evidence`. A row that names a verification-skill recipe is proven by driving it: read that skill's Launch, Doctor, and the named feature file, drive the recipe, put the evidence where the skill's Evidence section says (the run directory's `evidence/` inside a loop), and run its Cleanup. An unevidenced AC blocks `pass`.
 3. Update `AGENTS.md` / `CLAUDE.md` / `README.md` if the change made them stale, preserving their section structure.
 4. Write the report per [references/report-file.md](references/report-file.md) as `IMPL.md` beside the plan.
 

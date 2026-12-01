@@ -87,6 +87,6 @@ Match the task and open its steps at `playbooks/<name>.md`.
 
 ## Writing the reply
 
-Lead with what changed for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the user a check you could run. Write it, and every brief and commit body, under the `unslop` rules.
+Lead with what changed for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the user a check you could run. When the run changed a user surface and the project has no verification skill (`.agents/skills/verify-*/`), say so in one line and name `create-verification-skill`. Write it, and every brief and commit body, under the `unslop` rules.
 
 End with **Decisions made for you**: every Accept with its basis, every `[ASSUMED]` plan decision, every mode upgrade, and every stage that ran in-session. That block is what replaces asking first, so never drop it. Write "none" when there were none.

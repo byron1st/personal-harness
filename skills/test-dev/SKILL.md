@@ -52,6 +52,8 @@ Target: every public function in the in-scope files has at least one happy-path 
 
 Target: every in-scope change that crosses a system boundary (HTTP route, DB write, external IO, queue consumer, UI flow) has at least one e2e test covering it end-to-end. E2E verifies integration — do not duplicate unit-level branch coverage here.
 
+When the project has a verification skill with a feature map (`.agents/skills/verify-*/features/`), read the feature files the scope touches first. Their user entry points and observable end states are the cases an e2e test should cover; a mapped entry point with no e2e test is a gap. The map is input, not something to edit.
+
 If the project has no e2e harness, skip this phase and note it in the summary.
 
 ## Finish
