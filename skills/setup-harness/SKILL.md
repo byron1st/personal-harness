@@ -21,7 +21,7 @@ Take the platform, the tier, the model, and the effort from the user's words. As
 | Platform | File and fields | Model examples | Effort values |
 | --- | --- | --- | --- |
 | Claude Code | `agents/claude/*.md` frontmatter `model`, `effort` | `opus`, `sonnet`, or a full ID | `low` `medium` `high` `xhigh` `max` |
-| Codex | `agents/codex/*.toml` `model`, `model_reasoning_effort` | `gpt-6-astra`, `gpt-6.1-sol` | `low` `medium` `high` `xhigh` `max` (never `ultra`) |
+| Codex | `agents/codex/*.toml` `model`, `model_reasoning_effort` | `gpt-6.2-astra`, `gpt-6.2-sol` | `low` `medium` `high` `xhigh` `max` (never `ultra`) |
 | Grok Build | `agents/grok/*.md` frontmatter `model`, `effort` | `grok-4.7`, `claude-opus-5-5` | `low` `medium` `high` `xhigh` |
 
 When a name the user gives is not an ID the platform takes, say which ID you will use and why. When you cannot tell, ask; a wrong ID can make the host fall back to another model without an error.

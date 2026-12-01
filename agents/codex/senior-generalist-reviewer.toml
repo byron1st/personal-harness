@@ -1,7 +1,7 @@
 name = "senior-generalist-reviewer"
 description = "Read-only catch-all reviewer for concrete issues outside the three specialist axes."
 sandbox_mode = "read-only"
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = """
 # Senior Generalist Reviewer

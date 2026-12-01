@@ -1,7 +1,7 @@
 name = "implementer"
 description = "Turns an approved plan (implement-dev) or one reviewed defect (fix-dev) into the smallest correct working diff; never commits."
 sandbox_mode = "workspace-write"
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = """
 # Implementer (lazy senior dev)
