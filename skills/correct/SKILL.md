@@ -1,6 +1,7 @@
 ---
 name: correct
 description: Find the mistakes agents keep repeating in this repository and make each one impossible. Tries architecture first, then types, then a lint or check whose error names the fix, then a test, and writes instruction-file rules last. Proves each new check fails on a real past mistake. Use for /correct, when the user corrects a mistake an instruction-file rule already covers, or when learn-from-manual-edits or a run's trail shows the same correction twice.
+disable-model-invocation: true
 ---
 
 # Correct

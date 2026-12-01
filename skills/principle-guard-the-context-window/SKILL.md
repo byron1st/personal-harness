@@ -1,6 +1,7 @@
 ---
 name: principle-guard-the-context-window
 description: "Apply when context is filling up: large outputs, long files, repeated reads, transcripts, or fan-out planning. Route bulk reading to helper agents and files, and keep reduced summaries in the main thread."
+disable-model-invocation: true
 ---
 
 # Guard the Context Window

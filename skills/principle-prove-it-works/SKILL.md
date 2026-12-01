@@ -1,6 +1,7 @@
 ---
 name: principle-prove-it-works
 description: "Apply before declaring any task done, and before trusting a stage return or a prior session's claim. Verify against the real artifact (run the feature, read the stored value, inspect the diff), never a proxy, a self-report, or 'it compiles'."
+disable-model-invocation: true
 ---
 
 # Prove It Works

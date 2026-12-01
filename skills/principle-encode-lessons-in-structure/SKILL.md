@@ -1,6 +1,7 @@
 ---
 name: principle-encode-lessons-in-structure
 description: "Apply when you catch yourself writing the same instruction a second time, or notice a correction recurring. Encode the rule as structure, a type, a lint, a check, or a script, instead of more text."
+disable-model-invocation: true
 ---
 
 # Encode Lessons in Structure

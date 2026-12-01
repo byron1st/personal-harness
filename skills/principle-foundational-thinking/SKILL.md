@@ -1,6 +1,7 @@
 ---
 name: principle-foundational-thinking
 description: "Apply before writing logic: choosing core types and data structures, sequencing scaffold versus feature work, or deciding what concurrent actors share. Name the data shape first so the downstream code becomes obvious."
+disable-model-invocation: true
 ---
 
 # Foundational Thinking

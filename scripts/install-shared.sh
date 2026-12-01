@@ -59,6 +59,24 @@ CLAUDE_SCRIPT_ALLOWS=(
   'Bash($HOME/.agents/scripts/repo-config.sh *)'
 )
 
+# A skill hidden from automatic loading needs both switches: the SKILL.md frontmatter
+# key (Claude Code, Grok Build) and agents/openai.yaml (Codex). One without the other
+# hides it on some hosts only, so a mismatch stops the install.
+check_invocation_policy() {
+  local repo_skills="$1" name fm flag yaml bad=0
+  for name in "${HARNESS_SKILLS[@]}"; do
+    fm="$(awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{exit} f' "${repo_skills}/${name}/SKILL.md")"
+    flag=0; yaml=0
+    printf '%s\n' "${fm}" | rg -q '^disable-model-invocation: true$' && flag=1
+    [[ -f "${repo_skills}/${name}/agents/openai.yaml" ]] && rg -q 'allow_implicit_invocation: false' "${repo_skills}/${name}/agents/openai.yaml" && yaml=1
+    if [[ "${flag}" != "${yaml}" ]]; then
+      echo "Error: ${name}: disable-model-invocation (${flag}) and agents/openai.yaml allow_implicit_invocation: false (${yaml}) disagree" >&2
+      bad=1
+    fi
+  done
+  return "${bad}"
+}
+
 install_shared_skills() {
   local repo_skills="$1"
   local dest="${HOME}/.agents/skills"
@@ -67,6 +85,7 @@ install_shared_skills() {
     echo "Error: shared skills directory not found at ${repo_skills}" >&2
     return 1
   fi
+  check_invocation_policy "${repo_skills}" || return 1
   local name
   for name in "${RETIRED_SKILLS[@]}"; do
     rm -rf "${dest}/${name}"

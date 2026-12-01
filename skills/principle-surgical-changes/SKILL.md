@@ -1,6 +1,7 @@
 ---
 name: principle-surgical-changes
 description: "Apply whenever you edit existing code. Touch only what the request needs, match the surrounding style, clean up only the orphans your own change made, and make every changed line trace to the request."
+disable-model-invocation: true
 ---
 
 # Surgical Changes

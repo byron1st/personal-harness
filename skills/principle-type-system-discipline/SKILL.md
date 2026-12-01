@@ -1,6 +1,7 @@
 ---
 name: principle-type-system-discipline
 description: "Apply when designing types, reviewing a function signature, or writing code in a statically typed language. Make the compiler reject impossible states, mixed-up primitives, and unhandled variants; parse external data at boundaries; derive types from authoritative schemas."
+disable-model-invocation: true
 ---
 
 # Type System Discipline

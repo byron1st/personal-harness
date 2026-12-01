@@ -1,6 +1,7 @@
 ---
 name: dev-loop
 description: "Drive an approved single-step plan through implement/test/[review]/(triage-fix) until READY_TO_COMMIT, deciding triage itself. Modes: light (default, 2-axis, no mutation), full (4-axis + mutation), noreview (no review). Use when asked to run a saved plan as a loop. Requires Acceptance Contract + Authority Boundaries."
+disable-model-invocation: true
 ---
 
 # Dev Loop

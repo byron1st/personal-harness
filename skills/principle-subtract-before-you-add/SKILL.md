@@ -1,6 +1,7 @@
 ---
 name: principle-subtract-before-you-add
 description: "Apply when sequencing an addition, a refactor, or a rewrite. Remove dead code, redundant validators, one-caller wrappers, and stub references first, then build on the simpler base."
+disable-model-invocation: true
 ---
 
 # Subtract Before You Add

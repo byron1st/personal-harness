@@ -178,7 +178,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 ### Skills
 
-각 스킬은 `skills/<name>/` 한곳에 두고 `~/.agents/skills`로 설치한다. Claude만 `~/.claude/skills/<name>` 스킬 단위 심링크를 건다. 상세 계약은 각 스킬의 `SKILL.md` 참조.
+각 스킬은 `skills/<name>/` 한곳에 두고 `~/.agents/skills`로 설치한다. Claude만 `~/.claude/skills/<name>` 스킬 단위 심링크를 건다. 상세 계약은 각 스킬의 `SKILL.md` 참조. **호출 규칙은 pstack과 같다.** 사용자가 이름으로 치거나 하니스 단계가 이름으로 부르는 스킬은 `disable-model-invocation: true`(Claude Code, Grok Build)와 `agents/openai.yaml`의 `policy.allow_implicit_invocation: false`(Codex)를 함께 둬서 스스로 로드되지 않고, description도 세션 컨텍스트에 올라가지 않는다. 단계는 이런 스킬을 `$HOME/.agents/skills/<name>/SKILL.md` 경로로 읽는다. 사용자가 평범한 말로 찾아가는 스킬만 자동 로드를 남긴다: `commit-code`, `learn-from-manual-edits`, `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`. 두 스위치가 어긋나면 설치 스크립트가 멈춘다.
 
 **Core Development Process:**
 

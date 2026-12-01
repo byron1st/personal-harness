@@ -1,6 +1,7 @@
 ---
 name: fix-dev
 description: Fix a bug found during review or verification after implementation. Use when the user asks to correct a defect without a new plan. Does not commit; leaves the working tree as-is.
+disable-model-invocation: true
 ---
 
 # Fix Dev

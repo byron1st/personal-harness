@@ -1,6 +1,7 @@
 ---
 name: principle-simplicity-first
 description: "Apply to every change, and above all when tempted to add a feature, an abstraction, a layer, an option, or error handling nobody asked for. Write the minimum code that solves the problem, make the smallest diff that does it, and put each decision in one place."
+disable-model-invocation: true
 ---
 
 # Simplicity First

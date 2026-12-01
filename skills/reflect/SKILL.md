@@ -1,6 +1,7 @@
 ---
 name: reflect
 description: Mine the current session for durable learnings and route each one to a concrete edit on a harness skill, a harness agent, or the project's verification skill. Presents Accepted, Rejected, and Backlog, waits for approval, then edits the source, never an installed copy. Use when the user says reflect or /reflect.
+disable-model-invocation: true
 ---
 
 # Reflect

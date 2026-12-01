@@ -1,6 +1,7 @@
 ---
 name: principle-boundary-discipline
 description: "Apply when wiring validation, error handling, or framework adapters. Concentrate validation and error translation at system boundaries (CLI, config, network, external APIs, the database); trust internal types, and keep business logic in pure functions behind a thin shell."
+disable-model-invocation: true
 ---
 
 # Boundary Discipline

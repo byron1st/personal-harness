@@ -1,6 +1,7 @@
 ---
 name: unslop
 description: Cut AI tells from writing in English or Korean, such as commit bodies, PR and MR descriptions, plans, reports, and replies. Scan for the listed patterns, then rewrite with the meaning and tone intact. Use for /unslop or "unslop this", and whenever another harness skill says to write under the unslop rules.
+disable-model-invocation: true
 ---
 
 # Unslop

@@ -50,7 +50,7 @@ Each skill can be used standalone; typically the output of the previous skill (p
 
 ### Skills
 
-Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKILL.md` for the full contract. Install lives in `~/.agents/skills`; Claude uses per-skill symlinks from `~/.claude/skills`.
+Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKILL.md` for the full contract. Install lives in `~/.agents/skills`; Claude uses per-skill symlinks from `~/.claude/skills`. **Invocation follows pstack's rule:** a skill the user types by name or a harness step names sets `disable-model-invocation: true` (Claude Code, Grok Build) plus `agents/openai.yaml` with `policy.allow_implicit_invocation: false` (Codex), so it never loads on its own and its description stays out of every session's context. Steps read such a skill at `$HOME/.agents/skills/<name>/SKILL.md`. Only the skills the user reaches with plain words keep automatic loading: `commit-code`, `learn-from-manual-edits`, `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`. The installer stops when the two switches disagree.
 
 **Core Development Process:**
 

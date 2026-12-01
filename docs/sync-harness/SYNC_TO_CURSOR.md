@@ -38,7 +38,9 @@
 
 불변식 (스킬 본문·references):
 
-- frontmatter는 `name` + `description`만. `allowed-tools` 금지.
+- frontmatter는 `name` + `description`, 그리고 자동 로드를 막는 스킬만 `disable-model-invocation: true`. `allowed-tools` 금지.
+- `disable-model-invocation: true`인 스킬은 `agents/openai.yaml`에 `policy.allow_implicit_invocation: false`를 함께 둔다(Codex는 frontmatter 대신 이 파일을 읽는다). 둘이 어긋나면 설치 스크립트가 멈춘다.
+- 대상 기준은 pstack과 같다. 사용자가 이름으로 치거나 하니스 단계가 이름으로 부르는 스킬은 막고, 사용자의 평범한 말로 찾아가야 하는 스킬(`commit-code`, `learn-from-manual-edits`, `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`)만 자동 로드를 남긴다. 막힌 스킬을 부르는 단계는 `$HOME/.agents/skills/<name>/SKILL.md`를 경로로 읽는다.
 - description은 한두 문장, 대략 300자, 첫 문장에 trigger. Dispatcher/Worker 절차를 description에 넣지 않는다.
 - 호스트 툴 이름 금지: `Agent`, `Task`, `spawn_subagent`, `AskUserQuestion`, `AskQuestion`, `ask_user_question`, `ExitPlanMode`, `fork_turns`, `subagent_type`.
 - 질문은 "사용자에게 물어라". 객관식이면 선택지와 미응답=미분류만 적는다.

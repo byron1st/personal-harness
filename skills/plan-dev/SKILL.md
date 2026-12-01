@@ -1,6 +1,7 @@
 ---
 name: plan-dev
 description: Create an implementation plan and write it, with its research, to a run directory inside the git dir — interactively in plan mode, or autonomously when hwi-mode routes here. Use when the user wants to plan before coding; single-step by default.
+disable-model-invocation: true
 ---
 
 # Plan Dev

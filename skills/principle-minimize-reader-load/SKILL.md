@@ -1,6 +1,7 @@
 ---
 name: principle-minimize-reader-load
 description: "Apply when shaping or reviewing code that is hard to trace, and as the success test of a refactor. Count the layers between a question and its answer and the hidden state a reader must hold; collapse forwarding layers and shrink mutable scope."
+disable-model-invocation: true
 ---
 
 # Minimize Reader Load

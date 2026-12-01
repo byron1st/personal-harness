@@ -1,6 +1,7 @@
 ---
 name: principle-model-the-domain
 description: "Apply when writing stateful logic, or when code branches a lot, keeps booleans in sync, or repeats a shape assumption across files. Encode the domain in a data structure that makes invalid states unrepresentable and deletes branches."
+disable-model-invocation: true
 ---
 
 # Model the Domain

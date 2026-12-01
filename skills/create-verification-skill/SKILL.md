@@ -1,6 +1,7 @@
 ---
 name: create-verification-skill
 description: Generate a project-local verification skill (`verify-<app>`) that launches the repository's app, drives it the way a user does, and captures evidence, for any language, framework, or platform. Installs it so Claude Code, Codex, Cursor, and Grok Build all load it. Use for /create-verification-skill, "make a verify skill for this repo", or when a project has no scripted way to prove UI, CLI, or service behavior.
+disable-model-invocation: true
 ---
 
 # Create a verification skill

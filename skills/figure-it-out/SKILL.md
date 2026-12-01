@@ -1,6 +1,7 @@
 ---
 name: figure-it-out
 description: Design an auditable workflow when no hwi-mode playbook fits, such as a large migration, an ambitious multi-part change, or a long run the user reviews after stepping away. Frames a falsifiable definition of done, picks the rigor per unit, runs each unit as a hypothesis through the harness skills, and keeps a decision trail. Use for /figure-it-out, "figure it out", or when hwi-mode routes work whose shape one plan cannot yet describe.
+disable-model-invocation: true
 ---
 
 # Figure it out

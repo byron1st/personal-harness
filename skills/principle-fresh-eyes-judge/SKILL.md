@@ -1,6 +1,7 @@
 ---
 name: principle-fresh-eyes-judge
 description: "Apply whenever work is checked: tests, review, verification, a judge for a delegated task. No context grades its own work; the check comes from an agent that did not write the code and gets the contract, not the author's reasoning."
+disable-model-invocation: true
 ---
 
 # Fresh Eyes Judge

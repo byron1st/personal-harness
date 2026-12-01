@@ -1,6 +1,7 @@
 ---
 name: test-dev
 description: Strengthen tests by filling unit/e2e gaps and reducing LIVED mutation survivors against a git-defined scope. Use after implementation or when asked to improve coverage, harden tests, or kill mutants.
+disable-model-invocation: true
 ---
 
 # Test Dev

@@ -1,6 +1,7 @@
 ---
 name: principle-sequence-verifiable-units
 description: "Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how commits stack. Break the work into units that each end in a checkable state, check each before the next, and order delivery so the sequence proves itself."
+disable-model-invocation: true
 ---
 
 # Sequence Work Into Verifiable Units

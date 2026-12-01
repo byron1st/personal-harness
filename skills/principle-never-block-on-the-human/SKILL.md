@@ -1,6 +1,7 @@
 ---
 name: principle-never-block-on-the-human
 description: "Apply when tempted to ask 'should I do X?' about reversible work. Decide, proceed, record the decision, and let the user course-correct; stop only for irreversible, externally visible, or direction-changing actions."
+disable-model-invocation: true
 ---
 
 # Never Block on the Human

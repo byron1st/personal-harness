@@ -1,6 +1,7 @@
 ---
 name: maintain-verification-skill
 description: Periodic pass that keeps a project's verification skill (`.agents/skills/verify-*/`) and its feature map honest. Reads every feature from source with parallel read-only helpers, drives every feature live in one session, and lands at most one commit of proven corrections. Use for /maintain-verification-skill, "audit the verify skill", or after a stretch of changes to user-facing surfaces.
+disable-model-invocation: true
 ---
 
 # Maintain a verification skill

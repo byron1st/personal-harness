@@ -1,6 +1,7 @@
 ---
 name: implement-dev
 description: Execute a plan-dev implementation plan — work its TODOs, evidence each Acceptance Contract row, and write the implementation report into the plan's run directory. Use when the user asks to implement a saved plan.
+disable-model-invocation: true
 ---
 
 # Implement Dev

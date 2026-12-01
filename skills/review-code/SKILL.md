@@ -1,6 +1,7 @@
 ---
 name: review-code
 description: Review code changes for bugs, security, reliability, maintainability, and missing tests. Use for diff, PR, branch, or file reviews.
+disable-model-invocation: true
 ---
 
 # Review Code
