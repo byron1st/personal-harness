@@ -9,7 +9,7 @@ There is no sync skill. `agents/AGENTS.md` (Keeping the variants in step) says w
 
 ## Development
 
-`/dev-mode` is the front door. It restates the goal, routes the task to a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup) under `skills/dev-mode/playbooks/`, and runs the skills below as the steps need them. Reversible work proceeds without asking: triage, fix rounds, retries, in-session fallbacks, and local commits on a non-default branch. It stops only for a direction change, a destructive or externally visible action, or a dead end, and every decision it made for the user is listed in its final reply. The two flows below are what the Feature playbook runs, and they still work when called directly.
+`/dev-mode` is the front door. It restates the goal, routes the task to a playbook (Design, Feature, Bug fix, Refactoring, Investigation, Session pickup) under `skills/dev-mode/playbooks/`, and runs the skills below as the steps need them. Reversible work proceeds without asking: triage, fix rounds, retries, in-session fallbacks, and local commits on a non-default branch. It stops only for a direction change, a destructive or externally visible action, or a dead end, and every decision it made for the user is listed in its final reply. The two flows below are what the Feature playbook runs, and they still work when called directly.
 
 Every agent a skill starts, persona or helper, gets `Read <home>/.agents/skills/dev-mode/worker.md before anything else.` as the first line of its brief. Personas cannot load `dev-mode`, so that line is how the operator rules (no questions, reversible choices recorded, no commits) reach them.
 
@@ -55,7 +55,7 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 
 | Skill | Description | Execution | Artifacts |
 | --- | --- | --- | --- |
-| `dev-mode` | Router: restates the goal, picks a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user | Main session | Whatever the playbook produces · `worker.md` for every agent brief |
+| `dev-mode` | Router: restates the goal, picks a playbook (Design, Feature, Bug fix, Refactoring, Investigation, Session pickup), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user | Main session | Whatever the playbook produces · `worker.md` for every agent brief |
 | `plan-dev` | Drafts an implementation plan via Plan-mode interview, or autonomously (no approval wait, assumptions recorded as `[ASSUMED]`) when `dev-mode` calls it; locks `Acceptance Contract` / `Authority Boundaries`; splits into multi-step when needed | Main session (conditionally delegates to `architect`) | `PLAN.md` · `research/` in the run directory |
 | `implement-dev` | Executes the approved plan and collects per-AC evidence; returns `blocked` on direction conflicts; returns `needs-design-decision` on `(design-bearing)` TODOs | Loop starts `implementer`; standalone runs in-place | Code + `IMPL.md` in the run directory |
 | `fix-dev` | Fixes one reviewed defect at a time (root cause → fix → verify); never commits | Loop or playbook starts a fresh `implementer` per finding; standalone runs in-place | `## Fix` entries appended to the IMPL report |
@@ -102,6 +102,7 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 | `principle-explain-the-number` | Measured numbers: find the limiter, rule out other causes |
 | `principle-encode-lessons-in-structure` | Recurring corrections: encode as structure, not prose |
 | `principle-guard-the-context-window` | Big reads and fan-out: summaries in the main thread |
+| `principle-exhaust-the-design-space` | A decision with no precedent that is expensive to reverse: compare two or three candidates first |
 
 ### Custom Agents
 
@@ -111,7 +112,7 @@ Every agent pins its own `model` and `effort` — see [Model Tier](#model-tier).
 
 | Agent | Persona · Scope | Dispatched by | Access |
 | --- | --- | --- | --- |
-| `architect` | Software architect with two jobs chosen by the brief: shape or review a plan (direction, boundaries, contracts, risks, question list with defaults), or decide a design-bearing fork in a few lines, never code | `plan-dev` (conditional) · `dev-loop` on `needs-design-decision` | Read-only |
+| `architect` | Software architect with three jobs chosen by the brief: shape or review a plan (direction, boundaries, contracts, risks, question list with defaults), propose one candidate design under a named lens, or decide a design-bearing fork in a few lines, never code | `plan-dev` (conditional) · Design playbook (one per candidate) · `dev-loop` on `needs-design-decision` | Read-only |
 | `implementer` | Minimal-code Worker for an approved plan (`implement-dev`) or one reviewed defect (`fix-dev`, `needs-confirmation` when the fix needs its own plan); does not relitigate scope | `dev-loop` (IMPLEMENTING, FIXING) · Bug fix playbook | Write |
 | `tester` | Test-hardening Worker — unit/e2e gaps; test code only, records suspected defects as `TEST-NNN` findings | `dev-loop` (TESTING) | Write |
 | `security-reviewer` | Security axis — authn/authz, secrets, injection, crypto misuse, TOCTOU | `review-code` (parallel) | Read-only |

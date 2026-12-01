@@ -1,6 +1,6 @@
 ---
 name: dev-mode
-description: The development working mode. Restates the goal, routes the task to a playbook (feature, bug fix, refactoring, investigation, session pickup), runs the harness skills and personas each step needs, decides reversible things itself, and reports with evidence. Use for /dev-mode.
+description: The development working mode. Restates the goal, routes the task to a playbook (design, feature, bug fix, refactoring, investigation, session pickup), runs the harness skills and personas each step needs, decides reversible things itself, and reports with evidence. Use for /dev-mode.
 disable-model-invocation: true
 ---
 
@@ -50,6 +50,7 @@ Each principle is a skill, `principle-<name>`, at `$HOME/.agents/skills/principl
 | Measuring, trusting, or reporting a number | `principle-explain-the-number` |
 | A correction that recurs | `principle-encode-lessons-in-structure` (the `correct` skill runs it) |
 | Big reads, long transcripts, fan-out | `principle-guard-the-context-window` |
+| A decision with no precedent in the codebase that is expensive to reverse | `principle-exhaust-the-design-space` |
 
 ## Autonomy
 
@@ -57,7 +58,7 @@ This section is `principle-never-block-on-the-human` applied to a run.
 
 **Just do it.** Edits, retries, fix rounds, triage, test additions, throwaway probes, branch creation, local commits on a non-default branch, and running a stage in-session when its persona cannot start all proceed without asking.
 
-**Always stop and report** before a direction change (goal, approach, `## Key decisions`, `## Non-goals` of the plan), data deletion, a force-push or a push to a shared branch, a deploy, or a write outside the run that the request did not ask for (Jira, chat, MR comments). Also stop at a genuine dead end, and say what was tried.
+**Always stop and report** at the end of a Design playbook (the pick is the user's), before a direction change (goal, approach, `## Key decisions`, `## Non-goals` of the plan), data deletion, a force-push or a push to a shared branch, a deploy, or a write outside the run that the request did not ask for (Jira, chat, MR comments). Also stop at a genuine dead end, and say what was tried.
 
 **Session overrides.** "멈추지 마", "끝까지 해", "don't stop" → treat a plateau as a reason to change approach, not to stop. The stop list above still holds.
 
@@ -65,7 +66,7 @@ This section is `principle-never-block-on-the-human` applied to a run.
 
 ## Subagents
 
-- **Personas own stages**: `architect` (plan shaping and design-bearing forks), `implementer` (`implement-dev` and `fix-dev` briefs), `tester`, and the four reviewers. Their model and effort are pinned in their own files. A fresh instance per task gives fresh eyes; a separate persona type is only for a different pin, permission, or lens. Never pass a model to override them.
+- **Personas own stages**: `architect` (plan shaping, candidate designs, and design-bearing forks), `implementer` (`implement-dev` and `fix-dev` briefs), `tester`, and the four reviewers. Their model and effort are pinned in their own files. A fresh instance per task gives fresh eyes; a separate persona type is only for a different pin, permission, or lens. Never pass a model to override them.
 - **Ad-hoc helpers** (bulk reads, log or trace parsing, transcript reading) use the host's general or explore agent, with the same `worker.md` first line. They return reduced findings, not raw payloads (`principle-guard-the-context-window`). Helpers that run in parallel each return to you and never write a shared file (`principle-separate-before-serializing-shared-state`).
 - **Fresh agent per task.** Give a retry or a follow-up to a new agent with the original brief, every later directive, and the prior agent's report. Resume an agent only when the work needs state that lives in it.
 - **You own every agent's output.** Read the diff or the return yourself before you build on it.
@@ -77,6 +78,7 @@ Match the task and open its steps at `playbooks/<name>.md`.
 
 | Playbook | When |
 | --- | --- |
+| [Design](playbooks/design.md) | A design, architecture proposal, or brainstorm asked for before building, even when the request names a feature; stops for the user's pick, then hands it to Feature |
 | [Feature](playbooks/feature.md) | New or changed behavior |
 | [Bug fix](playbooks/bug-fix.md) | Behavior that is wrong today |
 | [Refactoring](playbooks/refactoring.md) | Structure changes, behavior does not |

@@ -14,7 +14,7 @@
 /dev-mode csv export가 마지막 행을 빠뜨린다. 먼저 재현하고 고쳐줘. 6만 행 fixture가 전부 export되면 완료.
 ```
 
-`dev-mode`는 목표를 재진술하고 playbook(Feature, Bug fix, Refactoring, Investigation, Session pickup)을 고른 뒤 단계가 필요로 하는 스킬을 부른다. 되돌릴 수 있는 일(트리아지, 수정 라운드, 재시도, 기본 브랜치가 아닌 곳의 로컬 커밋)은 스스로 결정하고, 방향 변경·파괴적이거나 외부에 보이는 작업·막다른 길에서만 멈춘다. 마지막 응답은 **Decisions made for you**로 끝나며, 이것이 사전 승인을 대신하는 기록이다. 푸시·PR·MR은 요청에 있을 때만 한다.
+`dev-mode`는 목표를 재진술하고 playbook(Design, Feature, Bug fix, Refactoring, Investigation, Session pickup)을 고른 뒤 단계가 필요로 하는 스킬을 부른다. 되돌릴 수 있는 일(트리아지, 수정 라운드, 재시도, 기본 브랜치가 아닌 곳의 로컬 커밋)은 스스로 결정하고, 방향 변경·파괴적이거나 외부에 보이는 작업·막다른 길에서만 멈춘다. 마지막 응답은 **Decisions made for you**로 끝나며, 이것이 사전 승인을 대신하는 기록이다. 푸시·PR·MR은 요청에 있을 때만 한다.
 
 Feature playbook은 아래 체인을 돌리며, 직접 호출해도 그대로 동작한다.
 
@@ -176,7 +176,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 | 스킬 | 설명 | 실행 방식 | 산출물 |
 | --- | --- | --- | --- |
-| `dev-mode` | 라우터: 목표를 재진술하고 playbook(Feature, Bug fix, Refactoring, Investigation, Session pickup)을 골라 단계별 스킬을 부른다. 되돌릴 수 있는 일은 스스로 결정하고, 대신 내린 결정을 모두 보고한다. 모든 에이전트 브리프 첫 줄인 `worker.md`를 함께 둔다 | 메인 세션 | playbook 산출물 |
+| `dev-mode` | 라우터: 목표를 재진술하고 playbook(Design, Feature, Bug fix, Refactoring, Investigation, Session pickup)을 골라 단계별 스킬을 부른다. 되돌릴 수 있는 일은 스스로 결정하고, 대신 내린 결정을 모두 보고한다. 모든 에이전트 브리프 첫 줄인 `worker.md`를 함께 둔다 | 메인 세션 | playbook 산출물 |
 | `plan-dev` | 내장 Plan 모드의 인터뷰로 구현 플랜을 수립·승인하거나, `dev-mode`가 부르면 자율 모드로 수립. 완료 조건 라운드에서 `Acceptance Contract`·`Authority Boundaries` 확정, 필요 시 다단계(main + sub-plans) 분할 | 메인 세션 (`architect` 조건부 위임) | `PLAN.md`·`research/` (run 디렉터리) |
 | `implement-dev` | 승인된 플랜을 구현하고 AC별 증거를 수집. 방향 충돌 시 `blocked` 반환. `(design-bearing)` TODO에서는 `needs-design-decision` 반환 | 루프가 `implementer` 시작; standalone은 현재 세션 | 코드 + IMPL 리포트 (`## TODO Fulfillment` 축) |
 | `fix-dev` | 리뷰·검증에서 발견된 결함을 한 건씩 원인 분석·수정·검증. 커밋하지 않음 | 루프나 playbook이 결함마다 새 `implementer` 시작; standalone은 현재 세션 | IMPL 리포트에 `## Fix` 누적 |
@@ -233,6 +233,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 | `principle-explain-the-number` | 측정값: 한계 요인을 찾고 다른 원인을 배제 |
 | `principle-encode-lessons-in-structure` | 반복 교정: 문장이 아닌 구조로 강제 |
 | `principle-guard-the-context-window` | 대량 읽기·팬아웃: 메인 스레드엔 요약만 |
+| `principle-exhaust-the-design-space` | 선례가 없고 되돌리기 비싼 결정: 후보 2~3개를 먼저 비교 |
 
 ### Custom Agents
 
@@ -242,7 +243,7 @@ plan-dev → implement-dev → (이슈 발견 시 fix-dev 반복) → test-dev �
 
 | 에이전트 | 페르소나 · 담당 | 호출 스킬 | 권한 |
 | --- | --- | --- | --- |
-| `architect` | 소프트웨어 아키텍트. 브리프에 따라 두 가지 일: 플랜 형성·리뷰(방향·경계·계약·리스크, 기본값 달린 질문 목록) 또는 design-bearing 분기를 몇 줄로 결정(코드 없음) | `plan-dev` (조건부) · `dev-loop`의 `needs-design-decision` | 읽기 전용 |
+| `architect` | 소프트웨어 아키텍트. 브리프에 따라 세 가지 일: 플랜 형성·리뷰(방향·경계·계약·리스크, 기본값 달린 질문 목록), 지정된 관점으로 설계 후보 하나 제안, 또는 design-bearing 분기를 몇 줄로 결정(코드 없음) | `plan-dev` (조건부) · Design playbook(후보마다 하나) · `dev-loop`의 `needs-design-decision` | 읽기 전용 |
 | `implementer` | 최소 코드 규율(minimal-code discipline)의 구현 Worker — 스코프 재논의 없음 | `dev-loop` (IMPLEMENTING) | 편집 가능 |
 | `tester` | 테스트 보강 Worker — 유닛/E2E 갭. 테스트 코드 전용이며 의심 결함은 `TEST-NNN` finding으로 보고 | `dev-loop` (TESTING) | 편집 가능 |
 | `security-reviewer` | 보안 축 — authn/authz, 비밀 처리, 주입, 암호화 오용, TOCTOU | `review-code` (병렬) | 읽기 전용 |

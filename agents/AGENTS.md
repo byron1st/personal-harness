@@ -8,7 +8,7 @@ Which tier each persona sits in and why, and how each platform writes a pin. Thi
 
 | Agent | Tier | Why this tier |
 | --- | --- | --- |
-| `architect` | T1 | Architecture calls and expensive-to-reverse forks are irreversible and unverifiable; one read-only persona serves `plan-dev` and the loop's `needs-design-decision` |
+| `architect` | T1 | Architecture calls and expensive-to-reverse forks are irreversible and unverifiable; one read-only persona serves `plan-dev`, the Design playbook's candidates, and the loop's `needs-design-decision` |
 | `security-reviewer` | T1 | A missed authz bypass is unrecoverable once shipped |
 | `reliability-reviewer` | T1 | Counterfactual simulation of races and partial failure is the first thing weaker models lose |
 | `implementer` | T2 | The plan is the spec and tests and review check the result, but the role reads plan, research, conventions, and code at once; also runs `fix-dev` briefs, one defect per instance |

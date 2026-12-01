@@ -21,6 +21,7 @@ HARNESS_SKILLS=(
   principle-attack-the-premise
   principle-boundary-discipline
   principle-encode-lessons-in-structure
+  principle-exhaust-the-design-space
   principle-explain-the-number
   principle-fix-root-causes
   principle-foundational-thinking

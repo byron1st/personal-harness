@@ -25,6 +25,7 @@ Use this mode when an `dev-mode` playbook calls `plan-dev`, or when the user say
 - **Do not enter plan mode and do not wait for approval** (`principle-never-block-on-the-human`). Investigate, draft, run the cold hand-off check (Process step 5), persist, and hand the plan path back to the caller.
 - **Settle questions without the user first.** Answer every question the code, history, docs, or a throwaway probe can answer. Ask the user only about product or preference calls no run can settle, in one batch, once. If the user is not there to answer, take the most reasonable reading and record it.
 - **Record every assumption** as an `[ASSUMED]` line under `## Key decisions` with the evidence behind it, so a reader can overturn it later.
+- **A `DESIGN.md` in the run directory is settled input.** The design the user picked there becomes `## Key decisions` without `[ASSUMED]`, the requirements the user confirmed become acceptance criteria, and the dropped candidates are the alternatives considered.
 - **Acceptance** is settled from the request and the code: each outcome as an observable state plus the evidence that proves it.
 - **Mode**: single-step unless one plan cannot be landed and verified on its own; then multi-steps, and say why in one sentence.
 - **Authority Boundaries default**: Discretion covers everything reversible inside the working tree. Must-ask covers only direction changes (goal, approach, `## Key decisions`, `## Non-goals`) and destructive or externally visible operations (data deletion, a push to a shared branch, a deploy, a message to someone outside the run).
@@ -49,6 +50,7 @@ Every file a run produces lives in one **run directory** inside the git dir, nev
 | Loop state | `LOOP.md` (or `STEP-{N}/LOOP.md`) | `dev-loop` | dev-loop [loop-state.md](../dev-loop/references/loop-state.md) |
 | Verification evidence | `evidence/` | the project's verification skill, driven by the caller | that skill's Evidence section |
 | Designed workflow and decision trail | `WORKFLOW.md`, `TRAIL.md` | `figure-it-out` | [figure-it-out](../figure-it-out/SKILL.md) |
+| Design candidates and the user's pick | `DESIGN.md` | the `dev-mode` Design playbook | [design.md](../dev-mode/playbooks/design.md) |
 
 **Lifetime.** The caller that commits the work (the `dev-mode` playbooks) moves what is worth keeping into the commit message, then deletes the run directory. A stopped or failed run keeps its directory so it can resume or be diagnosed. **Copy a run directory into the repository** (`docs/agents/dev/{stem}/`) only when the user asks, or when the work must move to another machine or person.
 

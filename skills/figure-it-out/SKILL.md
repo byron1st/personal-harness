@@ -29,7 +29,7 @@ Post the framing and its tradeoffs to the user, then proceed without waiting (`p
 Break the work into units that each land and verify on their own (`principle-sequence-verifiable-units`). Order them riskiest unknown first. The verification harness and any scaffolding come before the features that need them (`principle-foundational-thinking`).
 
 - **Build the check before the work.** Capture the baseline from the pre-change state, so each check reads "old value, new value".
-- **One-way-door decisions** go to a fresh `architect` with the options and their consequences; record its call in `TRAIL.md`. Skip it for mechanical work whose shape is already concrete, and never ask twice about a settled design.
+- **One-way-door decisions** with no precedent in the codebase get two or three candidates first (`principle-exhaust-the-design-space`), then go to a fresh `architect` with the options and their consequences; record its call in `TRAIL.md`. Skip it for mechanical work whose shape is already concrete, and never ask twice about a settled design.
 - **Fan out only across real seams** (`principle-separate-before-serializing-shared-state`). Units that touch disjoint files or modules run in parallel, each in its own worktree and branch, each with its own run directory. Units that share state run in sequence.
 - **Write the phase list** into `WORKFLOW.md`: per unit, its hypothesis, its predicate, its rigor, and its dependencies. That list is what the user reviews.
 

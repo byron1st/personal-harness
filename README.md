@@ -14,7 +14,7 @@ The everyday flow is **`/dev-mode` + a goal and a done check**.
 /dev-mode the csv export drops its last row. repro first, then fix. done means the 60k-row fixture exports every row.
 ```
 
-`dev-mode` restates the goal, picks a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup), and runs the skills below as the steps need them. It decides reversible things itself — triage, fix rounds, retries, local commits on a non-default branch — and stops only for a direction change, a destructive or externally visible action, or a dead end. Its final reply ends with **Decisions made for you**, the record that replaces asking first. Push, PR, and MR happen only when the request asks.
+`dev-mode` restates the goal, picks a playbook (Design, Feature, Bug fix, Refactoring, Investigation, Session pickup), and runs the skills below as the steps need them. It decides reversible things itself — triage, fix rounds, retries, local commits on a non-default branch — and stops only for a direction change, a destructive or externally visible action, or a dead end. Its final reply ends with **Decisions made for you**, the record that replaces asking first. Push, PR, and MR happen only when the request asks.
 
 The Feature playbook runs this chain, which still works when called directly:
 
@@ -176,7 +176,7 @@ Each skill lives once under `skills/<name>/` and installs to `~/.agents/skills`.
 
 | Skill | Description | Execution | Artifacts |
 | --- | --- | --- | --- |
-| `dev-mode` | Router: restates the goal, picks a playbook (Feature, Bug fix, Refactoring, Investigation, Session pickup), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user. Ships `worker.md`, the first line of every agent brief | Main session | Whatever the playbook produces |
+| `dev-mode` | Router: restates the goal, picks a playbook (Design, Feature, Bug fix, Refactoring, Investigation, Session pickup), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user. Ships `worker.md`, the first line of every agent brief | Main session | Whatever the playbook produces |
 | `plan-dev` | Drafts an implementation plan via built-in Plan-mode interview, or autonomously when `dev-mode` calls it. Locks `Acceptance Contract` / `Authority Boundaries` in the completion-conditions round; splits into multi-step (main + sub-plans) when needed | Main session (conditionally delegates to `architect`) | `PLAN.md` · `research/` (run directory) |
 | `implement-dev` | Implements the approved plan and collects per-AC evidence. Returns `blocked` on direction conflicts. Returns `needs-design-decision` on `(design-bearing)` TODOs | Loop starts `implementer`; standalone runs in-place | Code + IMPL report (`## TODO Fulfillment` axis) |
 | `fix-dev` | Root-causes, fixes, and verifies one reviewed/verified defect at a time. Does not commit | Loop or playbook starts a fresh `implementer` per finding; standalone runs in-place | Appends `## Fix` entries to the IMPL report |
@@ -233,6 +233,7 @@ Each skill lives once under `skills/<name>/` and installs to `~/.agents/skills`.
 | `principle-explain-the-number` | Measured numbers: find the limiter, rule out other causes |
 | `principle-encode-lessons-in-structure` | Recurring corrections: encode as structure, not prose |
 | `principle-guard-the-context-window` | Big reads and fan-out: summaries in the main thread |
+| `principle-exhaust-the-design-space` | A decision with no precedent that is expensive to reverse: compare two or three candidates first |
 
 ### Custom Agents
 
@@ -242,7 +243,7 @@ Each agent pins its model in its own frontmatter (or Codex TOML) — Claude uses
 
 | Agent | Persona · scope | Dispatched by | Access |
 | --- | --- | --- | --- |
-| `architect` | Software architect with two jobs chosen by the brief: shape or review a plan (direction, boundaries, contracts, risks, question list with defaults), or decide a design-bearing fork in a few lines, never code | `plan-dev` (conditional) · `dev-loop` on `needs-design-decision` | Read-only |
+| `architect` | Software architect with three jobs chosen by the brief: shape or review a plan (direction, boundaries, contracts, risks, question list with defaults), propose one candidate design under a named lens, or decide a design-bearing fork in a few lines, never code | `plan-dev` (conditional) · Design playbook (one per candidate) · `dev-loop` on `needs-design-decision` | Read-only |
 | `implementer` | Minimal-code implementation Worker; does not relitigate scope | `dev-loop` (IMPLEMENTING) | Write |
 | `tester` | Test-hardening Worker — unit/e2e gaps. Test code only; suspected defects are reported as `TEST-NNN` findings | `dev-loop` (TESTING) | Write |
 | `security-reviewer` | Security axis — authn/authz, secrets, injection, crypto misuse, TOCTOU | `review-code` (parallel) | Read-only |
