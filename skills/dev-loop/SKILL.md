@@ -48,6 +48,8 @@ Two different modes named in one utterance → take the stricter one and say so.
 
 ## Stage personas
 
+Each stage runs in a fresh persona so no stage grades its own work (`principle-fresh-eyes-judge`).
+
 | State | Persona started | Skill it follows |
 | --- | --- | --- |
 | IMPLEMENTING | `implementer` (one) | `implement-dev` |
@@ -92,7 +94,7 @@ REVIEWING exists in `light` and `full` only; in `noreview`, TESTING `pass` goes 
 
 ## Decisions the loop owns
 
-The loop does not stop to ask. Every reversible decision is the loop's, made with evidence and written to the LOOP file so a person can audit it afterward.
+The loop does not stop to ask (`principle-never-block-on-the-human`). Every reversible decision is the loop's, made with evidence and written to the LOOP file so a person can audit it afterward.
 
 1. **Triage.** `review-code`'s blocking findings and `test-dev`'s suspected defects use the same **Fix / Accept** vocabulary and the same rules: the caller triage in [review-code](../review-code/SKILL.md#triage-blocking-findings-caller). Fix is the default. Accept needs a basis (`disproven`, `pre-existing`, or `out-of-scope`) and its evidence, recorded as an AR entry; `TEST-NNN` acceptances use `Original severity: TEST (suspected defect)`. A `[CRITICAL]` authn/authz, secrets, or data-loss finding that cannot be fixed inside the plan's direction is a dead end, not an Accept.
 2. **READY_TO_COMMIT** is the terminal state, not a question. When every termination predicate holds, append `## Result` and report: the Mode that ran, an outcome summary, clickable links to the IMPL report and the LOOP file, open `[NORMAL]` / `[LOW]` findings, every AR the loop recorded with its basis, and any stage that ran in-session. **`light` must name the two axes that ran**, so the reader knows what was not reviewed. **`noreview` must point at the IMPL report's `## TODO Fulfillment` and AC evidence**, because no reviewer read the change. The loop itself never commits; the caller decides that (the `hwi-mode` Feature playbook runs `commit-code` next).

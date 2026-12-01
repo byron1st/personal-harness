@@ -35,9 +35,9 @@ Adopt whatever other sections the plan carries; do not invent missing ones.
 
 ## Execute
 
-Work the `## TODOs` in order. Read a TODO's linked research before implementing it. **Flip its `- [ ]` to `- [x]` in the plan file the moment it completes** — never batch, because the plan file is what makes the run resumable with no ambiguity about what has shipped.
+Work the `## TODOs` in order. Read a TODO's linked research before implementing it. Every line you write follows `principle-simplicity-first` and `principle-surgical-changes`; read both before the first TODO. **Flip its `- [ ]` to `- [x]` in the plan file the moment it completes** — never batch, because the plan file is what makes the run resumable with no ambiguity about what has shipped.
 
-Each TODO's behavior should end up pinned by a test, named per TODO in the report. Never weaken or delete an existing test to get a passing run.
+Each TODO's behavior should end up pinned by a test, named per TODO in the report, that asserts what callers observe (`principle-test-behavior-not-implementation`). Never weaken or delete an existing test to get a passing run.
 
 ### Deviations — resolve details, escalate direction
 
@@ -51,8 +51,8 @@ When genuinely unsure which bucket applies, treat it as direction-level — but 
 
 ### Finish
 
-1. Run the verification commands resolved in Prepare. All must pass. Stop after **3 failed attempts on the same error** and return `failed` (loop) or ask the user (standalone); this skill never retries under a different model.
-2. **Evidence each AC**: for every row in `## Acceptance Contract`, collect the proof its Evidence column names and record it on the report's `AC:` lines and in the return's `## Evidence`. An unevidenced AC blocks `pass`.
+1. Run the verification commands resolved in Prepare. All must pass. After a second failed attempt on the same error, write down what both attempts assumed and test it before a third (`principle-attack-the-premise`). Stop after **3 failed attempts on the same error** and return `failed` (loop) or ask the user (standalone); this skill never retries under a different model.
+2. **Evidence each AC** (`principle-prove-it-works`): for every row in `## Acceptance Contract`, collect the proof its Evidence column names and record it on the report's `AC:` lines and in the return's `## Evidence`. An unevidenced AC blocks `pass`.
 3. Update `AGENTS.md` / `CLAUDE.md` / `README.md` if the change made them stale, preserving their section structure.
 4. Write the report per [references/report-file.md](references/report-file.md) as `IMPL.md` beside the plan.
 

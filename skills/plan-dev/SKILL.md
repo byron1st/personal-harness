@@ -21,7 +21,7 @@ The **first writes after approval** are the persistence step, in this order: res
 
 Use this mode when an `hwi-mode` playbook calls `plan-dev`, or when the user says to plan without waiting for approval ("알아서", "승인 없이", "don't wait for me"). It replaces the plan-mode protocol above and the interview in Process; everything else in this skill still holds.
 
-- **Do not enter plan mode and do not wait for approval.** Investigate, draft, run the cold hand-off check (Process step 5), persist, and hand the plan path back to the caller.
+- **Do not enter plan mode and do not wait for approval** (`principle-never-block-on-the-human`). Investigate, draft, run the cold hand-off check (Process step 5), persist, and hand the plan path back to the caller.
 - **Settle questions without the user first.** Answer every question the code, history, docs, or a throwaway probe can answer. Ask the user only about product or preference calls no run can settle, in one batch, once. If the user is not there to answer, take the most reasonable reading and record it.
 - **Record every assumption** as an `[ASSUMED]` line under `## Key decisions` with the evidence behind it, so a reader can overturn it later.
 - **Acceptance** is settled from the request and the code: each outcome as an observable state plus the evidence that proves it.
@@ -56,7 +56,7 @@ Every file a run produces lives in one **run directory** inside the git dir, nev
 The executor is an `implement-dev` session with **no memory of this planning session**. That cuts both ways, and getting the altitude wrong in either direction is the main way a plan fails.
 
 - **Coarse — leave to the implementer**: line-level edits, code sketches, helper signatures, pre-enumerated edge cases, library quirks. These are cheaper and more correct to settle against running code than to guess at in plan mode. Over-specifying them also makes the plan too long for a human to actually review, and degrades how reliably an executor follows any *single* instruction.
-- **Sharp — specify precisely**: the goal, the chosen approach and why, module boundaries, non-goals, and for multi-steps the contract between steps. The implementer cannot recover any of this from environment feedback; if it is wrong or missing, the result is a direction error the executor cannot self-correct.
+- **Sharp — specify precisely**: the goal, the chosen approach and why, module boundaries, non-goals, and for multi-steps the contract between steps. Name the data shape and core types before the TODOs (`principle-foundational-thinking`, `principle-model-the-domain`, `principle-type-system-discipline`), and where validation and error translation sit (`principle-boundary-discipline`). A new requirement in an existing design is planned as a redesign of the part it touches (`principle-redesign-from-first-principles`); subtraction TODOs come before construction (`principle-subtract-before-you-add`); a replaced internal API migrates every caller and deletes the old one inside the plan (`principle-migrate-callers-then-delete-legacy-apis`). The implementer cannot recover any of this from environment feedback; if it is wrong or missing, the result is a direction error the executor cannot self-correct.
 
 Generic verification commands (lint / test / build) never go in the plan — `implement-dev` rediscovers them from `Makefile` / `AGENTS.md` / `README.md`, where they cannot drift. The `## Acceptance Contract` records only work-specific outcomes.
 
@@ -65,7 +65,7 @@ Investigate deeply, but put the findings in **research files** in the run direct
 ## Modes
 
 - **single-step** (default) — one plan file. Features, refactors, bug fixes, small-to-medium work.
-- **multi-steps** (explicit opt-in only) — a main plan plus `STEP-N/PLAN.md` sub-plans, each a complete single-step plan run on its own. Triggered by an explicit ask: "여러 단계로 나눠서", "multi-step plan", "단계별로", "증분 개발". Typical for new projects and large initiatives.
+- **multi-steps** (explicit opt-in only) — a main plan plus `STEP-N/PLAN.md` sub-plans, each a complete single-step plan run on its own, ordered so each step ends green and the sequence proves itself (`principle-sequence-verifiable-units`). Triggered by an explicit ask: "여러 단계로 나눠서", "multi-step plan", "단계별로", "증분 개발". Typical for new projects and large initiatives.
 
 If the signal is ambiguous, ask once; otherwise proceed single-step. State the decided mode in one sentence.
 

@@ -29,7 +29,7 @@ Run notes (features covered, unreachable prerequisites, confirmed drift, outcome
 
 1. **Index hygiene.** Read `features/README.md` and list its sibling files. Fix missing, extra, duplicate, or dead entries. Keep this light; no generated inventory.
 
-2. **Source wave.** Start one read-only helper agent per feature file, all at once, with `Read $HOME/.agents/skills/hwi-mode/worker.md before anything else.` as the first line of each brief. Each explains how its user-facing feature works from source, flags likely drift with `file:line` citations, and returns one short live-verification recipe. Helpers never drive the app and never edit files. Return shape: feature summary, source entry points, likely drift or none, one recipe.
+2. **Source wave.** Start one read-only helper agent per feature file, all at once, with `Read $HOME/.agents/skills/hwi-mode/worker.md before anything else.` as the first line of each brief. Each explains how its user-facing feature works from source, flags likely drift with `file:line` citations, and returns one short live-verification recipe. Helpers never drive the app and never edit files, and each returns only its reduced findings (`principle-guard-the-context-window`). Return shape: feature summary, source entry points, likely drift or none, one recipe.
 
 3. **Reconcile.** Every feature file has a returned summary. Merge overlapping recipes into as few app states as practical. Spot-check cited drift; do not re-prove clean claims. Sweep recent churn (`git log` since the map last changed) for user-facing surfaces missing from the map, and require a concrete source path before calling one missing.
 

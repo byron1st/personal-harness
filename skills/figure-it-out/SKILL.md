@@ -21,7 +21,7 @@ Ground first, then commit to a run. Do not start until you can state, in `WORKFL
 - **Scope**, quantified: rough units and effort, and the blockers that grounding turned up.
 - **Rigor**, biased high. Rigor is concrete gates, not effort: the `dev-loop` mode per unit (`full` for one-way doors, authn/authz, secrets, concurrency, or partial-failure work; `light` otherwise; `noreview` only for mechanical units with a machine check), an equivalence harness for anything that must not change behavior, and `architect` review for one-way-door design.
 
-Post the framing and its tradeoffs to the user, then proceed without waiting. Reversible work does not block on the human; the user course-corrects from the trail. Stop before running only for what the hwi-mode stop list names (a direction the request did not set, data deletion, a deploy, a write outside the run).
+Post the framing and its tradeoffs to the user, then proceed without waiting (`principle-never-block-on-the-human`). Reversible work does not block on the human; the user course-corrects from the trail. Stop before running only for what the hwi-mode stop list names (a direction the request did not set, data deletion, a deploy, a write outside the run).
 
 ## Phase B: Design the workflow
 
