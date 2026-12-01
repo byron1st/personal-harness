@@ -112,24 +112,103 @@ When no playbook fits, small work proceeds under the principles and large work g
 
 **Working files.** Plans, research, reports, loop state, design candidates, and evidence go to a run directory inside the git dir, `$(git rev-parse --absolute-git-dir)/dev-mode/{stem}/`, never the working tree. What is worth keeping goes into the commit body, and the directory is deleted once the work lands. A stopped run keeps it, which is what Session pickup reads.
 
-### Calling skills directly
+### Running skills on their own
 
-Every stage also runs on its own: `/plan-dev` (interviews you and waits for approval), `/implement-dev`, `/test-dev`, `/review-code`, `/fix-dev`, `/dev-loop`, and `commit-code`. A manual flow is `plan-dev → implement-dev → test-dev → review-code → fix-dev → commit-code`.
+Examples use Claude Code's `/name` form. In Codex and Grok Build, call the skill by name the way that host does. Skills hidden from automatic loading only start when you name them.
 
-These load from plain words, with no slash command needed: `commit-code` ("commit this"), `learn-from-manual-edits` ("I fixed your code by hand"), `spec-creator`, `setup-initial-repo`, `chat-summary`, and `loki-log-search`. Every other skill loads only when you type its name or a step names it.
+#### Development stages
 
-### Tools you run yourself
+Each stage of the Feature flow also runs alone, in the current session, with no persona. A manual flow is `plan-dev → implement-dev → test-dev → review-code → fix-dev → commit-code`.
 
-| Command | What it does |
-| --- | --- |
-| `/setup-harness` | Shows every persona's tier, model, and effort, and moves a whole tier (T1 or T2) on one host to a new model and effort, then reinstalls that host |
-| `/create-verification-skill` | Generates a `verify-<app>` skill for the current project (launch, doctor, drive, evidence, cleanup, feature map) and proves it once |
-| `/maintain-verification-skill` | Re-checks that skill and its feature map against the app, and lands proven corrections in one commit |
-| `/mutation-test` | Runs mutation testing over a git scope and adds tests until efficacy reaches 80%. Nothing else in the harness runs mutation testing |
-| `/correct` | Makes a mistake agents keep repeating impossible: architecture, then types, then a lint, then a test, and proves each check on a real past mistake |
-| `/reflect` | Turns the session's lessons into edits on harness skills or agents, after your approval, on a branch in this repository |
-| `/unslop` | Removes AI tells from English or Korean text |
-| `/figure-it-out` | Designs and runs an auditable workflow for work no playbook fits |
+| Call | Input | What you get |
+| --- | --- | --- |
+| `/plan-dev <goal>` | The goal, or a `SPEC.md` | An interview in plan mode, then the plan waits for your approval. `PLAN.md` and `research/` land in the run directory, in Korean |
+| `/implement-dev <plan path>` | A plan from `plan-dev` | Code plus `IMPL.md` beside the plan, with evidence for each acceptance row. It asks when the plan does not decide something |
+| `/dev-loop [plan path] [light\|full\|noreview]` | A single-step plan; without a path, the newest unfinished one | The implement, test, review, and fix cycle until it reaches READY_TO_COMMIT. It never commits; you or `commit-code` do |
+| `/test-dev [scope]` | Scope in words: "the latest commit", "uncommitted changes", "this file", "the whole codebase"; default is the diff against `main` | New unit and e2e tests only. A test that exposes a production bug stays red and comes back as a `TEST-NNN` finding |
+| `/review-code [scope] [axes]` | Same scope words; all four axes unless you name some ("security and reliability only") | Findings ranked by priority and confidence. It triages them itself and records accepted ones as AR entries |
+| `/fix-dev <defect>` | One finding or bug | Root cause, fix, verification, and a `## Fix` entry in the IMPL report. No commit. A fix too big for one defect comes back as `needs-confirmation`, which means plan it with `plan-dev` |
+| `commit-code` | "commit this", "open a PR", "open an MR", "request-merge" | A commit, then a PR (`gh`, personal) or MR (`glab`, work) only when asked. The first commit in a repository asks for its settings once |
+
+#### `/setup-harness`
+
+```
+/setup-harness
+/setup-harness codex T2 gpt-6.2-sol high
+```
+
+Run it when you want to see which model each persona runs on, or move a whole tier to a new model. Without arguments it shows one table per host (agent, tier, model, effort). With a host, tier, model, and effort it rewrites those two fields in every persona of that tier, then reinstalls that host. It asks for whatever you left out, and for a model name it cannot map to the host's ID, because a wrong ID can fall back to another model without an error. Codex refuses `ultra` and Grok Build has no `max`. The change stays uncommitted in the harness checkout; commit it yourself or ask for it.
+
+#### `/create-verification-skill`
+
+```
+/create-verification-skill
+```
+
+Run it once per project, inside the project. It reads the repository to learn the user surface, how the app starts, how a script can drive it, and what evidence a run can capture, and asks only what no file shows. It writes `.agents/skills/verify-<app>/` with links in `.claude/skills/` and `.grok/skills/`, proves it end to end once, and commits it with a `chore:` prefix. A work repository needs the Jira key on the branch like any commit. From then on `dev-mode` drives that skill to prove user-facing changes, and `plan-dev` writes acceptance evidence as its recipes.
+
+#### `/maintain-verification-skill`
+
+```
+/maintain-verification-skill
+```
+
+Run it after a stretch of changes to UI, CLI, or API surfaces, or now and then. It reads every feature in the map from source, drives every feature live once, and ends either clean (no branch, no commit) or with one commit of proven corrections on its own branch. It reports features it could not reach and product bugs it found, and fixes neither silently.
+
+#### `/mutation-test`
+
+```
+/mutation-test
+/mutation-test the latest commit
+```
+
+Run it when you want to know whether the tests would notice a broken implementation. Scope takes the same words as `test-dev`. The project needs a mutation command in its `Makefile` or `package.json` (for example `make test-mutation`); when there is none, it names the tool that fits the language and asks before adding it. It writes test code only, aims for at least 80% efficacy, and reports the remaining live mutants with reasons. A test that shows the code is wrong comes back as a `TEST-NNN` finding to hand to `/fix-dev`.
+
+#### `/correct`
+
+```
+/correct
+/correct agents keep importing the db package from handlers
+```
+
+Run it when you have corrected the same kind of mistake twice. Name the mistake, or let it find them: it reads recent commits and reverts, PR or MR comments, the instruction file's learned conventions, and run directories. Each class of mistake is fixed at the highest level that works: architecture, then types, then a lint whose error names the fix, then a test, and an instruction-file rule last. Each fix is one commit, on a branch of its own when you start on the default branch. Every new check is run against the commit that made the real mistake and must fail there, and it is wired into the `lint` or `test` target so every later run enforces it. An exception to a rule needs your approval. `dev-mode`, `learn-from-manual-edits`, and `reflect` point you here when a correction repeats.
+
+#### `/reflect`
+
+```
+/reflect
+```
+
+Run it at the end of a session where you corrected the agent or it had to discover something. It reads the session and its run directories and lists findings as Accepted (with the edit and the target file), Rejected (with a reason), and Backlog (things a check could enforce, for `/correct`). It edits nothing until you approve. Then it edits the harness source, never the installed copy, on a `reflect/<date>` branch in the checkout recorded in `~/.agents/harness-source`, and commits without pushing. Run `scripts/apply-to.sh` afterwards so the change takes effect.
+
+#### `/unslop`
+
+```
+/unslop
+<paste the text, or name a file>
+```
+
+Run it on prose that reads machine-written: a draft, a description, a document. It rewrites English or Korean against its rule list and keeps the meaning and register, so 반말 stays 반말. Code, commands, and fixed formats are left alone. `commit-code`, `dev-mode`, `figure-it-out`, and `reflect` already write under these rules.
+
+#### `/figure-it-out`
+
+```
+/figure-it-out move every service from the v1 client to v2. done means no import of client/v1 remains and the e2e suite passes.
+```
+
+Run it for work one plan cannot describe: a migration, a multi-part change, a long run you will review after stepping away. `dev-mode` also routes such work here. It writes `WORKFLOW.md` with a checkable definition of done, the scope, and the rigor per unit, posts that framing, and proceeds without waiting. Each unit runs as `plan-dev`, `dev-loop` in the unit's mode, its own check, and a commit. Every decision goes into `TRAIL.md`. It stops only for the same things `dev-mode` stops for, and a stopped run resumes through `/dev-mode` Session pickup.
+
+### Skills that load from plain words
+
+These load when your words match, with no slash command.
+
+| Say something like | Skill | What happens |
+| --- | --- | --- |
+| "I fixed your code by hand" | `learn-from-manual-edits` | Separates your edits from the agent's, keeps the ones that generalize, and records them as conventions in the project's `CLAUDE.md` or `AGENTS.md`. When it cannot tell whose edit a hunk is, it asks. A rule that was already there and broke again points you to `/correct` |
+| "I want to start a new project" | `spec-creator` | A staged requirements interview that ends in a Korean `SPEC.md` |
+| "set up the repo from SPEC.md" | `setup-initial-repo` | The agent instruction file, `Makefile` or `package.json` targets, `.gitignore`, the repository settings and git identity, and a remote (`gh` creates a private one for personal repositories). It confirms before overwriting files, creating a remote, or making the first commit |
+| "summarize this chat as a note" | `chat-summary` | One Obsidian note with frontmatter that reuses the vault's existing categories and tags. A chat with nothing worth keeping gets no note |
+| "find errors in the payments service in the last hour" | `loki-log-search` | A Loki search through `gcx` over the time range, with what it found |
 
 ## What is in the harness
 

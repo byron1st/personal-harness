@@ -112,24 +112,103 @@ sessions = false
 
 **작업 파일.** 플랜, 리서치, 리포트, 루프 상태, 설계 후보, 증거는 working tree가 아니라 git dir 안의 run 디렉터리 `$(git rev-parse --absolute-git-dir)/dev-mode/{stem}/`에 둔다. 남길 내용은 커밋 본문으로 옮기고, 작업이 커밋되면 디렉터리는 지운다. 멈춘 run은 디렉터리를 남기며, Session pickup이 그걸 읽는다.
 
-### 스킬 직접 호출
+### 스킬 단독 실행
 
-각 단계는 따로도 돈다. `/plan-dev`(인터뷰하고 승인을 기다림), `/implement-dev`, `/test-dev`, `/review-code`, `/fix-dev`, `/dev-loop`, `commit-code`다. 수동 흐름은 `plan-dev → implement-dev → test-dev → review-code → fix-dev → commit-code`이다.
+예시는 Claude Code의 `/이름` 형식이다. Codex와 Grok Build에서는 그 호스트가 스킬을 부르는 방식으로 이름을 부른다. 자동 로딩에서 숨긴 스킬은 이름을 불러야만 시작한다.
 
-다음 스킬은 슬래시 명령 없이 평범한 말로도 로드된다. `commit-code`("커밋해줘"), `learn-from-manual-edits`("내가 손으로 고쳤어"), `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`. 나머지 스킬은 이름을 직접 치거나 어떤 단계가 이름을 부를 때만 로드된다.
+#### 개발 단계
 
-### 직접 실행하는 도구
+Feature 흐름의 각 단계는 페르소나 없이 현재 세션에서 따로도 돈다. 수동 흐름은 `plan-dev → implement-dev → test-dev → review-code → fix-dev → commit-code`이다.
 
-| 명령 | 하는 일 |
-| --- | --- |
-| `/setup-harness` | 모든 페르소나의 tier, 모델, effort를 보여주고, 한 호스트의 tier(T1 또는 T2) 전체를 새 모델과 effort로 옮긴 뒤 그 호스트를 다시 설치한다 |
-| `/create-verification-skill` | 현재 프로젝트용 `verify-<app>` 스킬(launch, doctor, drive, evidence, cleanup, feature map)을 만들고 한 번 끝까지 증명한다 |
-| `/maintain-verification-skill` | 그 스킬과 feature map을 실제 앱과 다시 맞춰 보고, 증명된 수정만 커밋 하나로 남긴다 |
-| `/mutation-test` | git 범위에 뮤테이션 테스트를 돌리고 효율이 80%가 될 때까지 테스트를 더한다. 하네스에서 뮤테이션을 돌리는 곳은 여기뿐이다 |
-| `/correct` | 에이전트가 반복하는 실수를 불가능하게 만든다. 아키텍처, 타입, 린트, 테스트 순으로 고르고, 각 검사가 실제 과거 실수에서 실패하는지 증명한다 |
-| `/reflect` | 세션에서 얻은 교훈을 하네스 스킬이나 에이전트 수정으로 바꾼다. 승인 후 이 레포의 브랜치에 커밋한다 |
-| `/unslop` | 영어나 한국어 글에서 AI 티를 걷어낸다 |
-| `/figure-it-out` | 어떤 playbook에도 맞지 않는 일에 감사 가능한 워크플로를 설계하고 돌린다 |
+| 호출 | 입력 | 결과 |
+| --- | --- | --- |
+| `/plan-dev <목표>` | 목표, 또는 `SPEC.md` | plan 모드에서 인터뷰하고 승인을 기다린다. `PLAN.md`와 `research/`가 run 디렉터리에 한국어로 남는다 |
+| `/implement-dev <플랜 경로>` | `plan-dev`가 만든 플랜 | 코드와, 플랜 옆의 `IMPL.md`(인수 조건마다 증거). 플랜이 정하지 않은 건 묻는다 |
+| `/dev-loop [플랜 경로] [light\|full\|noreview]` | 단일 단계 플랜. 경로가 없으면 가장 최근의 끝나지 않은 플랜 | READY_TO_COMMIT까지 구현, 테스트, 리뷰, 수정을 반복한다. 커밋은 하지 않고, 사용자나 `commit-code`가 한다 |
+| `/test-dev [범위]` | "최근 커밋", "커밋 안 된 변경", "이 파일", "코드베이스 전체" 같은 말. 기본은 `main` 대비 diff | 새 unit, e2e 테스트만 쓴다. 운영 코드 버그를 드러낸 테스트는 빨간 채로 두고 `TEST-NNN` 결함으로 보고한다 |
+| `/review-code [범위] [축]` | 범위는 같은 말로, 축은 이름을 대지 않으면 넷 다("보안이랑 신뢰성만") | 우선순위와 확신도가 붙은 결함 목록. 트리아지까지 스스로 하고, 받아들인 건 AR로 기록한다 |
+| `/fix-dev <결함>` | 결함이나 버그 하나 | 근본 원인, 수정, 검증, IMPL 리포트의 `## Fix` 항목. 커밋하지 않는다. 결함 하나로 감당 못 할 수정은 `needs-confirmation`으로 돌아오며, `plan-dev`로 플랜을 세우라는 뜻이다 |
+| `commit-code` | "커밋해줘", "PR 올려줘", "MR 올려줘", "request-merge" | 커밋. 요청할 때만 PR(`gh`, personal)이나 MR(`glab`, work)을 연다. 레포에서 첫 커밋일 때 레포 설정을 한 번 묻는다 |
+
+#### `/setup-harness`
+
+```
+/setup-harness
+/setup-harness codex T2 gpt-6.2-sol high
+```
+
+페르소나가 어떤 모델로 도는지 보거나 tier 하나를 통째로 새 모델로 옮길 때 쓴다. 인자 없이 부르면 호스트마다 표 하나(에이전트, tier, 모델, effort)를 보여준다. 호스트, tier, 모델, effort를 주면 그 tier의 모든 페르소나에서 두 필드를 고치고 그 호스트를 다시 설치한다. 빠진 값은 묻고, 호스트 ID로 옮길 수 없는 모델 이름도 묻는다. ID가 틀리면 오류 없이 다른 모델로 대체될 수 있어서다. Codex는 `ultra`를 거부하고 Grok Build에는 `max`가 없다. 변경은 하네스 체크아웃에 커밋되지 않은 채 남으니 직접 커밋하거나 커밋해 달라고 한다.
+
+#### `/create-verification-skill`
+
+```
+/create-verification-skill
+```
+
+프로젝트마다 한 번, 그 프로젝트 안에서 실행한다. 레포를 읽어 사용자 표면, 앱 실행법, 스크립트로 조작하는 법, 남길 수 있는 증거를 알아내고, 파일로 알 수 없는 것만 묻는다. `.agents/skills/verify-<app>/`를 만들고 `.claude/skills/`와 `.grok/skills/`에 링크를 건 뒤, 한 번 끝까지 증명하고 `chore:` 접두사로 커밋한다. work 레포는 다른 커밋처럼 브랜치에 Jira 키가 필요하다. 그 뒤로는 `dev-mode`가 사용자 표면 변경을 증명할 때 이 스킬을 구동하고, `plan-dev`는 인수 증거를 이 스킬의 레시피로 쓴다.
+
+#### `/maintain-verification-skill`
+
+```
+/maintain-verification-skill
+```
+
+UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature map의 모든 기능을 소스에서 읽고, 모든 기능을 한 번씩 실제로 구동한 뒤, clean(브랜치도 커밋도 없음)이나 자기 브랜치의 커밋 하나로 끝난다. 구동하지 못한 기능과 찾은 제품 버그는 보고만 하고 몰래 고치지 않는다.
+
+#### `/mutation-test`
+
+```
+/mutation-test
+/mutation-test 최근 커밋
+```
+
+테스트가 깨진 구현을 알아챌지 확인하고 싶을 때 쓴다. 범위는 `test-dev`와 같은 말로 정한다. 프로젝트의 `Makefile`이나 `package.json`에 뮤테이션 명령(예: `make test-mutation`)이 있어야 하고, 없으면 언어에 맞는 도구를 알려주고 추가할지 묻는다. 테스트 코드만 쓰고, 효율 80% 이상을 목표로 하며, 살아남은 뮤테이션은 이유와 함께 보고한다. 코드가 틀렸다는 걸 보여준 테스트는 `TEST-NNN` 결함으로 돌아오고, `/fix-dev`로 넘기면 된다.
+
+#### `/correct`
+
+```
+/correct
+/correct 에이전트가 계속 handler에서 db 패키지를 직접 import 해
+```
+
+같은 종류의 실수를 두 번 고쳤을 때 실행한다. 실수를 직접 말해도 되고, 맡기면 스스로 찾는다. 최근 커밋과 revert, PR이나 MR 코멘트, 지침 파일에 학습된 컨벤션, run 디렉터리를 읽는다. 실수 종류마다 통하는 가장 높은 수준에서 고친다. 순서는 아키텍처, 타입, 고칠 방법을 오류 메시지에 담은 린트, 테스트이고, 지침 파일 규칙이 마지막이다. 고칠 때마다 커밋 하나이고, 기본 브랜치에서 시작했으면 자기 브랜치를 만든다. 새 검사는 실제 실수를 만든 커밋에서 돌려 실패해야 하고, `lint`나 `test` 타깃에 연결되어 이후 모든 실행이 지키게 된다. 규칙의 예외는 사용자 승인이 필요하다. 같은 교정이 반복되면 `dev-mode`, `learn-from-manual-edits`, `reflect`가 이 스킬을 안내한다.
+
+#### `/reflect`
+
+```
+/reflect
+```
+
+에이전트를 교정했거나 에이전트가 뭔가를 직접 알아내야 했던 세션 끝에 실행한다. 세션과 run 디렉터리를 읽고 발견을 세 목록으로 내놓는다. Accepted(수정 내용과 대상 파일), Rejected(이유), Backlog(검사로 강제할 수 있는 것, `/correct` 후보)다. 승인 전에는 아무것도 고치지 않는다. 승인하면 설치된 사본이 아니라 하네스 원본을 고친다. `~/.agents/harness-source`에 기록된 체크아웃의 `reflect/<date>` 브랜치에서 고치고, 커밋만 하고 푸시는 하지 않는다. 반영하려면 그 뒤에 `scripts/apply-to.sh`를 돌린다.
+
+#### `/unslop`
+
+```
+/unslop
+<글을 붙여 넣거나 파일을 지정>
+```
+
+기계가 쓴 티가 나는 글(초안, 설명문, 문서)에 쓴다. 영어나 한국어를 규칙 목록에 맞춰 고쳐 쓰고, 뜻과 말투는 유지한다. 반말은 반말로 남는다. 코드, 명령, 고정된 형식은 건드리지 않는다. `commit-code`, `dev-mode`, `figure-it-out`, `reflect`는 이미 이 규칙으로 쓴다.
+
+#### `/figure-it-out`
+
+```
+/figure-it-out 모든 서비스를 v1 클라이언트에서 v2로 옮겨줘. client/v1 import가 하나도 없고 e2e가 통과하면 완료.
+```
+
+플랜 하나로 설명이 안 되는 일에 쓴다. 마이그레이션, 여러 부분에 걸친 변경, 자리를 비운 사이 돌리고 나중에 검토할 긴 작업이 그렇다. `dev-mode`도 이런 일을 여기로 보낸다. 확인 가능한 완료 정의, 범위, 단위별 엄격도를 `WORKFLOW.md`에 쓰고, 그 설계를 알린 뒤 기다리지 않고 진행한다. 각 단위는 `plan-dev`, 단위별 모드의 `dev-loop`, 자체 확인, 커밋 순으로 돈다. 모든 결정은 `TRAIL.md`에 남는다. `dev-mode`와 같은 경우에만 멈추고, 멈춘 작업은 `/dev-mode`의 Session pickup으로 이어간다.
+
+### 평범한 말로 로드되는 스킬
+
+이 스킬들은 슬래시 명령 없이 말이 맞으면 로드된다.
+
+| 이렇게 말하면 | 스킬 | 하는 일 |
+| --- | --- | --- |
+| "내가 네 코드 손으로 고쳤어" | `learn-from-manual-edits` | 사용자 수정과 에이전트 수정을 가르고, 일반화되는 것만 프로젝트 `CLAUDE.md`나 `AGENTS.md`에 컨벤션으로 기록한다. 누구 수정인지 모르는 hunk는 묻는다. 이미 있던 규칙이 또 깨졌으면 `/correct`를 안내한다 |
+| "새 프로젝트 시작하고 싶어" | `spec-creator` | 단계별 요구사항 인터뷰로 한국어 `SPEC.md`를 만든다 |
+| "SPEC.md로 레포 셋업해줘" | `setup-initial-repo` | 에이전트 지침 파일, `Makefile`이나 `package.json` 타깃, `.gitignore`, 레포 설정과 git identity, 원격(personal 레포는 `gh`로 private 레포 생성)을 만든다. 파일 덮어쓰기, 원격 생성, 첫 커밋 전에 확인한다 |
+| "이 대화 노트로 정리해줘" | `chat-summary` | 볼트의 기존 카테고리와 태그를 재사용하는 Obsidian 노트 하나를 만든다. 남길 게 없는 대화면 노트를 만들지 않는다 |
+| "지난 1시간 payments 서비스 에러 찾아줘" | `loki-log-search` | 그 시간 범위를 `gcx`로 Loki에서 검색하고 찾은 걸 정리한다 |
 
 ## 하네스 구성
 
