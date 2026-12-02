@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-Agent Skills, persona subagents, hooks, and global instructions for **Claude Code**, **Codex**, and **Grok Build**. Skills are shared by all three hosts; personas and hooks have one variant per host. One install script puts everything in place.
+Agent Skills, persona subagents, and hooks for Claude Code, Codex, and Grok Build. Skills are shared by all three hosts; personas and hooks have one variant per host. One install script puts everything in place.
 
 ## Install
 
@@ -16,13 +16,19 @@ Agent Skills, persona subagents, hooks, and global instructions for **Claude Cod
 | `rg` | the `enforce-rg` hook | `brew install ripgrep` |
 | `fd` | the `enforce-fd` hook | `brew install fd` |
 | `npx` (Node.js) | `ctx7`, the Context7 CLI fallback of `library-docs`, and `scripts/setup-ctx7.sh`; `codegraph` | install Node.js, then `npx ctx7 login` |
-| `codegraph` | the CodeGraph rule, `setup-initial-repo` | `npx @colbymchenry/codegraph` |
+| `codegraph` | the CodeGraph MCP server, `setup-initial-repo` | `npx @colbymchenry/codegraph` |
 | `gh` | `commit-code` PRs and `setup-initial-repo` remotes in personal repositories | `brew install gh`, then `gh auth login` |
 | `glab` | `commit-code` MRs in work repositories | `brew install glab`, then `glab auth login` |
 | `gcx` | `loki-log-search` | install `gcx`, then `gcx config current-context` |
-| `grok` (Grok Build 0.2+) | the Grok Build variant | [Grok Build CLI](https://x.ai/cli), then `grok login` |
 
-If your Claude or ChatGPT account has the official Context7 connector, sessions look library docs up through it and `npx ctx7` stays a fallback. `gh` and `glab` are only needed for the repository type you use. The build tools a generated project uses (`golangci-lint`, `mockery`, `vitest`, and so on) belong to that project, not to the harness.
+Connect these two MCP servers in every host you use (Claude Code, Codex, Grok Build):
+
+| MCP server | Needed by | Connect |
+| --- | --- | --- |
+| CodeGraph | code exploration in indexed repositories (`codegraph_explore`); the harness keeps no CodeGraph rule of its own | `codegraph install` |
+| Context7 (official connector) | `library-docs`, which tries it first and falls back to `npx ctx7` only when it is missing | the official Context7 connector in your Claude or ChatGPT account, or Context7's MCP server in the host's MCP config |
+
+`gh` and `glab` are only needed for the repository type you use. The build tools a generated project uses (`golangci-lint`, `mockery`, `vitest`, and so on) belong to that project, not to the harness.
 
 ### Run the installer
 
@@ -32,13 +38,13 @@ scripts/apply-to.sh claude codex grok # several, in order
 scripts/apply-to-all.sh               # all three
 ```
 
-Every run installs the shared skills to `~/.agents/skills`, the runtime scripts to `~/.agents/scripts`, and records this checkout's path in `~/.agents/harness-source`. Then each host gets its own part:
+Every run installs the shared skills to `~/.agents/skills`, the runtime scripts to `~/.agents/scripts`, and records this checkout's path in `~/.agents/harness-source`. There are no global instructions: every rule lives in a skill that loads when its work comes up, so `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.grok/rules/AGENTS.md` are left alone. Then each host gets its own part:
 
-| Host | Global instructions | Personas | Hooks | Skills |
-| --- | --- | --- | --- | --- |
-| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/agents/` | `~/.claude/hooks/` + the `hooks` block merged into `~/.claude/settings.json` | symlinks in `~/.claude/skills/` |
-| Codex | `~/.codex/AGENTS.md` | `~/.codex/agents/*.toml` | `~/.codex/hooks/` + `~/.codex/hooks.json` | read from `~/.agents/skills` |
-| Grok Build | `~/.grok/rules/AGENTS.md` | `~/.grok/agents/` | `~/.grok/hooks/` + `~/.grok/hooks/harness.json` | read from `~/.agents/skills` |
+| Host | Personas | Hooks | Skills |
+| --- | --- | --- | --- |
+| Claude Code | `~/.claude/agents/` | `~/.claude/hooks/` + the `hooks` block merged into `~/.claude/settings.json` | symlinks in `~/.claude/skills/` |
+| Codex | `~/.codex/agents/*.toml` | `~/.codex/hooks/` + `~/.codex/hooks.json` | read from `~/.agents/skills` |
+| Grok Build | `~/.grok/agents/` | `~/.grok/hooks/` + `~/.grok/hooks/harness.json` | read from `~/.agents/skills` |
 
 The persona and hook directories are emptied and refilled on every run, so edit the sources in this repository, not the installed copies. The Claude installer also adds Bash allow rules for the three runtime scripts to `permissions.allow` without touching the rest of your settings.
 
@@ -91,7 +97,7 @@ It restates the goal, picks a playbook, and runs the skills each step needs.
 
 | Playbook | When |
 | --- | --- |
-| Design | You want the design first ("propose an architecture", "brainstorm"). It asks the hard-to-reverse constraints in rounds, each question with a recommended answer that "yes" accepts, then builds two or three `architect` candidates under different lenses, a comparison table, a recommendation, then it **stops for your pick** and hands it to Feature |
+| Design | You want the design first ("propose an architecture", "brainstorm"). It asks the hard-to-reverse constraints in rounds, each question with a recommended answer that "yes" accepts, then builds two or three `architect` candidates under different lenses. After a comparison table and a recommendation, it stops for your pick and hands that to Feature |
 | Feature | New or changed behavior: plan, `dev-loop`, its own check of the result, commit |
 | Bug fix | Something is wrong today: reproduce, find the root cause, pin a failing test, fix, verify on the same surface |
 | Refactoring | Structure changes, behavior does not: pin behavior, subtract, reshape, prove equivalence |
@@ -100,7 +106,7 @@ It restates the goal, picks a playbook, and runs the skills each step needs.
 
 When no playbook fits, small work proceeds under the principles and large work goes to `figure-it-out`, which designs a workflow first.
 
-**What it decides for you.** Reversible work goes ahead without asking: edits, triage, fix rounds, retries, tests, throwaway probes, branches, and local commits on a non-default branch. It stops for a direction change, data deletion, a force-push or a push to a shared branch, a deploy, a write outside the run, a dead end, and the constraint rounds and the pick in Design. Every reply ends with **Decisions made for you**, the list of everything it settled without asking. Push, PR, or MR happen only when you ask.
+**What it decides for you.** Reversible work goes ahead without asking: edits, triage, fix rounds, retries, tests, throwaway probes, branches, and local commits on a non-default branch. It stops for a direction change, data deletion, a force-push or a push to a shared branch, a deploy, a write outside the run, or a dead end. In Design it also stops for the constraint rounds and your pick. Every reply ends with **Decisions made for you**, the list of everything it settled without asking. Push, PR, or MR happen only when you ask.
 
 **Loop modes.** Feature and Refactoring run `dev-loop` in the mode you name, `light` by default. The loop moves itself to `full` when the work touches authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations.
 
@@ -122,7 +128,7 @@ Each stage of the Feature flow also runs alone, in the current session, with no 
 
 | Call | Input | What you get |
 | --- | --- | --- |
-| `/plan-dev <goal>` | The goal, or a `SPEC.md` | An interview in plan mode, then the plan waits for your approval. The plan opens with `## Spec`, what the change must do and keep, which the spec reviewer later holds the diff to; the acceptance rows are the part of it a run can prove. `PLAN.md` and `research/` land in the run directory, in Korean |
+| `/plan-dev <goal>` | The goal, or a `SPEC.md` | An interview in plan mode, then the plan waits for your approval. The plan opens with `## Spec`, which says what the change must do and keep. The spec reviewer later checks the diff against it, and the acceptance rows are the part of it a run can prove. `PLAN.md` and `research/` land in the run directory, in Korean |
 | `/implement-dev <plan path>` | A plan from `plan-dev` | Code plus `IMPL.md` beside the plan, with evidence for each acceptance row. It asks when the plan does not decide something |
 | `/dev-loop [plan path] [light\|full\|noreview]` | A single-step plan; without a path, the newest unfinished one | The implement, test, review, and fix cycle until it reaches READY_TO_COMMIT. It never commits; you or `commit-code` do |
 | `/test-dev [scope]` | Scope in words: "the latest commit", "uncommitted changes", "this file", "the whole codebase"; default is the diff against `main` | New unit and e2e tests only. A test that exposes a production bug stays red and comes back as a `TEST-NNN` finding |
@@ -153,7 +159,7 @@ Run it once per project, inside the project. It reads the repository to learn th
 /maintain-verification-skill
 ```
 
-Run it after a stretch of changes to UI, CLI, or API surfaces, or now and then. It reads every feature in the map from source, drives every feature live once, and ends either clean (no branch, no commit) or with one commit of proven corrections on its own branch. It reports features it could not reach and product bugs it found, and fixes neither silently.
+Run it after a stretch of changes to UI, CLI, or API surfaces, or now and then. It reads every feature in the map from source, drives every feature live once, and ends either clean (no branch, no commit) or with one commit of proven corrections on its own branch. It reports features it could not reach and product bugs it found, and does not silently fix either.
 
 #### `/mutation-test`
 
@@ -224,11 +230,11 @@ These load when your words match, with no slash command.
 | Projects and notes | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search` |
 | Principles | 22 `principle-*` skills |
 
-**Principles.** Six apply to every change: `simplicity-first`, `surgical-changes`, `prove-it-works`, `fix-root-causes`, `fresh-eyes-judge`, `never-block-on-the-human`. The rest apply when their situation comes up: `foundational-thinking`, `model-the-domain`, `type-system-discipline`, `boundary-discipline`, `redesign-from-first-principles`, `subtract-before-you-add`, `migrate-callers-then-delete-legacy-apis`, `minimize-reader-load`, `sequence-verifiable-units`, `separate-before-serializing-shared-state`, `test-behavior-not-implementation`, `attack-the-premise`, `explain-the-number`, `encode-lessons-in-structure`, `guard-the-context-window`, `exhaust-the-design-space`. `dev-mode` routes each situation to its principle, and the global instructions summarize the first two.
+**Principles.** Six apply to every change: `simplicity-first`, `surgical-changes`, `prove-it-works`, `fix-root-causes`, `fresh-eyes-judge`, `never-block-on-the-human`. The rest apply when their situation comes up: `foundational-thinking`, `model-the-domain`, `type-system-discipline`, `boundary-discipline`, `redesign-from-first-principles`, `subtract-before-you-add`, `migrate-callers-then-delete-legacy-apis`, `minimize-reader-load`, `sequence-verifiable-units`, `separate-before-serializing-shared-state`, `test-behavior-not-implementation`, `attack-the-premise`, `explain-the-number`, `encode-lessons-in-structure`, `guard-the-context-window`, `exhaust-the-design-space`. `dev-mode` routes each situation to its principle.
 
 **Language rules.** For each language a change touches, the stage skills and the code quality reviewer read `go-best-practices` or `typescript-best-practices`. A project's own `AGENTS.md` / `CLAUDE.md` and its surrounding code win where they decide differently.
 
-**Library docs.** The global instructions send any answer or change that depends on an outside library to `library-docs`, and `dev-mode`, `plan-dev`, `implement-dev`, and every agent brief name it too, so it does not wait on automatic loading. It pins the project's version, then uses the session's Context7 connector, `npx ctx7` when there is none, and the official docs or module-cache source when neither works.
+**Library docs.** `library-docs` loads automatically when an answer or change depends on an outside library, and `dev-mode`, `plan-dev`, `implement-dev`, and every agent brief also name it. It pins the project's version, then uses the session's Context7 connector, `npx ctx7` when there is none, and the official docs or module-cache source when neither works.
 
 **Project verification skill.** When a project has a `verify-<app>` skill, plans prove user-surface outcomes by driving it, the implementer drives it inside the loop, the tester reads its feature map for e2e cases, and Feature, Bug fix, Refactoring, and Investigation use it to check the running app.
 
@@ -269,7 +275,6 @@ personal-harness/
 ├── skills/        # shared skills, one folder each
 ├── agents/        # personas: claude/*.md · codex/*.toml · grok/*.md
 ├── hooks/         # per-host hook config and scripts
-├── instructions/  # the global instructions (AGENTS.md)
 └── scripts/       # installers, setup-ctx7.sh, and runtime/
 ```
 

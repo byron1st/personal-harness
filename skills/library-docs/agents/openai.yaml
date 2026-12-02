@@ -1,3 +1,0 @@
-# Codex reads this instead of SKILL.md frontmatter. Keep it in step with disable-model-invocation.
-policy:
-  allow_implicit_invocation: false

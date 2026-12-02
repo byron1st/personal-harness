@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # SessionStart hook (Grok Build): log this repository's recorded harness settings.
-# SessionStart stdout is ignored on Grok — global instructions live in
-# ~/.grok/rules/AGENTS.md (installed by apply-to-grok.sh), not via this hook.
+# SessionStart stdout is ignored on Grok, so nothing reaches the model through this hook.
 #
 # Reads settings through ~/.agents/scripts/repo-config.sh.
 # Requires: jq, git

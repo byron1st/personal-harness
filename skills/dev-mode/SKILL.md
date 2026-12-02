@@ -33,7 +33,7 @@ Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, 
 
 Each principle is a skill, `principle-<name>`, at `$HOME/.agents/skills/principle-<name>/SKILL.md`. Read the ones a step needs before you take it, and name them in a brief when the agent's step needs them; `worker.md` tells every agent to read the principles its brief names. In the reply, name each principle that changed a decision and the choice it changed.
 
-**Always on:** `principle-simplicity-first` and `principle-surgical-changes` (summarized in the global instructions), `principle-prove-it-works`, `principle-fix-root-causes`, `principle-fresh-eyes-judge`, and `principle-never-block-on-the-human`, whose run-level policy is Autonomy below.
+**Always on:** `principle-simplicity-first` and `principle-surgical-changes`, `principle-prove-it-works`, `principle-fix-root-causes`, `principle-fresh-eyes-judge`, and `principle-never-block-on-the-human`, whose run-level policy is Autonomy below.
 
 **Language rules:** for each language a change touches, steps and briefs name its rules skill (`go-best-practices` for Go, `typescript-best-practices` for TypeScript). They sit below the project's own `AGENTS.md` / `CLAUDE.md` and above general habit.
 

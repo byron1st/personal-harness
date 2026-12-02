@@ -7,22 +7,14 @@ source "${SCRIPT_DIR}/install-shared.sh"
 
 AGENTS_SOURCE_DIR="${SCRIPT_DIR}/../agents/claude"
 HOOKS_SOURCE_DIR="${SCRIPT_DIR}/../hooks/claude"
-INSTRUCTIONS_SOURCE_DIR="${SCRIPT_DIR}/../instructions"
 RUNTIME_SCRIPTS_SOURCE_DIR="${SCRIPT_DIR}/runtime"
 
 CLAUDE_HOME="${HOME}/.claude"
 AGENTS_DIR="${CLAUDE_HOME}/agents"
 HOOKS_DIR="${CLAUDE_HOME}/hooks"
-INSTRUCTIONS_FILE="${CLAUDE_HOME}/CLAUDE.md"
 SETTINGS_FILE="${CLAUDE_HOME}/settings.json"
 
 mkdir -p "${AGENTS_DIR}" "${HOOKS_DIR}" "${CLAUDE_HOME}/skills"
-
-claude_md="✗ not found"
-if [[ -f "${INSTRUCTIONS_SOURCE_DIR}/AGENTS.md" ]]; then
-  cp -f "${INSTRUCTIONS_SOURCE_DIR}/AGENTS.md" "${INSTRUCTIONS_FILE}"
-  claude_md="✓ installed"
-fi
 
 install_shared_scripts "${RUNTIME_SCRIPTS_SOURCE_DIR}"
 link_claude_harness_skills
@@ -70,7 +62,6 @@ echo "Claude harness applied:"
 echo "  Shared skills:            ${skills_count} directories in ${HOME}/.agents/skills"
 echo "  Claude skill symlinks:    per-skill links in ${CLAUDE_HOME}/skills → ~/.agents/skills"
 echo "  Shared runtime scripts:   ${scripts_count} files in ${HOME}/.agents/scripts"
-echo "  Claude Code instructions: ${claude_md}"
 echo "  Claude Code sub-agents:   ${agents_count} files installed to ${AGENTS_DIR} (${agents_status})"
 echo "  Claude Code hook scripts: ${hooks_count} files installed to ${HOOKS_DIR} (${hooks_status})"
 echo "  Claude Code settings:     ${settings_status}"

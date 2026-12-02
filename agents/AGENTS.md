@@ -27,7 +27,7 @@ Each persona body carries the same reasoning on its `Tier:` line, which is also 
 
 **Codex:** never `model_reasoning_effort = "ultra"`; it adds automatic task delegation that collides with this harness's own dispatch, and `tier.sh` refuses it.
 
-**Grok Build:** subagent nesting depth is **1**, so the implementer must not start `architect`; it returns `needs-design-decision` and the loop starts the architect. A pin on a non-Grok model (a Claude model, for example) depends on the plan including it; when it does not, Grok Build falls back to a compatible model without an error. Turn off Grok's `[compat.*]` scanners so pure Grok agent and hook paths win and skills load from `~/.agents/skills`. Global instructions install to **`~/.grok/rules/AGENTS.md`**.
+**Grok Build:** subagent nesting depth is **1**, so the implementer must not start `architect`; it returns `needs-design-decision` and the loop starts the architect. A pin on a non-Grok model (a Claude model, for example) depends on the plan including it; when it does not, Grok Build falls back to a compatible model without an error. Turn off Grok's `[compat.*]` scanners so pure Grok agent and hook paths win and skills load from `~/.agents/skills`.
 
 **One persona per pin set.** A new procedure goes into a skill and reaches an existing persona through its brief; a new persona is justified only by a different tier or a different read/write switch. Review axes are the one exception: each reviewer is a separate persona because its lens lives in its system prompt, and a lens passed in a brief would be re-sent every round and blur with the others. Fixing is an `implementer` instance with a `fix-dev` brief, fresh per defect, and `architect`'s three jobs are chosen by the brief the same way.
 

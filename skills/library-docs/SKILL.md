@@ -1,7 +1,6 @@
 ---
 name: library-docs
-description: How to look up current documentation for an external library, framework, SDK, API, CLI tool, or cloud service through Context7 — the session's Context7 connector first, `npx ctx7` when none is connected. Read by name whenever an answer or a change depends on a dependency's API, configuration, or version.
-disable-model-invocation: true
+description: How to look up current documentation for an external library, framework, SDK, API, CLI tool, or cloud service through Context7 — the session's Context7 connector first, `npx ctx7` when none is connected. Use whenever an answer or a change depends on a dependency's API, configuration, or version, including well-known libraries.
 ---
 
 # Library Docs

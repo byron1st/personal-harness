@@ -7,23 +7,14 @@ source "${SCRIPT_DIR}/install-shared.sh"
 
 AGENTS_SOURCE_DIR="${SCRIPT_DIR}/../agents/grok"
 HOOKS_SOURCE_DIR="${SCRIPT_DIR}/../hooks/grok"
-INSTRUCTIONS_SOURCE_DIR="${SCRIPT_DIR}/../instructions"
 RUNTIME_SCRIPTS_SOURCE_DIR="${SCRIPT_DIR}/runtime"
 
 GROK_HOME="${HOME}/.grok"
 AGENTS_DIR="${GROK_HOME}/agents"
 HOOKS_DIR="${GROK_HOME}/hooks"
-RULES_DIR="${GROK_HOME}/rules"
-INSTRUCTIONS_FILE="${RULES_DIR}/AGENTS.md"
 GROK_CONFIG="${GROK_HOME}/config.toml"
 
-mkdir -p "${AGENTS_DIR}" "${HOOKS_DIR}" "${RULES_DIR}" "${HOME}/.grok/skills"
-
-instructions_md="✗ not found"
-if [[ -f "${INSTRUCTIONS_SOURCE_DIR}/AGENTS.md" ]]; then
-  cp -f "${INSTRUCTIONS_SOURCE_DIR}/AGENTS.md" "${INSTRUCTIONS_FILE}"
-  instructions_md="✓ installed"
-fi
+mkdir -p "${AGENTS_DIR}" "${HOOKS_DIR}" "${HOME}/.grok/skills"
 
 install_shared_scripts "${RUNTIME_SCRIPTS_SOURCE_DIR}"
 remove_platform_harness_skills "${HOME}/.grok/skills"
@@ -86,7 +77,6 @@ echo "Grok Build harness applied:"
 echo "  Shared skills:            ${skills_count} directories in ${HOME}/.agents/skills"
 echo "  Grok skills dir:          harness names removed from ${HOME}/.grok/skills (native ~/.agents/skills)"
 echo "  Shared runtime scripts:   ${scripts_count} files in ${HOME}/.agents/scripts"
-echo "  Grok instructions:      ${instructions_md} to ${INSTRUCTIONS_FILE}"
 echo "  Grok agents:            ${agents_count} files installed to ${AGENTS_DIR} (${agents_status})"
 echo "  Grok hook scripts:      ${hooks_count} files installed to ${HOOKS_DIR} (${hooks_status})"
 echo "  Grok hooks harness.json:${hooks_json_status}"
