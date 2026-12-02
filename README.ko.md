@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-**Claude Code**, **Codex**, **Grok Build**에서 쓰는 Agent Skills, 페르소나 서브에이전트, hook 모음이다. 스킬은 세 호스트가 함께 쓰고 페르소나와 hook은 호스트마다 변형이 하나씩 있다. 설치 스크립트 하나로 전부 제자리에 놓인다.
+**Claude Code**, **Codex**, **Grok Build**에서 쓰는 Agent Skills와 페르소나 서브에이전트 모음이다. 스킬은 세 호스트가 함께 쓰고 페르소나는 호스트마다 변형이 하나씩 있다. 설치 스크립트 하나로 전부 제자리에 놓인다.
 
 ## 설치
 
@@ -10,11 +10,9 @@
 
 | 도구 | 쓰는 곳 | 설치 |
 | --- | --- | --- |
-| `jq` | hook, Claude 설치 스크립트(`settings.json` 병합), `loki-log-search` | `brew install jq` |
-| `git` | hook, 레포 설정, `commit-code` | `brew install git` |
-| `make` | `auto-format` hook(프로젝트의 `fmt`/`format` 타깃 실행) | Xcode Command Line Tools 또는 `build-essential` |
-| `rg` | `enforce-rg` hook | `brew install ripgrep` |
-| `fd` | `enforce-fd` hook | `brew install fd` |
+| `jq` | 설치 스크립트(`settings.json` 수정), `loki-log-search` | `brew install jq` |
+| `git` | 레포 설정, `commit-code` | `brew install git` |
+| `rg` | 설치 스크립트 | `brew install ripgrep` |
 | `npx` (Node.js) | `library-docs`의 Context7 CLI 대체 경로와 `scripts/setup-ctx7.sh`의 `ctx7`, `codegraph` | Node.js 설치 후 `npx ctx7 login` |
 | `codegraph` | CodeGraph MCP 서버, `setup-initial-repo` | `npx @colbymchenry/codegraph` |
 | `gh` | personal 레포의 `commit-code` PR, `setup-initial-repo` 원격 생성 | `brew install gh` 후 `gh auth login` |
@@ -40,13 +38,13 @@ scripts/apply-to-all.sh               # 셋 다
 
 실행할 때마다 공유 스킬을 `~/.agents/skills`에, 런타임 스크립트를 `~/.agents/scripts`에 설치하고 이 체크아웃 경로를 `~/.agents/harness-source`에 기록한다. 전역 지침은 없다. 모든 규칙은 해당 작업이 생길 때 로드되는 스킬에 있으므로 `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.grok/rules/AGENTS.md`는 건드리지 않는다. 그다음 호스트별로 아래가 들어간다.
 
-| 호스트 | 페르소나 | Hook | 스킬 |
-| --- | --- | --- | --- |
-| Claude Code | `~/.claude/agents/` | `~/.claude/hooks/` + `~/.claude/settings.json`에 `hooks` 블록 병합 | `~/.claude/skills/`에 심볼릭 링크 |
-| Codex | `~/.codex/agents/*.toml` | `~/.codex/hooks/` + `~/.codex/hooks.json` | `~/.agents/skills`에서 읽음 |
-| Grok Build | `~/.grok/agents/` | `~/.grok/hooks/` + `~/.grok/hooks/harness.json` | `~/.agents/skills`에서 읽음 |
+| 호스트 | 페르소나 | 스킬 |
+| --- | --- | --- |
+| Claude Code | `~/.claude/agents/` | `~/.claude/skills/`에 심볼릭 링크 |
+| Codex | `~/.codex/agents/*.toml` | `~/.agents/skills`에서 읽음 |
+| Grok Build | `~/.grok/agents/` | `~/.agents/skills`에서 읽음 |
 
-페르소나와 hook 디렉터리는 실행할 때마다 비우고 다시 채우므로, 설치된 사본이 아니라 이 레포의 원본을 고친다. Claude 설치 스크립트는 런타임 스크립트 세 개의 Bash 허용 규칙을 `permissions.allow`에 덧붙이고 나머지 설정은 건드리지 않는다.
+페르소나 디렉터리는 실행할 때마다 비우고 다시 채우므로, 설치된 사본이 아니라 이 레포의 원본을 고친다. Claude 설치 스크립트는 런타임 스크립트 세 개의 Bash 허용 규칙을 `permissions.allow`에 덧붙이고 나머지 설정은 건드리지 않는다. 하네스는 hook을 제공하지 않는다. 설치할 때마다 이전 버전이 설치한 hook을 지우고 사용자가 직접 둔 hook은 남긴다.
 
 ### Grok Build: compat 스캐너 끄기
 
@@ -249,15 +247,6 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 
 `CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다.
 
-### Hook
-
-| Hook | 시점 | 하는 일 |
-| --- | --- | --- |
-| `session-context.sh` | 세션 시작 | 레포에 기록된 설정을 주입하고 없으면 사용자에게 물으라고 알린다 |
-| `enforce-rg.sh` | 셸 명령 전 | 재귀 `grep`을 막고 `rg`를 쓰게 한다 |
-| `enforce-fd.sh` | 셸 명령 전 | `find`를 막고 `fd`를 쓰게 한다 |
-| `auto-format.sh` | 파일 편집 후 | 프로젝트의 `fmt` 또는 `format` 타깃을 실행한다 |
-
 ### 런타임 스크립트
 
 `~/.agents/scripts/`에 설치되고 새로 뜬 에이전트가 같은 사실을 매번 다시 알아내지 않도록 스킬이 호출한다.
@@ -274,11 +263,10 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 personal-harness/
 ├── skills/        # 공유 스킬, 스킬마다 폴더 하나
 ├── agents/        # 페르소나: claude/*.md · codex/*.toml · grok/*.md
-├── hooks/         # 호스트별 hook 설정과 스크립트
 └── scripts/       # 설치 스크립트, setup-ctx7.sh, runtime/
 ```
 
 - **스킬.** 프론트매터에는 `name`, `description`만 두고 자동 로딩에서 숨길 스킬이면 `disable-model-invocation: true`와 Codex용 `agents/openai.yaml`(`policy.allow_implicit_invocation: false`)을 함께 둔다. 둘이 어긋나면 설치 스크립트가 멈춘다. 본문은 영어로 쓰고 호스트 도구 이름을 넣지 않는다. 새 스킬은 `scripts/install-shared.sh`의 `HARNESS_SKILLS`에 추가한다.
-- **페르소나와 hook.** Claude 변형을 먼저 고치고 같은 변경을 Codex와 Grok Build 형식으로 옮긴다. 무엇이 다른지는 [agents/AGENTS.md](agents/AGENTS.md)에 있다. 모델 핀은 `/setup-harness`로 바꾼다.
+- **페르소나.** Claude 변형을 먼저 고치고 같은 변경을 Codex와 Grok Build 형식으로 옮긴다. 무엇이 다른지는 [agents/AGENTS.md](agents/AGENTS.md)에 있다. 모델 핀은 `/setup-harness`로 바꾼다.
 - **Context7 CLI 참조.** `scripts/setup-ctx7.sh`가 `npx`로 최신 `ctx7`을 받아 `skills/library-docs/references/ctx7-cli.md`를 다시 만든다. 실행 후 다시 설치한다.
 - **무엇을 고쳤든** 쓰는 호스트에 대해 `scripts/apply-to.sh`를 다시 돌린다.

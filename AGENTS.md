@@ -1,11 +1,11 @@
 # personal-harness
 
-A harness of Agent Skills, persona agents, hooks, and install scripts for personal use on three platforms: Claude Code, Codex, and Grok Build. Skills are shared by all three (`skills/<name>/` → `~/.agents/skills`). There are no global instructions: every rule lives in a skill that loads when its work comes up (automatically, by name from a step, or by the user). Agents and hooks have one variant per platform and move in this direction:
+A harness of Agent Skills, persona agents, and install scripts for personal use on three platforms: Claude Code, Codex, and Grok Build. Skills are shared by all three (`skills/<name>/` → `~/.agents/skills`). There are no global instructions: every rule lives in a skill that loads when its work comes up (automatically, by name from a step, or by the user). Agents have one variant per platform and move in this direction:
 
 - Claude ↔ Codex (both ways)
 - Claude → Grok Build (one way; pure Grok paths only, never Grok's compat scanners)
 
-`agents/AGENTS.md` (Keeping the variants in step) says what changes between platform variants of an agent; the Hooks section below says which config file each platform uses.
+`agents/AGENTS.md` (Keeping the variants in step) says what changes between platform variants of an agent.
 
 ## Development
 
@@ -125,16 +125,7 @@ The three reviewers share an identical `## Reporting contract` section in their 
 
 ### Hooks
 
-Hook definitions and scripts under `hooks/<platform>/`. Common shell hooks (`hooks/<platform>/hooks/*.sh`):
-
-| Hook | When | Role |
-| --- | --- | --- |
-| `session-context.sh` | Session start | Injects the repository's recorded settings (`repo-config.sh get`), or tells the agent to ask the user when none are recorded |
-| `enforce-rg.sh` | Before Bash | Enforces `rg` over recursive `grep` |
-| `enforce-fd.sh` | Before Bash | Enforces `fd` over `find` |
-| `auto-format.sh` | After file edits | Runs the project Makefile's `fmt`/`format` target |
-
-Platform-specific config files: Claude Code uses the `hooks` block in `settings.json`; Codex and Grok use `hooks.json` (schemas differ; Grok installs as `~/.grok/hooks/harness.json` and merges all `~/.grok/hooks/*.json`). Hooks are guardrails; they take no part in `dev-loop` stage transitions or completion decisions. `jq`·`git`·`make`·`rg`·`fd` are required (see README.md Prerequisites for details).
+The harness ships no hooks. Every skill that needs the repository settings runs `repo-config.sh get` itself, and formatting runs in the verification step of the skill that changed the code. The installers delete hooks that earlier versions installed (`RETIRED_HOOKS` in `scripts/install-shared.sh`) and keep any other hook in the same config file.
 
 ### Runtime Scripts
 
@@ -144,9 +135,9 @@ Platform-specific config files: Claude Code uses the `hooks` block in `settings.
 | --- | --- | --- |
 | `detect-commands.sh` | `implement-dev` · `test-dev` · `fix-dev` · `mutation-test` | lint/format/test/build/mutation/e2e commands from `Makefile` targets and `package.json` scripts, as JSON. `null` for anything only named in prose — the caller reads that itself |
 | `resolve-scope.sh` | `test-dev` · `review-code` | diff range, changed-file absolute paths, and languages involved, as JSON |
-| `repo-config.sh` | session hooks · `commit-code` · `setup-initial-repo` · `plan-dev` | `get`: this repository's recorded settings as JSON (never inferred); `set`: records the repo type, commit identity, and GitLab options in the local git config |
+| `repo-config.sh` | `commit-code` · `setup-initial-repo` · `plan-dev` · `correct` | `get`: this repository's recorded settings as JSON (never inferred); `set`: records the repo type, commit identity, and GitLab options in the local git config |
 
-Consumers call them by literal `$HOME/.agents/scripts/…`. `${CLAUDE_SKILL_DIR}` is unavailable here because the scripts live outside any skill folder; `$HOME` stays literal and the shell expands it at run time. Claude's installer appends the script Bash allows to `~/.claude/settings.json` `permissions.allow` without replacing the array. `hooks/claude/settings.json` has no `permissions` key.
+Consumers call them by literal `$HOME/.agents/scripts/…`. `${CLAUDE_SKILL_DIR}` is unavailable here because the scripts live outside any skill folder; `$HOME` stays literal and the shell expands it at run time. Claude's installer appends the script Bash allows to `~/.claude/settings.json` `permissions.allow` without replacing the array.
 
 ## Model Tier
 
@@ -183,7 +174,7 @@ The session model decides no agent's tier: every persona, in every loop mode, ru
 
 ### Operating switch — leave it unset
 
-`CLAUDE_CODE_SUBAGENT_MODEL` overrides **both** frontmatter and per-invocation arguments, so setting it neutralises every tier pin in this table at once. There is deliberately no `env` block for it in `hooks/claude/settings.json`; unset is the correct state. Use it only as a deliberate, temporary A/B lever, and unset it afterwards. (The value `inherit` counts as unset.)
+`CLAUDE_CODE_SUBAGENT_MODEL` overrides **both** frontmatter and per-invocation arguments, so setting it neutralises every tier pin in this table at once. The installer deliberately writes no `env` block for it; unset is the correct state. Use it only as a deliberate, temporary A/B lever, and unset it afterwards. (The value `inherit` counts as unset.)
 
 **Codex's `[agents] default_subagent_model` / `default_subagent_reasoning_effort` are fallbacks only** — they apply when neither the spawn call nor the role file sets a value, so they do not destroy role pins. Safer than Claude's env override.
 

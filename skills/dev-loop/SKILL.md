@@ -41,7 +41,7 @@ No mode runs mutation testing. `test-dev` covers unit and e2e gaps only; mutatio
 
 1. Read the plan end to end. Enforce frontmatter `PlanType: single-step` (a `STEP-N` sub-plan qualifies) and `## Spec`, `## Acceptance Contract`, and `## Authority Boundaries`. On any miss, **refuse the run** and route to `plan-dev`. The loop does not degrade gracefully around a thin plan — its termination predicates are written against the contract, and `spec-reviewer` against the spec. One exception: resuming an existing LOOP whose plan predates `## Spec` runs without `spec-reviewer`; record `spec-reviewer: skipped, plan has no ## Spec` in the LOOP file and in `## Result`.
 2. Read the **Loop budget** from `## Authority Boundaries`; default `3`.
-3. Snapshot `git status --short` — the pre-existing-change baseline the loop must preserve, and the reference for spotting hook-driven tree changes.
+3. Snapshot `git status --short` — the pre-existing-change baseline the loop must preserve.
 4. **Prepare once**: run `$HOME/.agents/scripts/detect-commands.sh`, and `$HOME/.agents/scripts/resolve-scope.sh` when TESTING or REVIEWING is ahead. Put the JSON in every executor brief so no persona rediscovers commands or scope cold.
 5. Resolve Mode and the LOOP file (`LOOP.md` beside the plan, per [references/loop-state.md](references/loop-state.md)):
    - **Existing LOOP** — resume. Trust the file's `Mode:` and the last round's `Next` over memory and over a new utterance. A new utterance naming a *different* mode → keep the file's mode for this run, say so, and note that a fresh LOOP is the way to change it.
@@ -113,10 +113,6 @@ Report the state, the reason, what was tried, and the LOOP file link, then stop.
 ## Prohibitions
 
 The loop never commits, pushes, or opens a PR/MR; never weakens a test; never auto-fixes `[NORMAL]` / `[LOW]` findings; and never changes plan direction — goal, approach, `## Spec`, `## Key decisions`, `## Non-goals` — which requires `plan-dev` re-entry.
-
-## Hooks
-
-Hooks are guardrails, not loop participants. When one (auto-format, say) changes the working tree or fails after an edit, do not revert or fight it — treat the change or failure as an observation feeding the next verification stage.
 
 ## Checkpointing
 
