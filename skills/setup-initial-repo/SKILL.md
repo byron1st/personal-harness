@@ -70,7 +70,7 @@ Check whether the working directory is a git repository:
 git rev-parse --git-dir 2>/dev/null
 ```
 
-If the command fails, run `git init`. Then record the Step 4 answers **locally** (not globally) so other repos on the machine are unaffected. One script writes all of them, so `commit-code` and the session hook read the same values later:
+If the command fails, run `git init`. Then record the Step 4 answers **locally** (not globally) so other repos on the machine are unaffected. One script writes all of them, so `commit-code` and `plan-dev` read the same values later:
 
 ```bash
 $HOME/.agents/scripts/repo-config.sh set --type <work|personal> --name "<name>" --email "<email>" \

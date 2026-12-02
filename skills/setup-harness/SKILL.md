@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Setup Harness
 
-Change which model and effort a tier runs on. A tier change touches persona files only: skills, hooks, and session models stay as they are. The persona files are the single source of truth for both a persona's tier (its `Tier: T1 ...` or `Tier: T2 ...` line) and its pin, so no document repeats the pins.
+Change which model and effort a tier runs on. A tier change touches persona files only: skills and session models stay as they are. The persona files are the single source of truth for both a persona's tier (its `Tier: T1 ...` or `Tier: T2 ...` line) and its pin, so no document repeats the pins.
 
 The script is `scripts/tier.sh` next to this file. It works on the harness checkout recorded in `$HOME/.agents/harness-source`; pass `--repo <path>` when that file is missing or points elsewhere.
 

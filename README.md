@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-Agent Skills, persona subagents, and hooks for Claude Code, Codex, and Grok Build. Skills are shared by all three hosts; personas and hooks have one variant per host. One install script puts everything in place.
+Agent Skills and persona subagents for Claude Code, Codex, and Grok Build. Skills are shared by all three hosts; personas have one variant per host. One install script puts everything in place.
 
 ## Install
 
@@ -10,11 +10,9 @@ Agent Skills, persona subagents, and hooks for Claude Code, Codex, and Grok Buil
 
 | Tool | Needed by | Install |
 | --- | --- | --- |
-| `jq` | hooks, the Claude installer (merges `settings.json`), `loki-log-search` | `brew install jq` |
-| `git` | hooks, repository settings, `commit-code` | `brew install git` |
-| `make` | the `auto-format` hook (runs the project's `fmt`/`format` target) | Xcode Command Line Tools or `build-essential` |
-| `rg` | the `enforce-rg` hook | `brew install ripgrep` |
-| `fd` | the `enforce-fd` hook | `brew install fd` |
+| `jq` | the installers (edit `settings.json`), `loki-log-search` | `brew install jq` |
+| `git` | repository settings, `commit-code` | `brew install git` |
+| `rg` | the installers | `brew install ripgrep` |
 | `npx` (Node.js) | `ctx7`, the Context7 CLI fallback of `library-docs`, and `scripts/setup-ctx7.sh`; `codegraph` | install Node.js, then `npx ctx7 login` |
 | `codegraph` | the CodeGraph MCP server, `setup-initial-repo` | `npx @colbymchenry/codegraph` |
 | `gh` | `commit-code` PRs and `setup-initial-repo` remotes in personal repositories | `brew install gh`, then `gh auth login` |
@@ -40,13 +38,13 @@ scripts/apply-to-all.sh               # all three
 
 Every run installs the shared skills to `~/.agents/skills`, the runtime scripts to `~/.agents/scripts`, and records this checkout's path in `~/.agents/harness-source`. There are no global instructions: every rule lives in a skill that loads when its work comes up, so `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.grok/rules/AGENTS.md` are left alone. Then each host gets its own part:
 
-| Host | Personas | Hooks | Skills |
-| --- | --- | --- | --- |
-| Claude Code | `~/.claude/agents/` | `~/.claude/hooks/` + the `hooks` block merged into `~/.claude/settings.json` | symlinks in `~/.claude/skills/` |
-| Codex | `~/.codex/agents/*.toml` | `~/.codex/hooks/` + `~/.codex/hooks.json` | read from `~/.agents/skills` |
-| Grok Build | `~/.grok/agents/` | `~/.grok/hooks/` + `~/.grok/hooks/harness.json` | read from `~/.agents/skills` |
+| Host | Personas | Skills |
+| --- | --- | --- |
+| Claude Code | `~/.claude/agents/` | symlinks in `~/.claude/skills/` |
+| Codex | `~/.codex/agents/*.toml` | read from `~/.agents/skills` |
+| Grok Build | `~/.grok/agents/` | read from `~/.agents/skills` |
 
-The persona and hook directories are emptied and refilled on every run, so edit the sources in this repository, not the installed copies. The Claude installer also adds Bash allow rules for the three runtime scripts to `permissions.allow` without touching the rest of your settings.
+The persona directories are emptied and refilled on every run, so edit the sources in this repository, not the installed copies. The Claude installer also adds Bash allow rules for the three runtime scripts to `permissions.allow` without touching the rest of your settings. The harness ships no hooks; each run deletes the ones earlier versions installed and keeps your own.
 
 ### Grok Build: turn off the compat scanners
 
@@ -249,15 +247,6 @@ Every persona in a tier runs the same model and effort on a host. The pins live 
 
 Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error.
 
-### Hooks
-
-| Hook | When | Does |
-| --- | --- | --- |
-| `session-context.sh` | Session start | Injects the repository's recorded settings, or tells the agent to ask for them |
-| `enforce-rg.sh` | Before a shell command | Rejects recursive `grep` in favor of `rg` |
-| `enforce-fd.sh` | Before a shell command | Rejects `find` in favor of `fd` |
-| `auto-format.sh` | After a file edit | Runs the project's `fmt` or `format` target |
-
 ### Runtime scripts
 
 Installed to `~/.agents/scripts/` and called by skills so cold agents do not re-derive the same facts.
@@ -274,11 +263,10 @@ Installed to `~/.agents/scripts/` and called by skills so cold agents do not re-
 personal-harness/
 ├── skills/        # shared skills, one folder each
 ├── agents/        # personas: claude/*.md · codex/*.toml · grok/*.md
-├── hooks/         # per-host hook config and scripts
 └── scripts/       # installers, setup-ctx7.sh, and runtime/
 ```
 
 - **Skills.** Frontmatter holds `name`, `description`, and, for a skill hidden from automatic loading, `disable-model-invocation: true` plus an `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. The installer stops when those two disagree. Bodies are in English and name no host tool. New skills go into `HARNESS_SKILLS` in `scripts/install-shared.sh`.
-- **Personas and hooks.** Change the Claude variant first, then carry the change to Codex and Grok Build in their formats; [agents/AGENTS.md](agents/AGENTS.md) lists what differs. Change model pins with `/setup-harness`.
+- **Personas.** Change the Claude variant first, then carry the change to Codex and Grok Build in their formats; [agents/AGENTS.md](agents/AGENTS.md) lists what differs. Change model pins with `/setup-harness`.
 - **Context7 CLI reference.** `scripts/setup-ctx7.sh` regenerates `skills/library-docs/references/ctx7-cli.md` from the latest `ctx7` through `npx`; reinstall afterwards.
 - **After any change**, run `scripts/apply-to.sh` for the hosts you use.

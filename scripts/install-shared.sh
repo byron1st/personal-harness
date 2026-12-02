@@ -59,6 +59,16 @@ RETIRED_SKILLS=(
   notion-daily-briefing
 )
 
+# Hook scripts earlier installs placed in each host's hooks dir. The harness ships no
+# hooks now; remove_retired_hooks deletes these copies and their config entries.
+RETIRED_HOOKS=(
+  session-context.sh
+  enforce-rg.sh
+  enforce-fd.sh
+  auto-format.sh
+  git-identity-guard.sh
+)
+
 CLAUDE_SCRIPT_ALLOWS=(
   'Bash($HOME/.agents/scripts/detect-commands.sh *)'
   'Bash($HOME/.agents/scripts/resolve-scope.sh *)'
@@ -148,12 +158,42 @@ link_claude_harness_skills() {
   done
 }
 
+# remove_retired_hooks HOOKS_DIR [CONFIG_FILE]
+# Deletes RETIRED_HOOKS from HOOKS_DIR (and the dir itself once empty), then drops every
+# hook entry in CONFIG_FILE (Claude settings.json or Codex hooks.json) whose command
+# runs one of them. Other hooks in the file are kept. A hooks.json left empty is deleted.
+remove_retired_hooks() {
+  local hooks_dir="$1" config="${2:-}" name
+  for name in "${RETIRED_HOOKS[@]}"; do
+    rm -f "${hooks_dir}/${name}"
+  done
+  rmdir "${hooks_dir}" 2>/dev/null || true
+  [[ -n "${config}" && -f "${config}" ]] || return 0
+  local tmp
+  tmp=$(mktemp)
+  jq --argjson retired "$(printf '%s\n' "${RETIRED_HOOKS[@]}" | jq -R . | jq -s .)" '
+    def retired: (.command // "") | (split("/") | last) as $f | ($retired | index($f)) != null;
+    if (.hooks | type) == "object" then
+      .hooks |= (
+        with_entries(.value |= (
+          map(.hooks |= map(select(retired | not)))
+          | map(select((.hooks | length) > 0))
+        ))
+        | with_entries(select((.value | length) > 0))
+      )
+      | if (.hooks | length) == 0 then del(.hooks) else . end
+    else . end
+  ' "${config}" > "${tmp}"
+  if [[ "$(basename "${config}")" == "hooks.json" && "$(jq -c . "${tmp}")" == "{}" ]]; then
+    rm -f "${config}" "${tmp}"
+  else
+    mv "${tmp}" "${config}"
+  fi
+}
+
 append_claude_script_allows() {
   local settings="${HOME}/.claude/settings.json"
-  if [[ ! -f "${settings}" ]]; then
-    echo "Error: ${settings} missing; cannot append script allows" >&2
-    return 1
-  fi
+  [[ -f "${settings}" ]] || echo '{}' > "${settings}"
   local tmp
   tmp=$(mktemp)
   # Append missing entries. Do not replace the allow array (jq * does).
