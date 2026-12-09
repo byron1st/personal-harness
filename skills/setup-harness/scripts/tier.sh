@@ -54,7 +54,8 @@ case "${cmd}" in
     platform="${2:?platform}"; tier="${3:?tier}"; model="${4:?model}"; effort="${5:?effort}"
     case "${platform}" in claude|codex|grok) ;; *) echo "Error: platform must be claude, codex, or grok" >&2; exit 1;; esac
     case "${tier}" in T1|T2) ;; *) echo "Error: tier must be T1 or T2" >&2; exit 1;; esac
-    [[ "${model}" =~ ^[A-Za-z0-9._:/-]+$ ]] || { echo "Error: model '${model}' has characters a model ID never has" >&2; exit 1; }
+    # Plain ids, plus Grok's name[setting=value,…] form (grok-4.7[fast=false]).
+    [[ "${model}" =~ ^[][A-Za-z0-9._:/=,-]+$ ]] || { echo "Error: model '${model}' has characters a model ID never has" >&2; exit 1; }
     case "${platform}:${effort}" in
       claude:low|claude:medium|claude:high|claude:xhigh|claude:max) ;;
       codex:ultra) echo "Error: codex effort 'ultra' adds automatic task delegation that collides with this harness's dispatch" >&2; exit 1 ;;
