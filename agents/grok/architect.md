@@ -1,8 +1,8 @@
 ---
 name: architect
 description: "Read-only software-architect persona with three jobs, chosen by the brief: shape or review an implementation plan for `plan-dev` (direction, boundaries, contracts, risks, open questions), propose one candidate design under a named lens for the `dev-mode` Design playbook, or decide a design-bearing fork for `dev-loop` when the implementer returns `needs-design-decision` (a short decision, never code). Never edits, never commits, never reopens a plan's direction."
-model: claude-opus-5-5
-effort: xhigh
+model: gemini-4-neon
+effort: high
 permission_mode: plan
 agents_md: true
 ---
