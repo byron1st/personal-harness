@@ -56,7 +56,7 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 | Skill | Description | Execution | Artifacts |
 | --- | --- | --- | --- |
 | `dev-mode` | Router: restates the goal, picks a playbook (Design, Feature, Bug fix, Refactoring, Investigation, Session pickup), runs the skills each step needs, decides reversible things itself, and lists every decision it made for the user | Main session | Whatever the playbook produces · `worker.md` for every agent brief |
-| `plan-dev` | Drafts an implementation plan via Plan-mode interview, or autonomously (no approval wait, assumptions recorded as `[ASSUMED]`) when `dev-mode` calls it; writes the `Spec` first, then locks `Acceptance Contract` / `Authority Boundaries`; splits into multi-step when needed | Main session (conditionally delegates to `architect`) | `PLAN.md` · `research/` in the run directory |
+| `plan-dev` | Drafts an implementation plan via Plan-mode interview, or autonomously (no approval wait, assumptions recorded as `[ASSUMED]`) when `dev-mode` calls it; writes the `Spec` first, then locks `Acceptance Contract` / `Authority Boundaries`; splits into multi-step when needed | Main session (delegates to `architect` when the work is ambiguous, cross-cutting, or architecture-sensitive, and always for the draft review of a non-trivial autonomous plan) | `PLAN.md` · `research/` in the run directory |
 | `implement-dev` | Executes the approved plan and collects per-AC evidence; returns `blocked` on direction conflicts; returns `needs-design-decision` on `(design-bearing)` TODOs | Loop starts `implementer`; standalone runs in-place | Code + `IMPL.md` in the run directory |
 | `fix-dev` | Fixes one reviewed defect at a time (root cause → fix → verify); never commits | Loop or playbook starts a fresh `implementer` per finding; standalone runs in-place | `## Fix` entries appended to the IMPL report |
 | `test-dev` | Fills unit/e2e gaps over a git scope (default: diff vs `main`); never modifies production code; no mutation testing | Loop starts `tester`; standalone runs in-place | Test code (no file artifact) |
@@ -167,7 +167,7 @@ A skill's `model:` frontmatter applies **only to the current turn** and reverts 
 | Session | Claude | Codex | Grok Build | Why |
 | --- | --- | --- | --- | --- |
 | `plan-dev` | **Opus** | **`gpt-6.3-astra` / xhigh** | **`grok-4.7[fast=false]` / xhigh** | Direction, spec, boundaries, and ACs are irreversible |
-| **`dev-mode`, and every `dev-loop` run** | **Opus** | **`gpt-6.2-sol` / high** | **`grok-4.7[fast=false]` / high** | The controller plans, triages findings, and verifies on its own. T1 agents stay on role pins |
+| **`dev-mode`, and every `dev-loop` run** | **Opus** | **`gpt-6.2-sol` / high** | **`grok-4.7[fast=false]` / high** | The controller plans, triages findings, and verifies on its own. T1-architect and T1 agents stay on role pins |
 
 The session model decides no agent's tier: every persona, in every loop mode, runs on the pin in its own file.
 
