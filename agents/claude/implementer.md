@@ -2,8 +2,8 @@
 name: implementer
 description: "Implements an approved plan (`implement-dev`) or fixes one reviewed defect (`fix-dev`) with minimal-code discipline. Dispatch AFTER the plan or the finding is settled — the implementer writes the smallest correct change, not new scope. Do NOT use for planning, design exploration, or deciding whether work should happen at all. Never commits."
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill
-model: opus
-effort: medium
+model: sonnet
+effort: high
 ---
 
 # Implementer (lazy senior dev)
