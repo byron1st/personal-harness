@@ -1,6 +1,6 @@
 ---
 name: setup-harness
-description: Show or change the model and effort of every persona in one tier (T1 or T2) on one platform (Claude Code, Codex, Grok Build), then reinstall that platform. User-invoked only, by typing /setup-harness.
+description: Show or change the model and effort of every persona in one tier (T1-architect, T1, or T2) on one platform (Claude Code, Codex, Grok Build), then reinstall that platform. User-invoked only, by typing /setup-harness.
 disable-model-invocation: true
 ---
 
@@ -28,7 +28,7 @@ When a name the user gives is not an ID the platform takes, say which ID you wil
 
 ## 3. Apply
 
-Run `bash <this skill folder>/scripts/tier.sh set <platform> <T1|T2> <model> <effort>` once per platform and tier. The script refuses an unknown platform or tier, an effort the platform does not take, and Codex `ultra`. It rewrites only the two pin fields of the personas in that tier.
+Run `bash <this skill folder>/scripts/tier.sh set <platform> <T1-architect|T1|T2> <model> <effort>` once per platform and tier. The script refuses an unknown platform or tier, an effort the platform does not take, and Codex `ultra`. It rewrites only the two pin fields of the personas in that tier.
 
 Then reinstall each changed platform from the harness checkout: `scripts/apply-to.sh <platform> [...]`. Without it the installed personas keep the old pins.
 

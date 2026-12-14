@@ -24,6 +24,7 @@ Use this mode when an `dev-mode` playbook calls `plan-dev`, or when the user say
 
 - **Do not enter plan mode and do not wait for approval** (`principle-never-block-on-the-human`). Investigate, draft, run the cold hand-off check (Process step 5), persist, and hand the plan path back to the caller.
 - **Settle questions without the user first.** Answer every question the code, history, docs, or a throwaway probe can answer. Ask the user only about product or preference calls no run can settle, in one batch, once. If the user is not there to answer, take the most reasonable reading and record it.
+- **The draft review always runs.** Nobody approves an autonomous plan, so for any non-trivial work start `architect` on the draft for the fit-and-over-planning pass even when the work is not ambiguous, cross-cutting, or architecture-sensitive. Skip it only for trivial work.
 - **Record every assumption** as an `[ASSUMED]` line under `## Key decisions` with the evidence behind it, so a reader can overturn it later.
 - **A `DESIGN.md` in the run directory is settled input.** The design the user picked there becomes `## Key decisions` without `[ASSUMED]`, the requirements the user confirmed become `## Spec` rows without `[ASSUMED]`, and the dropped candidates are the alternatives considered.
 - **Spec** is settled from the request, the code, and `DESIGN.md` when there is one: each behavior the change delivers, each public contract it changes, and each property it must keep, as a `## Spec` row. A row inferred rather than read starts with `[ASSUMED]`.

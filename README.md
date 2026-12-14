@@ -78,8 +78,8 @@ The session that runs `/dev-mode` or `/plan-dev` decides and triages on its own,
 
 | Session | Claude Code | Codex | Grok Build |
 | --- | --- | --- | --- |
-| `/dev-mode`, `/dev-loop` | Opus | Sol / high | Grok 4.7 / high |
-| `/plan-dev` | Opus | Sol / xhigh | Grok 4.7 / xhigh |
+| `/dev-mode`, `/dev-loop` | Opus | `gpt-6.2-sol` / high | `grok-4.7[fast=false]` / high |
+| `/plan-dev` | Opus | `gpt-6.3-astra` / xhigh | `grok-4.7[fast=false]` / xhigh |
 
 ## Use
 
@@ -240,7 +240,8 @@ These load when your words match, with no slash command.
 
 | Tier | Personas | Meaning |
 | --- | --- | --- |
-| T1 judgment | `architect`, `security-reliability-reviewer` | Decisions that are expensive to reverse and cannot be checked by a machine |
+| T1-architect judgment | `architect` | T1 decisions, pinned one step above T1 because it also judges the plans the session writes |
+| T1 judgment | `security-reliability-reviewer` | Decisions that are expensive to reverse and cannot be checked by a machine |
 | T2 execution | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | Specified work whose result a machine can check |
 
 Every persona in a tier runs the same model and effort on a host. The pins live only in the persona files; run `/setup-harness` to see or change them. `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the three reviewers each own one review axis: security and reliability, code quality, and conformance to the plan's spec.

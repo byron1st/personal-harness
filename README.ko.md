@@ -78,8 +78,8 @@ sessions = false
 
 | 세션 | Claude Code | Codex | Grok Build |
 | --- | --- | --- | --- |
-| `/dev-mode`, `/dev-loop` | Opus | Sol / high | Grok 4.7 / high |
-| `/plan-dev` | Opus | Sol / xhigh | Grok 4.7 / xhigh |
+| `/dev-mode`, `/dev-loop` | Opus | `gpt-6.2-sol` / high | `grok-4.7[fast=false]` / high |
+| `/plan-dev` | Opus | `gpt-6.3-astra` / xhigh | `grok-4.7[fast=false]` / xhigh |
 
 ## 사용법
 
@@ -240,7 +240,8 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 
 | Tier | 페르소나 | 의미 |
 | --- | --- | --- |
-| T1 판단 | `architect`, `security-reliability-reviewer` | 되돌리기 비싸고 기계로 검증할 수 없는 결정 |
+| T1-architect 판단 | `architect` | T1 결정에 더해 세션이 쓴 플랜을 판단하므로 T1보다 한 단계 위에 고정 |
+| T1 판단 | `security-reliability-reviewer` | 되돌리기 비싸고 기계로 검증할 수 없는 결정 |
 | T2 실행 | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | 명세가 있고 결과를 기계로 확인할 수 있는 일 |
 
 한 호스트에서 같은 tier의 페르소나는 모두 같은 모델과 effort로 돈다. 핀 값은 페르소나 파일에만 있고 `/setup-harness`로 보거나 바꾼다. `architect`는 플랜을 다듬고 Design 후보를 내고 구현 중 갈림길을 정한다. `implementer`는 만들고 고치며 `tester`는 테스트만 쓴다. 리뷰어 셋은 각자 리뷰 축 하나를 맡는다. 보안과 신뢰성, 코드 품질, 그리고 plan의 spec과의 일치다.
