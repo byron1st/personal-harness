@@ -74,12 +74,7 @@ sessions = false
 
 ### 세션 모델
 
-`/dev-mode`나 `/plan-dev`를 돌리는 세션은 스스로 결정하고 트리아지하므로 강한 모델로 시작한다. 페르소나 모델은 따로 핀되어 있다([페르소나와 tier](#페르소나와-tier)).
-
-| 세션 | Claude Code | Codex | Grok Build |
-| --- | --- | --- | --- |
-| `/dev-mode`, `/dev-loop` | Opus | `gpt-6.2-sol` / high | `grok-4.7[fast=false]` / high |
-| `/plan-dev` | Opus | `gpt-6.3-astra` / xhigh | `grok-4.7[fast=false]` / xhigh |
+`/dev-mode`나 `/plan-dev`를 돌리는 세션은 스스로 결정하고 트리아지하므로 강한 모델로 시작한다. 세션을 어떤 모델과 effort로 시작할지는 페르소나 핀과 함께 [모델 한눈에 보기](#모델-한눈에-보기) 표에 있다.
 
 ## 사용법
 
@@ -244,7 +239,21 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 | T1 판단 | `security-reliability-reviewer` | 되돌리기 비싸고 기계로 검증할 수 없는 결정 |
 | T2 실행 | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | 명세가 있고 결과를 기계로 확인할 수 있는 일 |
 
-한 호스트에서 같은 tier의 페르소나는 모두 같은 모델과 effort로 돈다. 핀 값은 페르소나 파일에만 있고 `/setup-harness`로 보거나 바꾼다. `architect`는 플랜을 다듬고 Design 후보를 내고 구현 중 갈림길을 정한다. `implementer`는 만들고 고치며 `tester`는 테스트만 쓴다. 리뷰어 셋은 각자 리뷰 축 하나를 맡는다. 보안과 신뢰성, 코드 품질, 그리고 plan의 spec과의 일치다.
+한 호스트에서 같은 tier의 페르소나는 모두 같은 모델과 effort로 돈다. 핀의 기준은 페르소나 파일이고, 현재 값은 `/setup-harness`로 보거나 바꾼다.
+
+#### 모델 한눈에 보기
+
+2026-12-14 기준 스냅샷이다. 세션 행은 세션을 시작할 때 고르는 값이라 강제되지 않는다. 페르소나 행은 페르소나 파일을 옮겨 적은 것이므로 `/setup-harness`로 tier를 옮기면 이 표도 고친다.
+
+| 행 | Claude Code | Codex | Grok Build |
+| --- | --- | --- | --- |
+| 세션: `/dev-mode`, `/dev-loop` | `opus` / high | `gpt-6.2-sol` / high | `grok-4.7[fast=false]` / high |
+| 세션: `/plan-dev` | `opus` / xhigh | `gpt-6.3-astra` / xhigh | `grok-4.7[fast=false]` / xhigh |
+| T1-architect: `architect` | `opus` / xhigh | `gpt-6.3-astra` / high | `gemini-4-carbon` / xhigh |
+| T1: `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `gemini-4-neon` / high |
+| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / high | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / high |
+
+ `architect`는 플랜을 다듬고 Design 후보를 내고 구현 중 갈림길을 정한다. `implementer`는 만들고 고치며 `tester`는 테스트만 쓴다. 리뷰어 셋은 각자 리뷰 축 하나를 맡는다. 보안과 신뢰성, 코드 품질, 그리고 plan의 spec과의 일치다.
 
 `CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다.
 

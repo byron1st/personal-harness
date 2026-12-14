@@ -152,7 +152,7 @@ The tier of a role is a property of the work, not of the model generation. Each 
 | **T2 execution** | Specified work whose result is machine-checkable | `implementer` · `tester` · `code-quality-reviewer` · `spec-reviewer` |
 | **T3 mechanical** | Transformation and aggregation with no real judgement | *(unused — see below)* |
 
-Every persona in a tier runs the same model and effort on a given platform. **The pins live only in the persona files**: no document repeats them, so none can go stale. `/setup-harness` (user-invoked only) shows them and moves a whole tier on one platform to a new model and effort, then reinstalls that platform.
+Every persona in a tier runs the same model and effort on a given platform. **The persona files are the source of truth for the pins.** The README's "Models at a glance" table is the one copy, kept for reading; update it (both READMEs) whenever a tier moves. `/setup-harness` (user-invoked only) shows them and moves a whole tier on one platform to a new model and effort, then reinstalls that platform.
 
 **T3 is empty on purpose.** The smallest models' short context and missing model-level effort make them a poor fit for this harness, whose T2 work is mostly repo-slice reasoning — the thing the smallest tier is worst at. `gpt-6-luna`'s long-context cliff (MRCR 41.3%) puts it out for the same reason, for agent roles and for the `dev-loop` controller session alike. Genuinely mechanical work goes to the shell (Runtime Scripts above), not to a smaller model.
 
@@ -166,8 +166,8 @@ A skill's `model:` frontmatter applies **only to the current turn** and reverts 
 
 | Session | Claude | Codex | Grok Build | Why |
 | --- | --- | --- | --- | --- |
-| `plan-dev` | **Opus** | **`gpt-6.3-astra` / xhigh** | **`grok-4.7[fast=false]` / xhigh** | Direction, spec, boundaries, and ACs are irreversible |
-| **`dev-mode`, and every `dev-loop` run** | **Opus** | **`gpt-6.2-sol` / high** | **`grok-4.7[fast=false]` / high** | The controller plans, triages findings, and verifies on its own. T1-architect and T1 agents stay on role pins |
+| `plan-dev` | **Opus / xhigh** | **`gpt-6.3-astra` / xhigh** | **`grok-4.7[fast=false]` / xhigh** | Direction, spec, boundaries, and ACs are irreversible |
+| **`dev-mode`, and every `dev-loop` run** | **Opus / high** | **`gpt-6.2-sol` / high** | **`grok-4.7[fast=false]` / high** | The controller plans, triages findings, and verifies on its own. T1-architect and T1 agents stay on role pins |
 
 The session model decides no agent's tier: every persona, in every loop mode, runs on the pin in its own file.
 

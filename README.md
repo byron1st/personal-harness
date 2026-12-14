@@ -74,12 +74,7 @@ Each repository keeps its own settings in its local git config: its type (`work`
 
 ### Session model
 
-The session that runs `/dev-mode` or `/plan-dev` decides and triages on its own, so start it on a strong model. Personas are pinned separately (see [Personas and tiers](#personas-and-tiers)).
-
-| Session | Claude Code | Codex | Grok Build |
-| --- | --- | --- | --- |
-| `/dev-mode`, `/dev-loop` | Opus | `gpt-6.2-sol` / high | `grok-4.7[fast=false]` / high |
-| `/plan-dev` | Opus | `gpt-6.3-astra` / xhigh | `grok-4.7[fast=false]` / xhigh |
+The session that runs `/dev-mode` or `/plan-dev` decides and triages on its own, so start it on a strong model. The model and effort to start each session on are in the [model table](#models-at-a-glance), next to the persona pins.
 
 ## Use
 
@@ -244,7 +239,21 @@ These load when your words match, with no slash command.
 | T1 judgment | `security-reliability-reviewer` | Decisions that are expensive to reverse and cannot be checked by a machine |
 | T2 execution | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | Specified work whose result a machine can check |
 
-Every persona in a tier runs the same model and effort on a host. The pins live only in the persona files; run `/setup-harness` to see or change them. `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the three reviewers each own one review axis: security and reliability, code quality, and conformance to the plan's spec.
+Every persona in a tier runs the same model and effort on a host. The persona files are the source of truth for the pins; run `/setup-harness` to see the live values or change them.
+
+#### Models at a glance
+
+Snapshot as of 2026-12-14. Session rows are how you start the session (nothing enforces them); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier.
+
+| Row | Claude Code | Codex | Grok Build |
+| --- | --- | --- | --- |
+| Session: `/dev-mode`, `/dev-loop` | `opus` / high | `gpt-6.2-sol` / high | `grok-4.7[fast=false]` / high |
+| Session: `/plan-dev` | `opus` / xhigh | `gpt-6.3-astra` / xhigh | `grok-4.7[fast=false]` / xhigh |
+| T1-architect: `architect` | `opus` / xhigh | `gpt-6.3-astra` / high | `gemini-4-carbon` / xhigh |
+| T1: `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `gemini-4-neon` / high |
+| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / high | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / high |
+
+ `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the three reviewers each own one review axis: security and reliability, code quality, and conformance to the plan's spec.
 
 Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error.
 

@@ -2,7 +2,7 @@
 
 Which tier each persona sits in and why, and how each platform writes a pin. This file loads automatically when working with files under `agents/`; the tier *definitions* live in the root `AGENTS.md` `## Model Tier` section.
 
-**The pins themselves are not written here.** Every persona in a tier runs the same model and effort on a given platform, and the persona files are the only place that says which. `/setup-harness` shows the current pins (`scripts/tier.sh show` in that skill) and moves a whole tier on one platform at once. Do not hand-edit one persona's pin: a tier that drifts apart inside one platform is the mistake this layout exists to prevent.
+**The pins themselves are not written here.** Every persona in a tier runs the same model and effort on a given platform, and the persona files are the source of truth for which; the README's "Models at a glance" table is a copy that `/setup-harness` keeps in step. `/setup-harness` shows the current pins (`scripts/tier.sh show` in that skill) and moves a whole tier on one platform at once. Do not hand-edit one persona's pin: a tier that drifts apart inside one platform is the mistake this layout exists to prevent.
 
 ## Tiers
 

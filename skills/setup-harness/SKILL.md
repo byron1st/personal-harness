@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Setup Harness
 
-Change which model and effort a tier runs on. A tier change touches persona files only: skills and session models stay as they are. The persona files are the single source of truth for both a persona's tier (its `Tier: T1-architect ...`, `Tier: T1 ...`, or `Tier: T2 ...` line) and its pin, so no document repeats the pins.
+Change which model and effort a tier runs on. A tier change touches persona files only: skills and session models stay as they are. The persona files are the single source of truth for both a persona's tier (its `Tier: T1-architect ...`, `Tier: T1 ...`, or `Tier: T2 ...` line) and its pin. The one copy is the "Models at a glance" table in `README.md` and `README.ko.md`, which step 3 keeps in step.
 
 The script is `scripts/tier.sh` next to this file. It works on the harness checkout recorded in `$HOME/.agents/harness-source`; pass `--repo <path>` when that file is missing or points elsewhere.
 
@@ -30,8 +30,10 @@ When a name the user gives is not an ID the platform takes, say which ID you wil
 
 Run `bash <this skill folder>/scripts/tier.sh set <platform> <T1-architect|T1|T2> <model> <effort>` once per platform and tier. The script refuses an unknown platform or tier, an effort the platform does not take, and Codex `ultra`. It rewrites only the two pin fields of the personas in that tier.
 
+Update the matching cells of the "Models at a glance" table in `README.md` and `README.ko.md` (the "모델 한눈에 보기" table) to the new pins, and move its snapshot date to today.
+
 Then reinstall each changed platform from the harness checkout: `scripts/apply-to.sh <platform> [...]`. Without it the installed personas keep the old pins.
 
 ## 4. Report
 
-Show `tier.sh show` again, the `git diff --stat` of `agents/`, and the platforms reinstalled. Leave the change uncommitted in the harness checkout and say so; commit only when the user asks, with `commit-code`.
+Show `tier.sh show` again, the `git diff --stat` of `agents/` and the READMEs, and the platforms reinstalled. Leave the change uncommitted in the harness checkout and say so; commit only when the user asks, with `commit-code`.
