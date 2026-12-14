@@ -2,7 +2,7 @@ name = "security-reliability-reviewer"
 description = "Read-only security and reliability reviewer: authn/authz, secrets, injection, crypto, races, failure handling, partial failure, operational safety."
 sandbox_mode = "read-only"
 model = "gpt-6.3-astra"
-model_reasoning_effort = "medium"
+model_reasoning_effort = "high"
 developer_instructions = """
 # Security and Reliability Reviewer
 

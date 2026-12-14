@@ -3,10 +3,10 @@
 #
 # Usage:
 #   tier.sh [--repo PATH] show
-#   tier.sh [--repo PATH] set <claude|codex|grok> <T1|T1-architect|T2> <model> <effort>
+#   tier.sh [--repo PATH] set <claude|codex|grok> <T1|T2> <model> <effort>
 #
 # The repo defaults to the harness checkout recorded in ~/.agents/harness-source.
-# A persona's tier comes from its own "Tier: T1 ..." / "Tier: T1-architect ..." / "Tier: T2 ..." line, so the
+# A persona's tier comes from its own "Tier: T1 ..." / "Tier: T2 ..." line, so the
 # persona files stay the single source of truth for both tier and pin.
 set -euo pipefail
 
@@ -29,7 +29,7 @@ files_for() {
   esac
 }
 
-tier_of() { grep -m1 -oE 'Tier: T[12](-architect)?' "$1" | sed 's/Tier: //'; }
+tier_of() { grep -m1 -oE 'Tier: T[12]' "$1" | sed 's/Tier: //'; }
 
 pin_of() {  # prints "model<TAB>effort"
   local platform="$1" f="$2"
@@ -53,7 +53,7 @@ case "${cmd}" in
   set)
     platform="${2:?platform}"; tier="${3:?tier}"; model="${4:?model}"; effort="${5:?effort}"
     case "${platform}" in claude|codex|grok) ;; *) echo "Error: platform must be claude, codex, or grok" >&2; exit 1;; esac
-    case "${tier}" in T1|T1-architect|T2) ;; *) echo "Error: tier must be T1, T1-architect, or T2" >&2; exit 1;; esac
+    case "${tier}" in T1|T2) ;; *) echo "Error: tier must be T1 or T2" >&2; exit 1;; esac
     # Plain ids, plus Grok's name[setting=value,…] form (grok-4.7[fast=false]).
     [[ "${model}" =~ ^[][A-Za-z0-9._:/=,-]+$ ]] || { echo "Error: model '${model}' has characters a model ID never has" >&2; exit 1; }
     case "${platform}:${effort}" in
@@ -83,5 +83,5 @@ case "${cmd}" in
     done
     [[ "${n}" -gt 0 ]] || { echo "Error: no ${tier} persona found on ${platform}" >&2; exit 1; }
     ;;
-  *) echo "Usage: tier.sh [--repo PATH] show | set <claude|codex|grok> <T1|T1-architect|T2> <model> <effort>" >&2; exit 1 ;;
+  *) echo "Usage: tier.sh [--repo PATH] show | set <claude|codex|grok> <T1|T2> <model> <effort>" >&2; exit 1 ;;
 esac

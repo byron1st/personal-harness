@@ -76,7 +76,7 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 | `unslop` | Cuts AI tells from English and Korean prose | `/unslop` · `commit-code` bodies and PR/MR descriptions · `dev-mode` replies and briefs · `figure-it-out` trail · `reflect` lists | None |
 | `correct` | Makes a repeated mistake class impossible: architecture, then types, then a lint whose error names the fix, then a test, docs last; proves each check fails on a real past mistake | `dev-mode` on a repeated correction · `learn-from-manual-edits` on a repeated convention · `figure-it-out` Phase E · `reflect` Backlog | Commits · `## Enforced Rules` table in the instruction file |
 | `mutation-test` | Runs mutation testing over a git scope and adds tests until efficacy reaches 80%, test code only. The only place mutation runs: no loop mode, playbook, or persona runs it | User-invoked only (`/mutation-test`); hidden from the model and named by no step | Test code |
-| `setup-harness` | Shows the persona pins and moves a whole tier (T1-architect, T1, or T2) on one platform to a new model and effort through `scripts/tier.sh`, then reinstalls that platform | User-invoked only (`/setup-harness`); hidden from the model | Persona files in the harness checkout (left uncommitted) |
+| `setup-harness` | Shows the persona pins and moves a whole tier (T1 or T2) on one platform to a new model and effort through `scripts/tier.sh`, then reinstalls that platform | User-invoked only (`/setup-harness`); hidden from the model | Persona files in the harness checkout (left uncommitted) |
 | `reflect` | Mines the session (and its run directory) for durable learnings, routes each to a harness skill, agent, or the verify skill, and edits the harness source after approval | User-invoked; finds the checkout through `~/.agents/harness-source` | Commit on a `reflect/<date>` branch in the harness repo |
 
 **Principles:** one skill per principle, read by name. `dev-mode`'s Principles section routes each situation to its principle, and `worker.md` tells every agent to read the ones its brief names.
@@ -147,8 +147,8 @@ The tier of a role is a property of the work, not of the model generation. Each 
 
 | Tier | Definition | Roles |
 | --- | --- | --- |
-| **T1-architect judgment** | T1 work that is also the only fresh judge of a plan the session wrote, so it is pinned at or above the session model | `architect` |
-| **T1 judgment** | Irreversible decisions that cannot be machine-verified | `security-reliability-reviewer` |
+| **S orchestration** | The session that plans, triages findings, and verifies; judgment across a long run, so a strong model, set below T1 in model or effort to keep a long run affordable | `/dev-mode` · `/dev-loop` sessions (chosen when the session starts, not pinned in a file) |
+| **T1 judgment** | Irreversible decisions that cannot be machine-verified | `architect` · `security-reliability-reviewer` · `plan-dev` session (started on the T1 pin) |
 | **T2 execution** | Specified work whose result is machine-checkable | `implementer` · `tester` · `code-quality-reviewer` · `spec-reviewer` |
 | **T3 mechanical** | Transformation and aggregation with no real judgement | *(unused — see below)* |
 
@@ -166,8 +166,8 @@ A skill's `model:` frontmatter applies **only to the current turn** and reverts 
 
 | Session | Claude | Codex | Grok Build | Why |
 | --- | --- | --- | --- | --- |
-| `plan-dev` | **Opus / xhigh** | **`gpt-6.3-astra` / xhigh** | **`grok-4.7[fast=false]` / xhigh** | Direction, spec, boundaries, and ACs are irreversible |
-| **`dev-mode`, and every `dev-loop` run** | **Opus / high** | **`gpt-6.2-sol` / high** | **`grok-4.7[fast=false]` / high** | The controller plans, triages findings, and verifies on its own. T1-architect and T1 agents stay on role pins |
+| `plan-dev` | **T1 pin** | **T1 pin** | **T1 pin** | Direction, spec, boundaries, and ACs are irreversible |
+| **S: `dev-mode`, and every `dev-loop` run** | **Opus / high** | **`gpt-6.2-sol` / high** | **`gemini-4-neon` / high** | The session writes the plan (`dev-mode` runs `plan-dev` in its own session), triages findings, and verifies. The hardest calls go to T1 agents on their role pins, so the session sits below T1 to keep a long run affordable |
 
 The session model decides no agent's tier: every persona, in every loop mode, runs on the pin in its own file.
 
