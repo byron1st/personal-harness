@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Setup Harness
 
-Change which model and effort a tier runs on. A tier change touches persona files only: skills and session models stay as they are. Tier S (the `/dev-mode` and `/dev-loop` session) lives in no file the script touches: to move it, edit its row in the root `AGENTS.md` session table and in both READMEs' model tables. The `/plan-dev` session follows the T1 pin, so moving T1 moves it too. The persona files are the single source of truth for both a persona's tier (its `Tier: T1 ...` or `Tier: T2 ...` line) and its pin. The one copy is the "Models at a glance" table in `README.md` and `README.ko.md`, which step 3 keeps in step.
+Change which model and effort a tier runs on. A tier change touches persona files only: skills and session models stay as they are. Tier S (the `/plan-dev`, `/dev-mode`, and `/dev-loop` session) lives in no file the script touches: to move it, edit its row in the root `AGENTS.md` session table and in both READMEs' model tables. The persona files are the single source of truth for both a persona's tier (its `Tier: T1 ...` or `Tier: T2 ...` line) and its pin. The one copy is the "Models at a glance" table in `README.md` and `README.ko.md`, which step 3 keeps in step.
 
 The script is `scripts/tier.sh` next to this file. It works on the harness checkout recorded in `$HOME/.agents/harness-source`; pass `--repo <path>` when that file is missing or points elsewhere.
 

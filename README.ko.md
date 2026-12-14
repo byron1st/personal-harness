@@ -235,20 +235,20 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 
 | Tier | 페르소나 | 의미 |
 | --- | --- | --- |
-| S 오케스트레이션 | `/dev-mode`, `/dev-loop` 세션 | 긴 실행 동안의 플랜, 트리아지, 검증. 세션을 시작할 때 고른다 |
-| T1 판단 | `architect`, `security-reliability-reviewer`, `/plan-dev` 세션 | 되돌리기 비싸고 기계로 검증할 수 없는 결정 |
+| S 오케스트레이션 | `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | 긴 실행 동안의 플랜, 트리아지, 검증. 세션을 시작할 때 고른다 |
+| T1 판단 | `architect`, `security-reliability-reviewer` | 되돌리기 비싸고 기계로 검증할 수 없는 결정 |
 | T2 실행 | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | 명세가 있고 결과를 기계로 확인할 수 있는 일 |
 
 한 호스트에서 같은 tier의 페르소나는 모두 같은 모델과 effort로 돈다. 핀의 기준은 페르소나 파일이고, 현재 값은 `/setup-harness`로 보거나 바꾼다.
 
 #### 모델 한눈에 보기
 
-2026-12-14 기준 스냅샷이다. S 행과 `/plan-dev` 세션은 세션을 시작할 때 고르는 값이라 강제되지 않는다. 페르소나 행은 페르소나 파일을 옮겨 적은 것이므로 `/setup-harness`로 tier를 옮기면 이 표도 고친다.
+2026-12-14 기준 스냅샷이다. S 행은 세션을 시작할 때 고르는 값이라 강제되지 않는다. 페르소나 행은 페르소나 파일을 옮겨 적은 것이므로 `/setup-harness`로 tier를 옮기면 이 표도 고친다.
 
 | 행 | Claude Code | Codex | Grok Build |
 | --- | --- | --- | --- |
-| S: `/dev-mode`, `/dev-loop` 세션 | `opus` / high | `gpt-6.2-sol` / high | `gemini-4-neon` / high |
-| T1: `architect`, `security-reliability-reviewer`, `/plan-dev` 세션 | `opus` / xhigh | `gpt-6.3-astra` / high | `gemini-4-carbon` / xhigh |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | `opus` / high | `gpt-6.2-sol` / high | `gemini-4-neon` / high |
+| T1: `architect`, `security-reliability-reviewer` | `opus` / xhigh | `gpt-6.3-astra` / high | `gemini-4-carbon` / xhigh |
 | T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / high | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / high |
 
  `architect`는 플랜을 다듬고 Design 후보를 내고 구현 중 갈림길을 정한다. `implementer`는 만들고 고치며 `tester`는 테스트만 쓴다. 리뷰어 셋은 각자 리뷰 축 하나를 맡는다. 보안과 신뢰성, 코드 품질, 그리고 plan의 spec과의 일치다.

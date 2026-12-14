@@ -235,20 +235,20 @@ These load when your words match, with no slash command.
 
 | Tier | Personas | Meaning |
 | --- | --- | --- |
-| S orchestration | `/dev-mode`, `/dev-loop` sessions | Planning, triage, and verification across a long run; picked when the session starts |
-| T1 judgment | `architect`, `security-reliability-reviewer`, `/plan-dev` session | Decisions that are expensive to reverse and cannot be checked by a machine |
+| S orchestration | `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | Planning, triage, and verification across a long run; picked when the session starts |
+| T1 judgment | `architect`, `security-reliability-reviewer` | Decisions that are expensive to reverse and cannot be checked by a machine |
 | T2 execution | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | Specified work whose result a machine can check |
 
 Every persona in a tier runs the same model and effort on a host. The persona files are the source of truth for the pins; run `/setup-harness` to see the live values or change them.
 
 #### Models at a glance
 
-Snapshot as of 2026-12-14. The S row and the `/plan-dev` session are how you start a session (nothing enforces them); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier.
+Snapshot as of 2026-12-14. The S row is how you start the session (nothing enforces it); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier.
 
 | Row | Claude Code | Codex | Grok Build |
 | --- | --- | --- | --- |
-| S: `/dev-mode`, `/dev-loop` sessions | `opus` / high | `gpt-6.2-sol` / high | `gemini-4-neon` / high |
-| T1: `architect`, `security-reliability-reviewer`, `/plan-dev` session | `opus` / xhigh | `gpt-6.3-astra` / high | `gemini-4-carbon` / xhigh |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / high | `gpt-6.2-sol` / high | `gemini-4-neon` / high |
+| T1: `architect`, `security-reliability-reviewer` | `opus` / xhigh | `gpt-6.3-astra` / high | `gemini-4-carbon` / xhigh |
 | T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / high | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / high |
 
  `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the three reviewers each own one review axis: security and reliability, code quality, and conformance to the plan's spec.

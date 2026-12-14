@@ -147,8 +147,8 @@ The tier of a role is a property of the work, not of the model generation. Each 
 
 | Tier | Definition | Roles |
 | --- | --- | --- |
-| **S orchestration** | The session that plans, triages findings, and verifies; judgment across a long run, so a strong model, set below T1 in model or effort to keep a long run affordable | `/dev-mode` · `/dev-loop` sessions (chosen when the session starts, not pinned in a file) |
-| **T1 judgment** | Irreversible decisions that cannot be machine-verified | `architect` · `security-reliability-reviewer` · `plan-dev` session (started on the T1 pin) |
+| **S orchestration** | The session that plans, triages findings, and verifies; judgment across a long run, so a strong model, set below T1 in model or effort to keep a long run affordable | `/plan-dev` · `/dev-mode` · `/dev-loop` sessions (chosen when the session starts, not pinned in a file) |
+| **T1 judgment** | Irreversible decisions that cannot be machine-verified | `architect` · `security-reliability-reviewer` |
 | **T2 execution** | Specified work whose result is machine-checkable | `implementer` · `tester` · `code-quality-reviewer` · `spec-reviewer` |
 | **T3 mechanical** | Transformation and aggregation with no real judgement | *(unused — see below)* |
 
@@ -166,8 +166,7 @@ A skill's `model:` frontmatter applies **only to the current turn** and reverts 
 
 | Session | Claude | Codex | Grok Build | Why |
 | --- | --- | --- | --- | --- |
-| `plan-dev` | **T1 pin** | **T1 pin** | **T1 pin** | Direction, spec, boundaries, and ACs are irreversible |
-| **S: `dev-mode`, and every `dev-loop` run** | **Opus / high** | **`gpt-6.2-sol` / high** | **`gemini-4-neon` / high** | The session writes the plan (`dev-mode` runs `plan-dev` in its own session), triages findings, and verifies. The hardest calls go to T1 agents on their role pins, so the session sits below T1 to keep a long run affordable |
+| **S: `plan-dev`, `dev-mode`, and every `dev-loop` run** | **Opus / high** | **`gpt-6.2-sol` / high** | **`gemini-4-neon` / high** | The session writes the plan (`dev-mode` runs `plan-dev` in its own session), triages findings, and verifies. `architect` on the T1 pin reviews the plan and takes the hardest calls, so the session sits below T1 to keep a long run affordable |
 
 The session model decides no agent's tier: every persona, in every loop mode, runs on the pin in its own file.
 
