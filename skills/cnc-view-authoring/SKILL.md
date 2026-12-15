@@ -1,6 +1,6 @@
 ---
 name: cnc-view-authoring
-description: Write, edit, or review C&C (Component-and-Connector) diagrams in the C&C Diagram DSL (```cnc code blocks, .cnc files). Use when creating, fixing, or explaining a cnc block or .cnc file, or when asked for an architecture diagram of components, connectors, ports, and roles. Keeps the DSL grammar strict; elements outside C&C semantics are drawn as asked and only noted.
+description: Write, edit, or review C&C (Component-and-Connector) diagrams in the C&C Diagram DSL (```cnc code blocks, .cnc files). Use when the user names the elements, or when creating, fixing, or explaining a cnc block or .cnc file. Keeps the DSL grammar strict; elements outside C&C semantics are drawn as asked and only noted.
 ---
 
 # Authoring C&C diagrams (C&C Diagram DSL)
@@ -54,7 +54,7 @@ When the user has not said what to include, follow these defaults. They are judg
   - DBs and API gateways are components. Load balancers and sidecars usually become a connector prop or are left out.
   - Replicas are one instance with `prop replicas = N`.
   - A shared bus is one connector instance with several ports attached.
-- When deriving a view from a codebase, look for runtime evidence rather than the import graph: entry points, deployment manifests, server routers and subscription registrations (the responder side), clients, drivers, and producers (the initiator side).
+- To reconstruct a C&C view from repository source, read `$HOME/.agents/skills/cnc-view-reconstruction/SKILL.md` and follow it.
 - Do not over-split. Draw only as much as the view's purpose needs.
 
 ## 3. When the user wants elements outside C&C

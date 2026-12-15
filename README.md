@@ -209,6 +209,7 @@ These load when your words match, with no slash command.
 | "summarize this chat as a note" | `chat-summary` | One Obsidian note with frontmatter that reuses the vault's existing categories and tags. A chat with nothing worth keeping gets no note |
 | "find errors in the payments service in the last hour" | `loki-log-search` | A Loki search through `gcx` over the time range, with what it found |
 | "draw the order system as a C&C diagram" | `cnc-view-authoring` | A ```` ```cnc ```` block or `.cnc` file in the C&C Diagram DSL, grammar-checked, with a one-line note when an element falls outside C&C semantics |
+| "look at these repos and reconstruct the C&C view" | `cnc-view-reconstruction` | Rebuilds one connector-centered C&C view from repository source. Sightings are paired by the shared interaction identifier, and the view is drawn only after reading `cnc-view-authoring` |
 
 ## What is in the harness
 
@@ -221,7 +222,7 @@ These load when your words match, with no slash command.
 | Workflow and upkeep | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
 | Rules read by steps | `go-best-practices`, `typescript-best-practices`, `library-docs` |
 | User-only tools | `setup-harness`, `mutation-test` |
-| Projects and notes | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`, `cnc-view-authoring` |
+| Projects and notes | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`, `cnc-view-authoring`, `cnc-view-reconstruction` |
 | Principles | 22 `principle-*` skills |
 
 **Principles.** Six apply to every change: `simplicity-first`, `surgical-changes`, `prove-it-works`, `fix-root-causes`, `fresh-eyes-judge`, `never-block-on-the-human`. The rest apply when their situation comes up: `foundational-thinking`, `model-the-domain`, `type-system-discipline`, `boundary-discipline`, `redesign-from-first-principles`, `subtract-before-you-add`, `migrate-callers-then-delete-legacy-apis`, `minimize-reader-load`, `sequence-verifiable-units`, `separate-before-serializing-shared-state`, `test-behavior-not-implementation`, `attack-the-premise`, `explain-the-number`, `encode-lessons-in-structure`, `guard-the-context-window`, `exhaust-the-design-space`. `dev-mode` routes each situation to its principle.
