@@ -208,6 +208,7 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 | "SPEC.md로 레포 셋업해줘" | `setup-initial-repo` | 에이전트 지침 파일, `Makefile`이나 `package.json` 타깃, `.gitignore`, 레포 설정과 git identity, 원격(personal 레포는 `gh`로 private 레포 생성)을 만든다. 파일 덮어쓰기, 원격 생성, 첫 커밋 전에 확인한다 |
 | "이 대화 노트로 정리해줘" | `chat-summary` | 볼트의 기존 카테고리와 태그를 재사용하는 Obsidian 노트 하나를 만든다. 남길 게 없는 대화면 노트를 만들지 않는다 |
 | "지난 1시간 payments 서비스 에러 찾아줘" | `loki-log-search` | 그 시간 범위를 `gcx`로 Loki에서 검색하고 찾은 걸 정리한다 |
+| "주문 시스템을 C&C 다이어그램으로 그려줘" | `cnc-view-authoring` | C&C Diagram DSL로 ```` ```cnc ```` 블록이나 `.cnc` 파일을 쓰고 문법을 검사한다. C&C 의미에서 벗어나는 요소는 그대로 그리고 한 줄로 알린다 |
 
 ## 하네스 구성
 
@@ -220,7 +221,7 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 | 워크플로와 유지보수 | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
 | 단계가 읽는 규칙 | `go-best-practices`, `typescript-best-practices`, `library-docs` |
 | 사용자 전용 도구 | `setup-harness`, `mutation-test` |
-| 프로젝트와 노트 | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search` |
+| 프로젝트와 노트 | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`, `cnc-view-authoring` |
 | 원칙 | `principle-*` 스킬 22개 |
 
 **원칙.** 여섯 개는 모든 변경에 적용된다. `simplicity-first`, `surgical-changes`, `prove-it-works`, `fix-root-causes`, `fresh-eyes-judge`, `never-block-on-the-human`. 나머지는 해당 상황이 생길 때 적용된다. `foundational-thinking`, `model-the-domain`, `type-system-discipline`, `boundary-discipline`, `redesign-from-first-principles`, `subtract-before-you-add`, `migrate-callers-then-delete-legacy-apis`, `minimize-reader-load`, `sequence-verifiable-units`, `separate-before-serializing-shared-state`, `test-behavior-not-implementation`, `attack-the-premise`, `explain-the-number`, `encode-lessons-in-structure`, `guard-the-context-window`, `exhaust-the-design-space`. `dev-mode`가 상황별로 원칙을 연결한다.

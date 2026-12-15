@@ -5,6 +5,7 @@
 
 HARNESS_SKILLS=(
   chat-summary
+  cnc-view-authoring
   commit-code
   correct
   create-verification-skill
