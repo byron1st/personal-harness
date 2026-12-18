@@ -4,6 +4,8 @@
 
 **Claude Code**, **Codex**, **Grok Build**, **Cursor CLI**(레거시 `cursor-agent`)에서 쓰는 Agent Skills와 페르소나 서브에이전트 모음이다. 스킬은 모든 호스트가 함께 쓰고 페르소나는 호스트마다 변형이 하나씩 있다. 설치 스크립트 하나로 전부 제자리에 놓인다.
 
+개인 용도로는 Claude Code와 Cursor CLI를, 업무 용도로는 Codex와 Grok Build를 쓴다.
+
 ## 설치
 
 ### 사전 요구사항
@@ -32,7 +34,8 @@
 
 ```bash
 scripts/apply-to.sh claude            # 호스트 하나
-scripts/apply-to.sh claude codex grok # 여러 개를 순서대로
+scripts/apply-to.sh claude cursor     # 여러 개를 순서대로 (개인용 호스트)
+scripts/apply-to.sh codex grok        # 여러 개를 순서대로 (업무용 호스트)
 scripts/apply-to-all.sh               # 넷 다
 ```
 
@@ -120,7 +123,7 @@ sessions = false
 
 ### 스킬 단독 실행
 
-예시는 Claude Code의 `/이름` 형식이다. Codex와 Grok Build에서는 그 호스트가 스킬을 부르는 방식으로 이름을 부른다. 자동 로딩에서 숨긴 스킬은 이름을 불러야만 시작한다.
+예시는 Claude Code의 `/이름` 형식이다. Codex, Grok Build, Cursor CLI에서는 그 호스트가 스킬을 부르는 방식으로 이름을 부른다. 자동 로딩에서 숨긴 스킬은 이름을 불러야만 시작한다.
 
 #### 개발 단계
 
@@ -143,7 +146,7 @@ Feature 흐름의 각 단계는 페르소나 없이 현재 세션에서 따로�
 /setup-harness codex T2 gpt-6.2-sol high
 ```
 
-페르소나가 어떤 모델로 도는지 보거나 tier 하나를 통째로 새 모델로 옮길 때 쓴다. 인자 없이 부르면 호스트마다 표 하나(에이전트, tier, 모델, effort)를 보여준다. 호스트, tier, 모델, effort를 주면 그 tier의 모든 페르소나에서 두 필드를 고치고 그 호스트를 다시 설치한다. 빠진 값은 묻고 호스트 ID로 옮길 수 없는 모델 이름도 묻는다. ID가 틀리면 오류 없이 다른 모델로 대체될 수 있어서다. Codex는 `ultra`를 거부하고 Grok Build에는 `max`가 없다. 변경은 하네스 체크아웃에 커밋되지 않은 채 남으니 직접 커밋하거나 커밋해 달라고 한다.
+페르소나가 어떤 모델로 도는지 보거나 tier 하나를 통째로 새 모델로 옮길 때 쓴다. 인자 없이 부르면 호스트마다 표 하나(에이전트, tier, 모델, effort)를 보여준다. Cursor CLI는 다루지 않는다. 그 페르소나에는 핀이 없고 `inherit`로 돈다. 호스트, tier, 모델, effort를 주면 그 tier의 모든 페르소나에서 두 필드를 고치고 그 호스트를 다시 설치한다. 빠진 값은 묻고 호스트 ID로 옮길 수 없는 모델 이름도 묻는다. ID가 틀리면 오류 없이 다른 모델로 대체될 수 있어서다. Codex는 `ultra`를 거부하고 Grok Build에는 `max`가 없다. 변경은 하네스 체크아웃에 커밋되지 않은 채 남으니 직접 커밋하거나 커밋해 달라고 한다.
 
 #### `/create-verification-skill`
 

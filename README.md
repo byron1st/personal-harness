@@ -4,6 +4,8 @@
 
 Agent Skills and persona subagents for Claude Code, Codex, Grok Build, and the Cursor CLI (legacy `cursor-agent`). Skills are shared by every host; personas have one variant per host. One install script puts everything in place.
 
+I use Claude Code and the Cursor CLI for personal work, and Codex and Grok Build for work.
+
 ## Install
 
 ### Prerequisites
@@ -32,7 +34,8 @@ Connect these two MCP servers in every host you use (Claude Code, Codex, Grok Bu
 
 ```bash
 scripts/apply-to.sh claude            # one host
-scripts/apply-to.sh claude codex grok # several, in order
+scripts/apply-to.sh claude cursor     # several, in order (personal hosts)
+scripts/apply-to.sh codex grok        # several, in order (work hosts)
 scripts/apply-to-all.sh               # all four
 ```
 
@@ -120,7 +123,7 @@ When no playbook fits, small work proceeds under the principles and large work g
 
 ### Running skills on their own
 
-Examples use Claude Code's `/name` form. In Codex and Grok Build, call the skill by name the way that host does. Skills hidden from automatic loading only start when you name them.
+Examples use Claude Code's `/name` form. In Codex, Grok Build, and the Cursor CLI, call the skill by name the way that host does. Skills hidden from automatic loading only start when you name them.
 
 #### Development stages
 
@@ -143,7 +146,7 @@ Each stage of the Feature flow also runs alone, in the current session, with no 
 /setup-harness codex T2 gpt-6.2-sol high
 ```
 
-Run it when you want to see which model each persona runs on, or move a whole tier to a new model. Without arguments it shows one table per host (agent, tier, model, effort). With a host, tier, model, and effort it rewrites those two fields in every persona of that tier, then reinstalls that host. It asks for whatever you left out, and for a model name it cannot map to the host's ID, because a wrong ID can fall back to another model without an error. Codex refuses `ultra` and Grok Build has no `max`. The change stays uncommitted in the harness checkout; commit it yourself or ask for it.
+Run it when you want to see which model each persona runs on, or move a whole tier to a new model. Without arguments it shows one table per host (agent, tier, model, effort). The Cursor CLI is not covered: its personas carry no pin and run as `inherit`. With a host, tier, model, and effort it rewrites those two fields in every persona of that tier, then reinstalls that host. It asks for whatever you left out, and for a model name it cannot map to the host's ID, because a wrong ID can fall back to another model without an error. Codex refuses `ultra` and Grok Build has no `max`. The change stays uncommitted in the harness checkout; commit it yourself or ask for it.
 
 #### `/create-verification-skill`
 
