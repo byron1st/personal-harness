@@ -1,9 +1,10 @@
 # personal-harness
 
-A harness of Agent Skills, persona agents, and install scripts for personal use on three platforms: Claude Code, Codex, and Grok Build. Skills are shared by all three (`skills/<name>/` → `~/.agents/skills`). There are no global instructions: every rule lives in a skill that loads when its work comes up (automatically, by name from a step, or by the user). Agents have one variant per platform and move in this direction:
+A harness of Agent Skills, persona agents, and install scripts for personal use on four platforms: Claude Code, Codex, Grok Build, and the Cursor CLI (legacy `cursor-agent`). Skills are shared by all four (`skills/<name>/` → `~/.agents/skills`). There are no global instructions: every rule lives in a skill that loads when its work comes up (automatically, by name from a step, or by the user). Agents have one variant per platform and move in this direction:
 
 - Claude ↔ Codex (both ways)
 - Claude → Grok Build (one way; pure Grok paths only, never Grok's compat scanners)
+- Claude → Cursor CLI (one way; installed as a user-local plugin, the only global path the CLI reads)
 
 `agents/AGENTS.md` (Keeping the variants in step) says what changes between platform variants of an agent.
 
@@ -108,7 +109,7 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 
 ### Custom Agents
 
-Persona sub-agent definitions under `agents/<platform>/`. Formats differ by platform (Claude / Grok: `.md`, Codex: `.toml`). `dev-loop` starts them; standalone stage skills run in-place. Direct user invocation is not the norm.
+Persona sub-agent definitions under `agents/<platform>/`. Formats differ by platform (Claude / Grok / Cursor: `.md`, Codex: `.toml`). `dev-loop` starts them; standalone stage skills run in-place. Direct user invocation is not the norm.
 
 Every agent pins its own `model` and `effort` — see [Model Tier](#model-tier). `inherit` appears nowhere in this harness by design.
 
@@ -164,11 +165,11 @@ Why each role sits in its tier, each platform's pin format, and how variants sta
 
 A skill's `model:` frontmatter applies **only to the current turn** and reverts to the session model at the next prompt. `plan-dev` is a multi-turn interview and `dev-mode` runs planning and the loop in one session, so neither can be pinned that way. The invocation boundary is therefore the **session** boundary:
 
-| Session | Claude | Codex | Grok Build | Why |
-| --- | --- | --- | --- | --- |
-| **S: `plan-dev`, `dev-mode`, and every `dev-loop` run** | **Opus / high** | **`gpt-6.2-sol` / high** | **`gemini-4-neon` / high** | The session writes the plan (`dev-mode` runs `plan-dev` in its own session), triages findings, and verifies. `architect` on the T1 pin reviews the plan and takes the hardest calls, so the session sits below T1 to keep a long run affordable |
+| Session | Claude | Codex | Grok Build | Cursor CLI | Why |
+| --- | --- | --- | --- | --- | --- |
+| **S: `plan-dev`, `dev-mode`, and every `dev-loop` run** | **Opus / high** | **`gpt-6.2-sol` / high** | **`gemini-4-neon` / high** | **`grok-4.7-high`** | The session writes the plan (`dev-mode` runs `plan-dev` in its own session), triages findings, and verifies. `architect` on the T1 pin reviews the plan and takes the hardest calls, so the session sits below T1 to keep a long run affordable |
 
-The session model decides no agent's tier: every persona, in every loop mode, runs on the pin in its own file.
+The session model decides no agent's tier: every persona, in every loop mode, runs on the pin in its own file. The Cursor CLI is the exception, described below.
 
 **This part is a habit, not a file.** It takes effect when you start the session, and nothing in the repo enforces it.
 
@@ -179,6 +180,8 @@ The session model decides no agent's tier: every persona, in every loop mode, ru
 **Codex's `[agents] default_subagent_model` / `default_subagent_reasoning_effort` are fallbacks only** — they apply when neither the spawn call nor the role file sets a value, so they do not destroy role pins. Safer than Claude's env override.
 
 **Grok Build has no env-wide subagent model override like Claude's.** Agent frontmatter `model` + `effort` is the pin; `[subagents.models]` is optional and this harness does not use it as a second source of truth. Grok Build can fall back to a compatible model without an error when the plan does not include the pinned model, which matters most for a non-Grok pin such as a Claude model on T1. `SubagentStart` is non-blocking, so no hook can refuse a spawn on the wrong model.
+
+**The Cursor CLI runs every persona as `inherit`.** The CLI reads subagents only from the open project and from plugins, so the harness installs them as a user-local plugin, and Cursor sets every plugin subagent's `model` to `inherit`. On Cursor the T1/T2 tiers do not apply: every persona runs on the session model, `agents/cursor/*.md` carries no `model` field, and `/setup-harness` does not cover Cursor. This is a known gap in the no-`inherit` rule, accepted so the personas reach every project.
 
 ## Repository Settings
 

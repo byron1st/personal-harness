@@ -17,11 +17,12 @@ Agents:
   claude   Claude Code  (~/.claude)
   codex    Codex        (~/.codex)
   grok     Grok Build   (~/.grok)
+  cursor   Cursor CLI   (~/.cursor/plugins/local/personal-harness)
 
 Examples:
   scripts/apply-to.sh claude
   scripts/apply-to.sh claude grok
-  scripts/apply-to.sh claude codex grok
+  scripts/apply-to.sh claude codex grok cursor
 EOF
   exit 1
 }
@@ -35,7 +36,7 @@ declare -a agents=()
 for raw in "$@"; do
   agent=$(printf '%s' "${raw}" | tr '[:upper:]' '[:lower:]')
   case "${agent}" in
-    claude|codex|grok) ;;
+    claude|codex|grok|cursor) ;;
     personal)
       echo "Error: 'personal' was renamed to 'claude'. Use: scripts/apply-to.sh claude" >&2
       exit 1
