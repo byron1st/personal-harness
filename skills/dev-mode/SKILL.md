@@ -60,7 +60,7 @@ This section is `principle-never-block-on-the-human` applied to a run.
 
 **Just do it.** Edits, retries, fix rounds, triage, test additions, throwaway probes, branch creation, local commits on a non-default branch, and running a stage in-session when its persona cannot start all proceed without asking.
 
-**Always stop and report** at a Design constraint round and at the end of a Design playbook (those decisions are the user's), before a direction change (goal, approach, `## Spec`, `## Key decisions`, `## Non-goals` of the plan), data deletion, a force-push or a push to a shared branch, a deploy, or a write outside the run that the request did not ask for (Jira, chat, MR comments). Also stop at a genuine dead end, and say what was tried.
+**Always stop and report** at a Design constraint round and at the end of a Design playbook (those decisions are the user's), before a direction change (goal, approach, `## Spec`, `## Key decisions`, `## Non-goals` of the plan, or a design that the design check finds in `conflict` with a confirmed driver or decision), data deletion, a force-push or a push to a shared branch, a deploy, or a write outside the run that the request did not ask for (Jira, chat, MR comments). Also stop at a genuine dead end, and say what was tried.
 
 **Session overrides.** "멈추지 마", "끝까지 해", "don't stop" → treat a plateau as a reason to change approach, not to stop. The stop list above still holds.
 
@@ -89,6 +89,6 @@ Match the task and open its steps at `playbooks/<name>.md`.
 
 ## Writing the reply
 
-Lead with what changed for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the user a check you could run. When the run changed a user surface and the project has no verification skill (`.agents/skills/verify-*/`), say so in one line and name `create-verification-skill`. Write it, and every brief and commit body, under the `unslop` rules.
+Lead with what changed for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the user a check you could run. When the run changed a user surface and the project has no verification skill with a feature map (`.agents/skills/verify-*/features/`), say so in one line and name `create-verification-skill`. Write it, and every brief and commit body, under the `unslop` rules.
 
 End with **Decisions made for you**: every Accept with its basis, every `[ASSUMED]` plan decision, every mode upgrade, every spec ambiguity `spec-reviewer` raised with the reading it judged by, and every stage that ran in-session. That block is what replaces asking first, so never drop it. Write "none" when there were none.

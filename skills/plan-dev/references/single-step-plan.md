@@ -58,6 +58,7 @@ When research was created or consulted, list it right after the approval surface
 - **Verified by** names the AC rows that prove the statement by running, or `review` when only reading the code can judge it. The spec reviewer reads every row either way; this column only says which rows also have run evidence.
 - **Cover what the diff will be held to.** Behaviour the change adds with no row reads as unrequested, and a public interface the change alters with no `contract` row is flagged.
 - **Not a Non-goal.** A Non-goal is work this change does not do. An `invariant` is a property the change must keep while doing its work.
+- An `invariant` verdict from the project's design check becomes an `invariant` row whose Statement starts with the driver or decision ID it cites in brackets, such as `[QA-1]` or `[AD-2]`, so the reviewer can trace it to the system's architecture. It is verified by `review` unless an AC row proves it.
 - When a SPEC.md is the input, cite the `FR-N` a row comes from in its Statement. A row inferred rather than confirmed starts with `[ASSUMED]`.
 - The section is always present. A trivial plan has one or two rows; `dev-loop` refuses a plan without it.
 

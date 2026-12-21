@@ -9,6 +9,7 @@ HARNESS_SKILLS=(
   cnc-view-reconstruction
   commit-code
   correct
+  create-design-verification-skill
   create-verification-skill
   dev-loop
   figure-it-out
@@ -19,6 +20,7 @@ HARNESS_SKILLS=(
   learn-from-manual-edits
   library-docs
   loki-log-search
+  maintain-design-verification-skill
   maintain-verification-skill
   mutation-test
   plan-dev

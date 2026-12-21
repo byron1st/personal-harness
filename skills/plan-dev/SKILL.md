@@ -10,6 +10,13 @@ Refine an implementation plan entirely inside plan mode, then write it to its ru
 
 The main session runs the interview and writes the plan; the read-only `architect` persona judges it. **The draft review always runs**: for any non-trivial work, start `architect` on the finished draft for a fit-and-over-planning pass, fold in what it finds, and only then present the plan for approval (or, in autonomous mode, persist it). When the work is also ambiguous, cross-cutting, or architecture-sensitive, start `architect` once more before drafting, for an architecture view plus the high-impact questions to put to the user. A persona cannot talk to the user, so every question it raises comes back through this session. Open every `architect` brief with `Read <home>/.agents/skills/dev-mode/worker.md before anything else.`, with `<home>` the expanded home directory. Skip both for trivial work, and say so when presenting the plan.
 
+**Design check.** When the repository has a design verification skill (`.agents/skills/verify-design-*/`), the draft review brief asks `architect` for that skill's design check on the draft. Trivial work that skips the draft review still gets the check: start `architect` for it alone. Fold its verdicts in before presenting or persisting:
+
+- `invariant`: a `## Spec` row of kind `invariant` ([single-step-plan.md](references/single-step-plan.md) §5).
+- `conflict`: a direction change. Ask the user whether to change the design or to supersede the decision; autonomous mode stops here too.
+- `structure`: a question for the user, in the same batch as any other. When the user accepts the change, the plan gets a TODO that updates the skill's references in the same commit as the code. In autonomous mode with no answer, keep the design, leave the references alone, and record the candidate as an `[ASSUMED]` key decision so the final report lists it; `maintain-design-verification-skill` puts it to the user later.
+- `note`: nothing enters the plan.
+
 ## Plan-mode protocol
 
 Everything up to approval is **read-only**: reads, searches, questions, the `architect` persona. No writes to the working tree or the run directory.

@@ -164,6 +164,22 @@ Feature 흐름의 각 단계는 페르소나 없이 현재 세션에서 따로�
 
 UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature map의 모든 기능을 소스에서 읽고 모든 기능을 한 번씩 실제로 구동한 뒤, clean(브랜치도 커밋도 없음)이나 자기 브랜치의 커밋 하나로 끝난다. 구동하지 못한 기능과 찾은 제품 버그는 보고만 하고 몰래 고치지 않는다.
 
+#### `/create-design-verification-skill`
+
+```
+/create-design-verification-skill
+```
+
+시스템마다 한 번, 그 시스템의 아무 레포에서나 실행한다. 어떤 레포들이 시스템을 이루고 어느 레포가 설계를 소유하는지 묻고, 모든 레포에 걸쳐 런타임 C&C 뷰를 재구축하고(`cnc-view-reconstruction`의 두 번의 검토 포함), 거기서 컨텍스트 뷰를 뽑고, 코드가 보여주는 것으로 아키텍처 드라이버와 결정의 초안을 만든다. 그다음 추천 답을 붙인 라운드로 어떤 초안이 진짜인지, 얼마나 중요한지, 숫자는 얼마인지 묻는다. 확인한 것만 오라클이 되고 나머지는 미확인으로 남는다. 소유 레포에 `.agents/skills/verify-design-<system>/`을, 나머지 레포마다 포인터 스킬을 만들고, 지난 변경 하나로 검토를 한 번 증명한 뒤 `chore:` 접두사로 커밋한다. 그 뒤로는 `plan-dev`와 Design 플레이북이 모든 설계를 `architect`에게 이 스킬로 검토시킨다. 확인된 드라이버나 결정과 충돌하면 멈추고 묻고, 새로 생기거나 사라진 커넥터는 후보로 보여주고, 지켜야 할 속성은 plan의 invariant가 되어 `spec-reviewer`가 diff를 그 기준으로 본다.
+
+#### `/maintain-design-verification-skill`
+
+```
+/maintain-design-verification-skill
+```
+
+구조 변경이 한동안 쌓인 뒤나 가끔씩 실행한다. 코드의 라이브러리 경계를 다시 훑어 커넥터를 승인된 인벤토리와 비교하고, 확인된 항목의 증거가 아직 유효한지 보고, 차이마다 추천 답을 붙여 보여준다: 뷰에 넣을지, 고칠 침식인지. 미확인 항목도 다시 묻는다. 승인한 것만 레포마다 커밋 하나로 쓰고, 침식은 코드를 고치지 않고 `dev-mode` 플레이북으로 넘긴다.
+
 #### `/mutation-test`
 
 ```
@@ -229,7 +245,7 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 | --- | --- |
 | 라우터 | `dev-mode`(playbook은 `skills/dev-mode/playbooks/`, 에이전트 계약은 `worker.md`) |
 | 개발 단계 | `plan-dev`, `dev-loop`, `implement-dev`, `test-dev`, `fix-dev`, `review-code`, `commit-code` |
-| 워크플로와 유지보수 | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
+| 워크플로와 유지보수 | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `create-design-verification-skill`, `maintain-design-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
 | 단계가 읽는 규칙 | `go-best-practices`, `typescript-best-practices`, `library-docs` |
 | 사용자 전용 도구 | `setup-harness`, `mutation-test` |
 | 프로젝트와 노트 | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`, `cnc-view-authoring`, `cnc-view-reconstruction` |
@@ -275,7 +291,7 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 | --- | --- |
 | `detect-commands.sh` | `Makefile`이나 `package.json`의 lint, format, test, build, mutation, e2e 명령(JSON) |
 | `resolve-scope.sh` | git 범위의 diff range, 바뀐 파일, 언어(JSON) |
-| `repo-config.sh` | 위 레포 설정의 `get` / `set` |
+| `repo-config.sh` | 위 레포 설정의 `get` / `set`, 그리고 구성 레포가 시스템의 설계 오라클을 찾는 `set-design-owner` |
 
 ## 하네스 고치기
 
