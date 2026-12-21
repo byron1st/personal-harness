@@ -52,39 +52,20 @@ Two kinds of element are marked for the context view. **Inbound** marks a connec
 4. For each connector-bearing library, record its connector candidates. Resolve each identifier statically: the literal at the call site first, then constants, config files, environment defaults, and deployment manifests (compose, Kubernetes, Helm). A deployment manifest also tells which entry point runs as which process.
 5. Group candidates into connectors and derive components from their ends. Merge ends that share an identifying value. Give each component a logical name from the code or the manifests, such as the service or binary name, and keep the identifier as its evidence. Mark inbound connectors and external components.
 6. Ask the user what the code alone does not settle: an unresolved identifier that decides a pairing, whether two ends are one component, or whether an external element belongs in the view. Skip what the code already answers. Bundle the questions, and put a recommended answer on each one so that "yes" accepts the recommendation. If any question remains, do not draw. Wait for the answer.
-7. Before drawing, read `$HOME/.agents/skills/cnc-view-authoring/SKILL.md` and `$HOME/.agents/skills/cnc-view-authoring/references/dsl.md`. Follow the drawing rules in those files. Do not restate role direction, dashed lines, brokers, or a shared bus. Do not copy the DSL grammar or its diagnostic codes.
-8. Draw one view. The output is a short inventory (connectors, components, inbound, external), the coverage (repositories and languages swept, libraries dismissed, identifiers left unresolved), one cnc code block, and the assumptions that remain.
+7. Draw the view with the `cnc-view-authoring` skill: read `$HOME/.agents/skills/cnc-view-authoring/SKILL.md`, then its `references/dsl.md`, and follow them for everything about the diagram. This skill decides what is in the view; that skill decides how it is written. Do not restate its rules here or in the output, and do not copy the DSL grammar or its diagnostic codes.
+8. The output is a short inventory (connectors, components, inbound, external), the coverage (repositories and languages swept, libraries dismissed, identifiers left unresolved), the one cnc code block written under `cnc-view-authoring`, and the assumptions that remain.
 
 ## Files
 
-Write files only when the user asks, at the path the user gives. If the user gives no path, ask the user. A `.cnc` file holds the drawn view. The inventory file is JSON, so that later steps can read it without a model:
+Write files only when the user asks, at the path the user gives. If the user gives no path, ask the user. A `.cnc` file holds the view drawn under `cnc-view-authoring`.
 
-```json
-{
-  "purpose": "runtime interactions among these repositories",
-  "repos": ["github.com/acme/api", "github.com/acme/worker"],
-  "components": [
-    { "id": "api", "kind": "process", "repo": "github.com/acme/api",
-      "evidence": [{ "file": "cmd/api/main.go", "symbol": "main" }] },
-    { "id": "orders-db", "kind": "datastore", "repo": null,
-      "evidence": [{ "identifier": "orders", "resolution": "config", "source": "deploy/api.yaml" }] }
-  ],
-  "connectors": [
-    { "id": "sql-orders", "class": "sql", "identifier": "orders", "props": {},
-      "attachments": [
-        { "component": "api", "role": "initiator",
-          "evidence": [{ "repo": "github.com/acme/api", "file": "internal/store/db.go",
-                         "symbol": "Open", "library": "github.com/jackc/pgx/v5", "call": "pgxpool.New" }] },
-        { "component": "orders-db", "role": "responder", "evidence": [] }
-      ] }
-  ],
-  "inbound": [],
-  "external": ["orders-db"],
-  "dismissed": [{ "repo": "github.com/acme/api", "library": "log/slog", "reason": "logging" }],
-  "unresolved": [{ "repo": "github.com/acme/worker", "file": "internal/bus/sub.go", "symbol": "Run",
-                   "class": "messaging", "question": "Which topic does WORKER_TOPIC name?",
-                   "recommended": "orders.created, the only topic the api publishes" }]
-}
-```
+The inventory file is JSON, so that later steps can read it without a model. Its top-level keys are:
+
+- `purpose` and `repos`.
+- `components`: `id`, `kind`, `repo` (`null` outside the given repositories), and `evidence` (entry point `file` and `symbol`, or the `identifier` with its `resolution` and source).
+- `connectors`: `id`, `class`, `identifier`, `props`, and `attachments`, each with `component`, `role`, and the candidates that are its evidence (`repo`, `file`, `symbol`, `library`, `call`).
+- `inbound` (connector ids) and `external` (component ids).
+- `dismissed`: `repo`, `library`, and `reason`.
+- `unresolved`: `repo`, `file`, `symbol`, `class`, `question`, and `recommended`.
 
 Write identifiers in the normal form from the table above, so that two runs over the same code produce the same keys.
