@@ -219,7 +219,7 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 | "이 대화 노트로 정리해줘" | `chat-summary` | 볼트의 기존 카테고리와 태그를 재사용하는 Obsidian 노트 하나를 만든다. 남길 게 없는 대화면 노트를 만들지 않는다 |
 | "지난 1시간 payments 서비스 에러 찾아줘" | `loki-log-search` | 그 시간 범위를 `gcx`로 Loki에서 검색하고 찾은 걸 정리한다 |
 | "주문 시스템을 C&C 다이어그램으로 그려줘" | `cnc-view-authoring` | C&C Diagram DSL로 ```` ```cnc ```` 블록이나 `.cnc` 파일을 쓰고 문법을 검사한다. C&C 의미에서 벗어나는 요소는 그대로 그리고 한 줄로 알린다 |
-| "이 레포들 보고 C&C 뷰 재구축해 줘" | `cnc-view-reconstruction` | 저장소 소스에서 커넥터 중심의 C&C 뷰를 하나 재구축한다. sighting은 공유 상호작용 식별자로 짝짓고, `cnc-view-authoring`을 읽은 뒤에만 그린다 |
+| "이 레포들 보고 C&C 뷰 재구축해 줘" | `cnc-view-reconstruction` | 저장소 소스에서 커넥터 중심의 C&C 뷰를 하나 정적으로 재구축한다. 코드가 3rd party나 표준 라이브러리를 부르는 경계에서 커넥터 후보를 찾고, 컴포넌트는 커넥터의 양 끝에서 얻으며, `cnc-view-authoring`을 읽은 뒤에만 그린다. 요청하면 JSON 인벤토리를 쓴다 |
 
 ## 하네스 구성
 
