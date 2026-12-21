@@ -219,7 +219,7 @@ These load when your words match, with no slash command.
 | "summarize this chat as a note" | `chat-summary` | One Obsidian note with frontmatter that reuses the vault's existing categories and tags. A chat with nothing worth keeping gets no note |
 | "find errors in the payments service in the last hour" | `loki-log-search` | A Loki search through `gcx` over the time range, with what it found |
 | "draw the order system as a C&C diagram" | `cnc-view-authoring` | A ```` ```cnc ```` block or `.cnc` file in the C&C Diagram DSL, grammar-checked, with a one-line note when an element falls outside C&C semantics |
-| "look at these repos and reconstruct the C&C view" | `cnc-view-reconstruction` | Rebuilds one connector-centered C&C view from repository source. Sightings are paired by the shared interaction identifier, and the view is drawn only after reading `cnc-view-authoring` |
+| "look at these repos and reconstruct the C&C view" | `cnc-view-reconstruction` | Rebuilds one connector-centered C&C view from repository source, statically. Connector candidates come from where the code calls third-party or standard libraries, components are the connectors' ends, and the view is drawn only after reading `cnc-view-authoring`. Writes a JSON inventory on request |
 
 ## What is in the harness
 
