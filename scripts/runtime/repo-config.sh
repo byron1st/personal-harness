@@ -4,15 +4,21 @@
 #   repo-config.sh get [dir]
 #       Prints JSON. Never infers anything: a value that is not recorded is null.
 #       {"git":bool,"configured":bool,"missing":[...],"repo_type":..,"user_name":..,
-#        "user_email":..,"gitlab_username":..,"gitlab_reviewers":..}
+#        "user_email":..,"gitlab_username":..,"gitlab_reviewers":..,
+#        "design_owner_path":..}
 #
 #   repo-config.sh set --type work|personal --name NAME --email EMAIL \
 #                      [--gitlab-username USER] [--gitlab-reviewers a,b] [dir]
 #       Writes the values to the repository's local git config. A work repository
 #       needs --gitlab-username; --gitlab-reviewers may be empty.
 #
+#   repo-config.sh set-design-owner PATH [dir]
+#       Records the local checkout of the repository that owns this system's
+#       verify-design skill. Machine-specific, so it is never committed. Optional:
+#       it never counts toward "configured".
+#
 # Keys: harness.repoType, user.name, user.email, harness.gitlabUsername,
-#       harness.gitlabReviewers (all --local).
+#       harness.gitlabReviewers, harness.designOwnerPath (all --local).
 # Requires: git, jq
 set -euo pipefail
 
@@ -26,12 +32,13 @@ cmd_get() {
     jq -n '{git:false, configured:false, missing:["git repository"]}'
     return 0
   fi
-  local type name email gl_user gl_rev
+  local type name email gl_user gl_rev design_owner
   type=$(local_get "$dir" harness.repoType)
   name=$(local_get "$dir" user.name)
   email=$(local_get "$dir" user.email)
   gl_user=$(local_get "$dir" harness.gitlabUsername)
   gl_rev=$(local_get "$dir" harness.gitlabReviewers)
+  design_owner=$(local_get "$dir" harness.designOwnerPath)
 
   local missing=()
   [[ "$type" == "work" || "$type" == "personal" ]] || missing+=("harness.repoType")
@@ -49,12 +56,13 @@ cmd_get() {
 
   jq -n \
     --arg type "$type" --arg name "$name" --arg email "$email" \
-    --arg gl_user "$gl_user" --arg gl_rev "$gl_rev" \
+    --arg gl_user "$gl_user" --arg gl_rev "$gl_rev" --arg design_owner "$design_owner" \
     --argjson missing "$missing_json" '
     def nn: if . == "" then null else . end;
     {git:true, configured:($missing|length==0), missing:$missing,
      repo_type:($type|nn), user_name:($name|nn), user_email:($email|nn),
-     gitlab_username:($gl_user|nn), gitlab_reviewers:($gl_rev|nn)}'
+     gitlab_username:($gl_user|nn), gitlab_reviewers:($gl_rev|nn),
+     design_owner_path:($design_owner|nn)}'
 }
 
 cmd_set() {
@@ -92,8 +100,19 @@ cmd_set() {
   cmd_get "$dir"
 }
 
+cmd_set_design_owner() {
+  local path="${1:-}" dir="${2:-.}"
+  [[ -n "$path" ]] || die "set-design-owner needs PATH"
+  git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 || die "not a git repository: $dir"
+  git -C "$path" rev-parse --git-dir >/dev/null 2>&1 || die "owner path is not a git repository: $path"
+  compgen -G "$path/.agents/skills/verify-design-*/SKILL.md" >/dev/null || die "no .agents/skills/verify-design-*/SKILL.md under $path"
+  git -C "$dir" config --local harness.designOwnerPath "$(cd "$path" && pwd -P)"
+  cmd_get "$dir"
+}
+
 case "${1:-}" in
   get) shift; cmd_get "$@" ;;
   set) shift; cmd_set "$@" ;;
-  *) die "usage: repo-config.sh get [dir] | set --type work|personal --name N --email E [--gitlab-username U] [--gitlab-reviewers a,b] [dir]" ;;
+  set-design-owner) shift; cmd_set_design_owner "$@" ;;
+  *) die "usage: repo-config.sh get [dir] | set --type work|personal --name N --email E [--gitlab-username U] [--gitlab-reviewers a,b] [dir] | set-design-owner PATH [dir]" ;;
 esac

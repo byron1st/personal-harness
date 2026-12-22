@@ -164,6 +164,22 @@ Run it once per project, inside the project. It reads the repository to learn th
 
 Run it after a stretch of changes to UI, CLI, or API surfaces, or now and then. It reads every feature in the map from source, drives every feature live once, and ends either clean (no branch, no commit) or with one commit of proven corrections on its own branch. It reports features it could not reach and product bugs it found, and does not silently fix either.
 
+#### `/create-design-verification-skill`
+
+```
+/create-design-verification-skill
+```
+
+Run it once per system, from any of its repositories. It asks which repositories form the system and which one owns the design, reconstructs the runtime C&C view across all of them (with the two reviews of `cnc-view-reconstruction`), derives the context view from it, and drafts architecture drivers and decisions from what the code shows. Then it asks you, in rounds with a recommended answer each, which drafts are real, how important they are, and their numbers. Only what you confirm becomes the oracle; the rest stays marked unconfirmed. It writes `.agents/skills/verify-design-<system>/` in the owner repository and a pointer skill in each other repository, proves the check once on a past change, and commits with a `chore:` prefix. From then on `plan-dev` and the Design playbook have `architect` check every design against it: a conflict with a confirmed driver or decision stops for you, a new or removed connector is shown to you as a candidate, and the properties to keep become plan invariants that `spec-reviewer` holds the diff to.
+
+#### `/maintain-design-verification-skill`
+
+```
+/maintain-design-verification-skill
+```
+
+Run it after a stretch of structural changes, or now and then. It sweeps the code's library boundary again, compares the connectors with the accepted inventory, checks that the evidence behind every confirmed item still holds, and shows you each difference with a recommended answer: add it to the view, or erosion to fix. It also asks again about unconfirmed items. It writes only what you accept, in one commit per repository, and hands erosion to a `dev-mode` playbook instead of fixing code.
+
 #### `/mutation-test`
 
 ```
@@ -229,7 +245,7 @@ These load when your words match, with no slash command.
 | --- | --- |
 | Router | `dev-mode` (playbooks in `skills/dev-mode/playbooks/`, the agent contract in `worker.md`) |
 | Development stages | `plan-dev`, `dev-loop`, `implement-dev`, `test-dev`, `fix-dev`, `review-code`, `commit-code` |
-| Workflow and upkeep | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
+| Workflow and upkeep | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `create-design-verification-skill`, `maintain-design-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
 | Rules read by steps | `go-best-practices`, `typescript-best-practices`, `library-docs` |
 | User-only tools | `setup-harness`, `mutation-test` |
 | Projects and notes | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`, `cnc-view-authoring`, `cnc-view-reconstruction` |
@@ -275,7 +291,7 @@ Installed to `~/.agents/scripts/` and called by skills so cold agents do not re-
 | --- | --- |
 | `detect-commands.sh` | lint, format, test, build, mutation, and e2e commands from the `Makefile` or `package.json`, as JSON |
 | `resolve-scope.sh` | the diff range, changed files, and languages of a git scope, as JSON |
-| `repo-config.sh` | `get` / `set` for the repository settings above |
+| `repo-config.sh` | `get` / `set` for the repository settings above, and `set-design-owner` for where a member repository finds its system's design oracle |
 
 ## Changing the harness
 

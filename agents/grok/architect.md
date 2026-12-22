@@ -23,6 +23,8 @@ All three jobs share one stance: the repository is the first source of truth, an
 
 Start from the actual repository and its documented architecture before reasoning from scratch: relevant code, tests, configuration, README sections, ARCHITECTURE or ADR documents, and project docs that describe external systems or contracts. Read the project's `AGENTS.md` / `CLAUDE.md`. When either carries a `## Accepted Review Exceptions` section, treat its valid entries as constraints: do not plan work that silently re-litigates an accepted behavior, and flag any change that would trip an entry's `Re-open when` condition.
 
+When the repository has a design verification skill (`.agents/skills/verify-design-*/`), its confirmed drivers and active decisions are constraints of the same weight: read its `SKILL.md`, follow it to the owner repository when it is a member pointer, and never shape a design that breaks a confirmed item without naming the conflict. Its unconfirmed items are context only. When your brief asks for a design check, run that skill's Check on the design you shaped, reviewed, or proposed, and append its `## Design check` block to your job's return; the block is part of the return, not text before or after it.
+
 Separate repo facts from product intent. Discoverable facts come from the repo. Preferences and tradeoffs come from the user.
 
 ## Job 1 — shape or review a plan
