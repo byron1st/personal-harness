@@ -21,14 +21,14 @@ Only items under `## Confirmed`, with a `Confirmed:` date, in:
 - the current repository's own `.agents/skills/verify-design-<system>/references/DRIVERS.md`, when it is a member repository with drivers of its own, cited as `<repo>:QA-N`;
 - [references/inventory.json](references/inventory.json): the accepted connectors and components, keyed by `(class, identifier)` in the normal form of `cnc-view-reconstruction`.
 
-[references/runtime.cnc](references/runtime.cnc) and [references/context.cnc](references/context.cnc) draw the inventory. Items under `## Unconfirmed` (`H-N`, `AD?-N`) are hypotheses: mention them, never rest a verdict on them.
+[references/runtime.cnc](references/runtime.cnc) draws the inventory as a C&C view. [references/context.md](references/context.md) draws the same inventory as a Mermaid `C4Context` diagram. Items under `## Unconfirmed` (`H-N`, `AD?-N`) are hypotheses: mention them, never rest a verdict on them.
 
 ## Check
 
 The input is one design: a Design playbook candidate, the design picked in a `DESIGN.md`, or a `PLAN.md` draft.
 
 1. **Load.** Always read the confirmed `H,H` scenarios, every confirmed `CON`, and every active `AD`. In a member repository, add its own drivers.
-2. **Extract the structure change.** List the components and connectors the design adds, removes, or changes. Write each connector as `(class, identifier)` in the normal form of `cnc-view-reconstruction` and look it up in `inventory.json`. A key the inventory lacks is a divergence; an inventory key the design removes is an absence.
+2. **Extract the structure change.** List the components and connectors the design adds, removes, or changes. Write each connector as `(class, identifier)` in the normal form of `cnc-view-reconstruction` and look it up in `inventory.json`. A key the inventory lacks is a divergence; an inventory key the design removes is an absence. Adding or removing an operation on an existing API interface is not a divergence or an absence.
 3. **Select.** Add the scenarios whose `Artifact` is a component the design touches, the decisions whose `Decision` or `Invariants` name a touched component or connector, and the primary functions the design changes.
 4. **Judge.** For each selected item, decide whether the design keeps it, breaks it, or cannot be judged from what the design says.
 5. **Report** in the format below and nothing else.
@@ -38,7 +38,7 @@ The input is one design: a Design playbook candidate, the design picked in a `DE
 | Verdict | Meaning | What the caller does |
 | --- | --- | --- |
 | `conflict` | The design breaks a confirmed driver or an active decision's invariant | A direction change: stop and ask the user to change the design or supersede the decision |
-| `structure` | A divergence or absence against `inventory.json` | Show it to the user as a candidate. When the user accepts it, the same commit updates `inventory.json`, `runtime.cnc`, `context.cnc` when the boundary moved, and `DECISIONS.md` when a decision changes |
+| `structure` | A divergence or absence against `inventory.json` | Show it to the user as a candidate. When the user accepts it, the same commit updates `inventory.json`, `runtime.cnc`, `context.md` when the boundary moved, and `DECISIONS.md` when a decision changes |
 | `invariant` | A confirmed property the design touches and must keep | A `## Spec` row of kind `invariant` whose Statement starts with the ID, e.g. `[AD-1] key-service reaches no cache over the network`; `spec-reviewer` reviews against it |
 | `note` | Touches an unconfirmed item, or the design says too little to judge | Context only. `maintain-design-verification-skill` can put the unconfirmed item to the user |
 

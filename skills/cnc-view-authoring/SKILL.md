@@ -49,6 +49,7 @@ When the user has not said what to include, follow these defaults. They are judg
 - **One connector type per mechanism** (HTTPS, gRPC, SQL, Event Bus, Call). Avoid generic types such as `uses` or `link`. Mark asynchronous ones with `styles { dash: dashed }` so they stand out in the picture.
 - **Role direction follows "who starts the interaction"**, not the direction data flows. An app that only reads a DB is still the `initiator`. In pub/sub the publisher is the initiator. This direction sets ELK's left-to-right layout flow.
 - **Keep siblings at the same granularity.** Put finer elements inside a composite and connect them with `bind`.
+- **A port is an interface.** The operations of one API interface, whatever its form (HTTP, RPC, socket, or another), share one port and one connector. List those operations in that port's `desc`. Do not draw a port or a connector per path, method, message, or operation unless the user asks for that split.
 - **Common judgment calls**
   - Message broker: a connector by default (`EventBus`, prop `broker`). Make it a component only when the broker itself is the concern.
   - DBs and API gateways are components. Load balancers and sidecars usually become a connector prop or are left out.

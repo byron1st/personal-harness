@@ -26,7 +26,7 @@ The unit is the system, not the repository: drivers and views belong to the syst
   references/
     DRIVERS.md        # references/drivers.md
     DECISIONS.md      # references/decisions.md
-    context.cnc       # derived from inventory.json
+    context.md        # C4 Context derived from inventory.json
     runtime.cnc       # drawn under cnc-view-authoring
     inventory.json    # the accepted cnc-view-reconstruction inventory
     repos.md          # member repositories: remote, role, last reconstructed commit
@@ -43,16 +43,16 @@ Ask the user, once, for the system's name, the owner repository, and the member 
 
 ## 2. Reconstruct the runtime view
 
-Read `$HOME/.agents/skills/cnc-view-reconstruction/SKILL.md` and run it over all the repositories at once, including both user reviews. Its purpose is the runtime interactions of the whole system. Ask it for the files: `inventory.json` and `runtime.cnc` go under the owner skill's `references/`.
+Read `$HOME/.agents/skills/cnc-view-reconstruction/SKILL.md` and run it over all the repositories at once, including both user reviews. Its purpose is the runtime interactions of the whole system. Ask it for the files: `inventory.json` and `runtime.cnc` go under the owner skill's `references/`. Do not split an API interface, whatever its form, into one port, connector, or inbound connector per operation; keep the grouping reconstruction accepted. Keep those operations in the interface port's `desc`.
 
-Then derive `context.cnc` from the accepted inventory, without choosing its contents by hand, so the two views cannot disagree:
+Then derive `context.md` from the accepted inventory, without choosing its contents by hand, so the context view and the runtime view cannot disagree on the boundary. Write a Markdown file whose body is a title and one Mermaid `C4Context` fence. Draw a C4 system context diagram, not a C&C view: people and external software systems matter here, and ports, connectors, containers, and operation lists do not.
 
-- the system is one component with no inner elements, named for the system;
-- each `external` component is a component around it;
-- each `inbound` connector's initiator, which the code does not name, is one untyped component named for its role (for example "Public API clients"), drawn as the client application rather than a person;
-- the connectors are only those between the system and those elements, each keeping its class and identifier as props.
+- the system is one `System`, named for the system, with no inner elements. Do not draw components that have a `repo`, or connectors whose both ends sit inside the system;
+- each inbound connector gets one initiator. Use the role or identifier already in the inventory. Draw `System_Ext` when the evidence shows another software system, such as a webhook; otherwise draw `Person`;
+- each `external` component with `kind: datastore` is `SystemDb_Ext`. Every other `external` component is `System_Ext`. Draw `SystemQueue_Ext` only when the inventory has an external component that is a queue. A broker recorded only as a connector prop is not a queue system;
+- each relationship is one `Rel` from the initiator to the responder. The label names the interaction. Do not use a one-word label such as `Uses`. Do not set `techn`.
 
-Draw it under `$HOME/.agents/skills/cnc-view-authoring/SKILL.md`.
+Do not draw `context.md` under `cnc-view-authoring`.
 
 ## 3. Collect evidence
 
