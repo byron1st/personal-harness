@@ -30,21 +30,22 @@ Run notes go into a run directory as `plan-dev` describes, never into the workin
 
 1. **Re-sweep the boundary.** Read `$HOME/.agents/skills/cnc-view-reconstruction/SKILL.md` and run its procedure steps 2 to 5 over all the repositories: the sweep, the classification, the candidates, and the grouping into connectors. Skip its reviews and its drawing; this pass has its own review.
 
-2. **Compare.** Key every connector by `(class, identifier)` and compare the result with the committed `inventory.json`. A key the sweep found and the inventory lacks is a divergence; an inventory key the sweep did not find is an absence; a key in both whose attached components differ is a moved connector. Identifiers left `unresolved` are compared by `repo`, `file`, and `symbol` instead, and an unmatched one is reported as unresolved, never as a divergence.
+2. **Compare.** Key every connector by `(class, identifier)` and compare the result with the committed `inventory.json`. A key the sweep found and the inventory lacks is a divergence; an inventory key the sweep did not find is an absence; a key in both whose attached components differ is a moved connector. A change only in `operation` evidence is not a divergence or an absence, and operation lists are not a comparison key. If the inventory still uses operation-level keys and the sweep uses interface keys for the same interaction, report a regroup candidate, not a product structure change. Identifiers left `unresolved` are compared by `repo`, `file`, and `symbol` instead, and an unmatched one is reported as unresolved, never as a divergence.
 
 3. **Check the evidence.** For every confirmed item in `DRIVERS.md` and `DECISIONS.md` (the members' too), check that each cited `file:line` still holds what it cited, and that every measure clue (a timeout, a replica count, an alert threshold) still has the same value. A changed or missing citation is a stale candidate.
 
 4. **Sweep the history.** Since the commit `repos.md` records for each repository, list the commits that touched a file cited as connector evidence in the inventory, or whose body cites a driver or decision ID. Add any structural change the earlier steps missed as a candidate.
 
-5. **Review with the user.** Show every candidate, one line each, grouped as divergence, absence, moved, stale, and unresolved, each with a recommended answer so that "yes" accepts it:
+5. **Review with the user.** Show every candidate, one line each, grouped as divergence, absence, moved, regroup, stale, and unresolved, each with a recommended answer so that "yes" accepts it:
    - divergence: add it to the view, or erosion to fix in the code;
    - absence: an intended removal, or erosion;
    - moved: update the attachments;
+   - regroup: rewrite the inventory keys to the current identifier normal form;
    - stale: update the evidence, re-ask the item's measure or reason, or supersede the decision.
 
    Then put the unconfirmed items (`H-N`, `AD?-N`) to the user in the round format of `$HOME/.agents/skills/dev-mode/playbooks/design.md`, as `create-design-verification-skill` step 5 does. Wait for the answers, apply them, and show what changed until the user accepts.
 
-6. **Apply.** Write only what the user accepted, in the formats of `$HOME/.agents/skills/create-design-verification-skill/references/`. A superseded decision keeps its entry with `Status: superseded by AD-M`. A stale item the user has not answered gets a `Stale:` line and stays confirmed. Redraw `runtime.cnc` under `cnc-view-authoring` from the updated inventory, and re-derive `context.cnc` by the rule in `create-design-verification-skill` step 2. Update each repository's commit in `repos.md`.
+6. **Apply.** Write only what the user accepted, in the formats of `$HOME/.agents/skills/create-design-verification-skill/references/`. A superseded decision keeps its entry with `Status: superseded by AD-M`. A stale item the user has not answered gets a `Stale:` line and stays confirmed. Redraw `runtime.cnc` under `cnc-view-authoring` from the updated inventory, and re-derive `context.md` by the rule in `create-design-verification-skill` step 2. Point the owner `SKILL.md` at `context.md`. If the owner `references/` still holds a C&C context drawing from an earlier run, delete that file. Update each repository's commit in `repos.md`.
 
 7. **Land or stop.** For changed: re-read every changed file, then commit once per repository with `commit-code` (`chore:` prefix) on a branch of its own, commit-only. Open a PR or MR only when the request asked for one.
 
