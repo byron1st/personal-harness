@@ -169,7 +169,7 @@ A skill's `model:` frontmatter applies **only to the current turn** and reverts 
 
 | Session | Claude | Codex | Grok Build | Cursor CLI | Why |
 | --- | --- | --- | --- | --- | --- |
-| **S: `plan-dev`, `dev-mode`, and every `dev-loop` run** | **Opus / high** | **`gpt-6.2-sol` / high** | **`gemini-4-neon` / high** | **`grok-4.7-high`** | The session writes the plan (`dev-mode` runs `plan-dev` in its own session), triages findings, and verifies. `architect` on the T1 pin reviews the plan and takes the hardest calls, so the session sits below T1 to keep a long run affordable |
+| **S: `plan-dev`, `dev-mode`, and every `dev-loop` run** | **Opus / high** | **`gpt-6.3-astra` / medium** | **`gemini-4-neon` / high** | **`grok-4.7-high`** | The session writes the plan (`dev-mode` runs `plan-dev` in its own session), triages findings, and verifies. `architect` on the T1 pin reviews the plan and takes the hardest calls, so the session sits below T1 to keep a long run affordable |
 
 The session model decides no agent's tier: every persona, in every loop mode, runs on the pin in its own file. The Cursor CLI is the exception, described below.
 

@@ -271,13 +271,13 @@ Every persona in a tier runs the same model and effort on a host (on the Cursor 
 
 #### Models at a glance
 
-Snapshot as of 2026-12-18. The S row is how you start the session (nothing enforces it); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier.
+Snapshot as of 2026-12-23. The S row is how you start the session (nothing enforces it); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier.
 
 | Row | Claude Code | Codex | Grok Build | Cursor CLI |
 | --- | --- | --- | --- | --- |
-| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / high | `gpt-6.2-sol` / high | `gemini-4-neon` / high | `grok-4.7` / high |
-| T1: `architect`, `security-reliability-reviewer` | `opus` / xhigh | `gpt-6.3-astra` / high | `gemini-4-carbon` / xhigh | `inherit` (session model) |
-| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / high | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / high | `inherit` (session model) |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / high | `gpt-6.3-astra` / medium | `gemini-4-neon` / high | `grok-4.7` / high |
+| T1: `architect`, `security-reliability-reviewer` | `opus` / xhigh | `gpt-6.3-astra` / high | `gemini-4-carbon` / high | `inherit` (session model) |
+| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `opus` / medium | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / high | `inherit` (session model) |
 
  `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the three reviewers each own one review axis: security and reliability, code quality, and conformance to the plan's spec.
 
