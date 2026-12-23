@@ -2,9 +2,9 @@
 
 [English](README.md) | **한국어**
 
-**Claude Code**, **Codex**, **Grok Build**, **Cursor CLI**(레거시 `cursor-agent`)에서 쓰는 Agent Skills와 페르소나 서브에이전트 모음이다. 스킬은 모든 호스트가 함께 쓰고 페르소나는 호스트마다 변형이 하나씩 있다. 설치 스크립트 하나로 전부 제자리에 놓인다.
+**Claude Code**, **Codex**, **Grok Build**에서 쓰는 Agent Skills와 페르소나 서브에이전트 모음이다. 스킬은 모든 호스트가 함께 쓰고 페르소나는 호스트마다 변형이 하나씩 있다. 설치 스크립트 하나로 전부 제자리에 놓인다.
 
-개인 용도로는 Claude Code와 Cursor CLI를, 업무 용도로는 Codex와 Grok Build를 쓴다.
+업무에는 Codex만 쓴다. 개인 용도로는 Claude Code를 주력으로, Grok Build를 보조로 쓴다.
 
 ## 설치
 
@@ -21,7 +21,7 @@
 | `glab` | work 레포의 `commit-code` MR | `brew install glab` 후 `glab auth login` |
 | `gcx` | `loki-log-search` | `gcx` 설치 후 `gcx config current-context` |
 
-쓰는 호스트(Claude Code, Codex, Grok Build, Cursor CLI)마다 아래 MCP 서버 두 개를 연결한다.
+쓰는 호스트(Claude Code, Codex, Grok Build)마다 아래 MCP 서버 두 개를 연결한다.
 
 | MCP 서버 | 쓰는 곳 | 연결 |
 | --- | --- | --- |
@@ -33,10 +33,9 @@
 ### 설치 스크립트 실행
 
 ```bash
-scripts/apply-to.sh claude            # 호스트 하나
-scripts/apply-to.sh claude cursor     # 여러 개를 순서대로 (개인용 호스트)
-scripts/apply-to.sh codex grok        # 여러 개를 순서대로 (업무용 호스트)
-scripts/apply-to-all.sh               # 넷 다
+scripts/apply-to.sh codex             # 호스트 하나 (업무용)
+scripts/apply-to.sh claude grok       # 여러 개를 순서대로 (개인용 호스트)
+scripts/apply-to-all.sh               # 셋 다
 ```
 
 실행할 때마다 공유 스킬을 `~/.agents/skills`에, 런타임 스크립트를 `~/.agents/scripts`에 설치하고 이 체크아웃 경로를 `~/.agents/harness-source`에 기록한다. 전역 지침은 없다. 모든 규칙은 해당 작업이 생길 때 로드되는 스킬에 있으므로 `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.grok/rules/AGENTS.md`는 건드리지 않는다. 그다음 호스트별로 아래가 들어간다.
@@ -46,15 +45,8 @@ scripts/apply-to-all.sh               # 넷 다
 | Claude Code | `~/.claude/agents/` | `~/.claude/skills/`에 심볼릭 링크 |
 | Codex | `~/.codex/agents/*.toml` | `~/.agents/skills`에서 읽음 |
 | Grok Build | `~/.grok/agents/` | `~/.agents/skills`에서 읽음 |
-| Cursor CLI | `~/.cursor/plugins/local/personal-harness/agents/` | `~/.agents/skills`에서 읽음 |
 
-페르소나 디렉터리는 실행할 때마다 비우고 다시 채우므로, 설치된 사본이 아니라 이 레포의 원본을 고친다. Claude 설치 스크립트는 런타임 스크립트 세 개의 Bash 허용 규칙을 `permissions.allow`에 덧붙이고 나머지 설정은 건드리지 않는다. 하네스는 hook을 제공하지 않는다. 설치할 때마다 이전 버전이 설치한 hook을 지우고 사용자가 직접 둔 hook은 남긴다.
-
-### Cursor CLI: 페르소나는 로컬 플러그인으로 설치
-
-Cursor CLI는 열린 프로젝트(`.cursor/agents/`, `.claude/agents/`, `.grok/agents/`)와 플러그인에서만 서브에이전트를 읽는다. `~/.cursor/agents/`는 에디터와 self-hosted worker만 읽고 CLI는 읽지 않는다. 그래서 설치 스크립트는 페르소나를 사용자 로컬 플러그인 `~/.cursor/plugins/local/personal-harness/`에 넣고, `cursor-agent`를 다시 시작하면 모든 프로젝트에서 보인다.
-
-**Cursor에서는 모든 페르소나가 `inherit`로 돈다.** Cursor는 플러그인 서브에이전트의 `model`을 `inherit`로 바꾸므로 T1/T2 tier가 적용되지 않는다. T1이든 T2든 모든 페르소나가 자기를 시작한 세션의 모델로 돈다. 그래서 `agents/cursor/*.md`에는 `model` 필드가 없고 `/setup-harness`도 Cursor를 다루지 않는다. 모델은 세션을 시작할 때 고른다. `permissionMode: readonly`는 그대로 적용되어 읽기 전용 페르소나 넷은 파일을 고치거나 상태를 바꾸는 셸 명령을 실행하지 못한다.
+페르소나 디렉터리는 실행할 때마다 비우고 다시 채우므로, 설치된 사본이 아니라 이 레포의 원본을 고친다. Claude 설치 스크립트는 런타임 스크립트 세 개의 Bash 허용 규칙을 `permissions.allow`에 덧붙이고 나머지 설정은 건드리지 않는다. 하네스는 hook을 제공하지 않는다. 설치할 때마다 이전 버전이 설치한 hook을 지우고 사용자가 직접 둔 hook은 남긴다. 이전 버전이 설치한 Cursor CLI 플러그인도 지운다.
 
 ### Grok Build: compat 스캐너 끄기
 
@@ -123,7 +115,7 @@ sessions = false
 
 ### 스킬 단독 실행
 
-예시는 Claude Code의 `/이름` 형식이다. Codex, Grok Build, Cursor CLI에서는 그 호스트가 스킬을 부르는 방식으로 이름을 부른다. 자동 로딩에서 숨긴 스킬은 이름을 불러야만 시작한다.
+예시는 Claude Code의 `/이름` 형식이다. Codex와 Grok Build에서는 그 호스트가 스킬을 부르는 방식으로 이름을 부른다. 자동 로딩에서 숨긴 스킬은 이름을 불러야만 시작한다.
 
 #### 개발 단계
 
@@ -146,7 +138,7 @@ Feature 흐름의 각 단계는 페르소나 없이 현재 세션에서 따로�
 /setup-harness codex T2 gpt-6.2-sol high
 ```
 
-페르소나가 어떤 모델로 도는지 보거나 tier 하나를 통째로 새 모델로 옮길 때 쓴다. 인자 없이 부르면 호스트마다 표 하나(에이전트, tier, 모델, effort)를 보여준다. Cursor CLI는 다루지 않는다. 그 페르소나에는 핀이 없고 `inherit`로 돈다. 호스트, tier, 모델, effort를 주면 그 tier의 모든 페르소나에서 두 필드를 고치고 그 호스트를 다시 설치한다. 빠진 값은 묻고 호스트 ID로 옮길 수 없는 모델 이름도 묻는다. ID가 틀리면 오류 없이 다른 모델로 대체될 수 있어서다. Codex는 `ultra`를 거부하고 Grok Build에는 `max`가 없다. 변경은 하네스 체크아웃에 커밋되지 않은 채 남으니 직접 커밋하거나 커밋해 달라고 한다.
+페르소나가 어떤 모델로 도는지 보거나 tier 하나를 통째로 새 모델로 옮길 때 쓴다. 인자 없이 부르면 호스트마다 표 하나(에이전트, tier, 모델, effort)를 보여준다. 호스트, tier, 모델, effort를 주면 그 tier의 모든 페르소나에서 두 필드를 고치고 그 호스트를 다시 설치한다. 빠진 값은 묻고 호스트 ID로 옮길 수 없는 모델 이름도 묻는다. ID가 틀리면 오류 없이 다른 모델로 대체될 수 있어서다. Codex는 `ultra`를 거부하고 Grok Build에는 `max`가 없다. 변경은 하네스 체크아웃에 커밋되지 않은 채 남으니 직접 커밋하거나 커밋해 달라고 한다.
 
 #### `/create-verification-skill`
 
@@ -267,21 +259,21 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 | T1 판단 | `architect`, `security-reliability-reviewer` | 되돌리기 비싸고 기계로 검증할 수 없는 결정 |
 | T2 실행 | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | 명세가 있고 결과를 기계로 확인할 수 있는 일 |
 
-한 호스트에서 같은 tier의 페르소나는 모두 같은 모델과 effort로 돈다(Cursor CLI에서는 모든 페르소나가 `inherit`로 돈다). 핀의 기준은 페르소나 파일이고, 현재 값은 `/setup-harness`로 보거나 바꾼다.
+한 호스트에서 같은 tier의 페르소나는 모두 같은 모델과 effort로 돈다. 핀의 기준은 페르소나 파일이고, 현재 값은 `/setup-harness`로 보거나 바꾼다.
 
 #### 모델 한눈에 보기
 
 2026-12-23 기준 스냅샷이다. S 행은 세션을 시작할 때 고르는 값이라 강제되지 않는다. 페르소나 행은 페르소나 파일을 옮겨 적은 것이므로 `/setup-harness`로 tier를 옮기면 이 표도 고친다.
 
-| 행 | Claude Code | Codex | Grok Build | Cursor CLI |
-| --- | --- | --- | --- | --- |
-| S: `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | `opus` / high | `gpt-6.3-astra` / medium | `gemini-4-neon` / high | `grok-4.7` / high |
-| T1: `architect`, `security-reliability-reviewer` | `opus` / xhigh | `gpt-6.3-astra` / high | `gemini-4-carbon` / high | `inherit` (세션 모델) |
-| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `opus` / medium | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / high | `inherit` (세션 모델) |
+| 행 | Claude Code | Codex | Grok Build |
+| --- | --- | --- | --- |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | `opus` / high | `gpt-6.3-astra` / medium | `grok-4.7[fast=false]` / high |
+| T1: `architect`, `security-reliability-reviewer` | `opus` / xhigh | `gpt-6.3-astra` / high | `grok-4.7[fast=false]` / xhigh |
+| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `opus` / medium | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / medium |
 
  `architect`는 플랜을 다듬고 Design 후보를 내고 구현 중 갈림길을 정한다. `implementer`는 만들고 고치며 `tester`는 테스트만 쓴다. 리뷰어 셋은 각자 리뷰 축 하나를 맡는다. 보안과 신뢰성, 코드 품질, 그리고 plan의 spec과의 일치다.
 
-`CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다. Cursor CLI에서는 모든 페르소나가 `inherit`로, 세션 모델로 돈다(위 참고).
+`CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다.
 
 ### 런타임 스크립트
 
@@ -298,11 +290,11 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 ```
 personal-harness/
 ├── skills/        # 공유 스킬, 스킬마다 폴더 하나
-├── agents/        # 페르소나: claude/*.md · codex/*.toml · grok/*.md · cursor/*.md
+├── agents/        # 페르소나: claude/*.md · codex/*.toml · grok/*.md
 └── scripts/       # 설치 스크립트, setup-ctx7.sh, runtime/
 ```
 
 - **스킬.** 프론트매터에는 `name`, `description`만 두고 자동 로딩에서 숨길 스킬이면 `disable-model-invocation: true`와 Codex용 `agents/openai.yaml`(`policy.allow_implicit_invocation: false`)을 함께 둔다. 둘이 어긋나면 설치 스크립트가 멈춘다. 본문은 영어로 쓰고 호스트 도구 이름을 넣지 않는다. 새 스킬은 `scripts/install-shared.sh`의 `HARNESS_SKILLS`에 추가한다.
-- **페르소나.** Claude 변형을 먼저 고치고 같은 변경을 Codex, Grok Build, Cursor CLI 형식으로 옮긴다. 무엇이 다른지는 [agents/AGENTS.md](agents/AGENTS.md)에 있다. 모델 핀은 `/setup-harness`로 바꾼다.
+- **페르소나.** Claude 변형을 먼저 고치고 같은 변경을 Codex와 Grok Build 형식으로 옮긴다. 무엇이 다른지는 [agents/AGENTS.md](agents/AGENTS.md)에 있다. 모델 핀은 `/setup-harness`로 바꾼다.
 - **Context7 CLI 참조.** `scripts/setup-ctx7.sh`가 `npx`로 최신 `ctx7`을 받아 `skills/library-docs/references/ctx7-cli.md`를 다시 만든다. 실행 후 다시 설치한다.
 - **무엇을 고쳤든** 쓰는 호스트에 대해 `scripts/apply-to.sh`를 다시 돌린다.

@@ -2,7 +2,7 @@
 name: code-quality-reviewer
 description: Reads a proposed code change as the engineer who has to live with this codebase six months from now. Flags code quality findings: project rules and coding standards, readability, structure and module boundaries, abstractions that do not pay rent, boundary and type discipline, testability, performance shapes, environment assumptions, user-facing surface quality, and dead code introduced by the change. Calibrates rigor to the surrounding code. Defers security and failure modes to the security and reliability reviewer and plan conformance to the spec reviewer. Read-only, no edits, no commits.
 model: grok-4.7[fast=false]
-effort: high
+effort: medium
 permission_mode: plan
 agents_md: true
 ---

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared skill/script install helpers sourced by apply-to.sh and apply-to-{claude,codex,grok,cursor}.sh.
+# Shared skill/script install helpers sourced by apply-to.sh and apply-to-{claude,codex,grok}.sh.
 # Harness-owned skill names only — never wipe ~/.agents/skills or a platform skills dir.
 # install_shared_skills is called only from apply-to.sh (once per invocation).
 
@@ -121,6 +121,12 @@ install_shared_skills() {
   done
   # reflect edits the harness source, never an installed copy; this is how it finds the checkout.
   (cd "${repo_skills}/.." && pwd) > "${HOME}/.agents/harness-source"
+}
+
+# The harness no longer ships a Cursor variant. Earlier installs put the personas in this
+# harness-owned plugin folder; delete it so the old copies stop loading.
+remove_retired_cursor_plugin() {
+  rm -rf "${HOME}/.cursor/plugins/local/personal-harness"
 }
 
 install_shared_scripts() {

@@ -2,9 +2,9 @@
 
 **English** | [한국어](README.ko.md)
 
-Agent Skills and persona subagents for Claude Code, Codex, Grok Build, and the Cursor CLI (legacy `cursor-agent`). Skills are shared by every host; personas have one variant per host. One install script puts everything in place.
+Agent Skills and persona subagents for Claude Code, Codex, and Grok Build. Skills are shared by every host; personas have one variant per host. One install script puts everything in place.
 
-I use Claude Code and the Cursor CLI for personal work, and Codex and Grok Build for work.
+I use Codex alone for work. For personal projects Claude Code is my main host and Grok Build the secondary one.
 
 ## Install
 
@@ -21,7 +21,7 @@ I use Claude Code and the Cursor CLI for personal work, and Codex and Grok Build
 | `glab` | `commit-code` MRs in work repositories | `brew install glab`, then `glab auth login` |
 | `gcx` | `loki-log-search` | install `gcx`, then `gcx config current-context` |
 
-Connect these two MCP servers in every host you use (Claude Code, Codex, Grok Build, Cursor CLI):
+Connect these two MCP servers in every host you use (Claude Code, Codex, Grok Build):
 
 | MCP server | Needed by | Connect |
 | --- | --- | --- |
@@ -33,10 +33,9 @@ Connect these two MCP servers in every host you use (Claude Code, Codex, Grok Bu
 ### Run the installer
 
 ```bash
-scripts/apply-to.sh claude            # one host
-scripts/apply-to.sh claude cursor     # several, in order (personal hosts)
-scripts/apply-to.sh codex grok        # several, in order (work hosts)
-scripts/apply-to-all.sh               # all four
+scripts/apply-to.sh codex             # one host (work)
+scripts/apply-to.sh claude grok       # several, in order (personal hosts)
+scripts/apply-to-all.sh               # all three
 ```
 
 Every run installs the shared skills to `~/.agents/skills`, the runtime scripts to `~/.agents/scripts`, and records this checkout's path in `~/.agents/harness-source`. There are no global instructions: every rule lives in a skill that loads when its work comes up, so `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.grok/rules/AGENTS.md` are left alone. Then each host gets its own part:
@@ -46,15 +45,8 @@ Every run installs the shared skills to `~/.agents/skills`, the runtime scripts 
 | Claude Code | `~/.claude/agents/` | symlinks in `~/.claude/skills/` |
 | Codex | `~/.codex/agents/*.toml` | read from `~/.agents/skills` |
 | Grok Build | `~/.grok/agents/` | read from `~/.agents/skills` |
-| Cursor CLI | `~/.cursor/plugins/local/personal-harness/agents/` | read from `~/.agents/skills` |
 
-The persona directories are emptied and refilled on every run, so edit the sources in this repository, not the installed copies. The Claude installer also adds Bash allow rules for the three runtime scripts to `permissions.allow` without touching the rest of your settings. The harness ships no hooks; each run deletes the ones earlier versions installed and keeps your own.
-
-### Cursor CLI: personas ship as a local plugin
-
-The Cursor CLI reads subagents only from the open project (`.cursor/agents/`, `.claude/agents/`, `.grok/agents/`) and from plugins. `~/.cursor/agents/` reaches the editor and self-hosted workers, not the CLI. So the installer writes the personas into a user-local plugin, `~/.cursor/plugins/local/personal-harness/`, which every project picks up after `cursor-agent` restarts.
-
-**On Cursor every persona runs as `inherit`.** Cursor replaces a plugin subagent's `model` with `inherit`, so the T1/T2 tiers do not apply there: every persona, T1 or T2, runs on the model of the session that starts it. `agents/cursor/*.md` therefore carries no `model` field, and `/setup-harness` does not cover Cursor. Pick the model when you start the session. `permissionMode: readonly` still holds: the four read-only personas cannot edit files or run state-changing shell commands.
+The persona directories are emptied and refilled on every run, so edit the sources in this repository, not the installed copies. The Claude installer also adds Bash allow rules for the three runtime scripts to `permissions.allow` without touching the rest of your settings. The harness ships no hooks; each run deletes the ones earlier versions installed and keeps your own. It also deletes the Cursor CLI plugin earlier versions installed.
 
 ### Grok Build: turn off the compat scanners
 
@@ -123,7 +115,7 @@ When no playbook fits, small work proceeds under the principles and large work g
 
 ### Running skills on their own
 
-Examples use Claude Code's `/name` form. In Codex, Grok Build, and the Cursor CLI, call the skill by name the way that host does. Skills hidden from automatic loading only start when you name them.
+Examples use Claude Code's `/name` form. In Codex and Grok Build, call the skill by name the way that host does. Skills hidden from automatic loading only start when you name them.
 
 #### Development stages
 
@@ -146,7 +138,7 @@ Each stage of the Feature flow also runs alone, in the current session, with no 
 /setup-harness codex T2 gpt-6.2-sol high
 ```
 
-Run it when you want to see which model each persona runs on, or move a whole tier to a new model. Without arguments it shows one table per host (agent, tier, model, effort). The Cursor CLI is not covered: its personas carry no pin and run as `inherit`. With a host, tier, model, and effort it rewrites those two fields in every persona of that tier, then reinstalls that host. It asks for whatever you left out, and for a model name it cannot map to the host's ID, because a wrong ID can fall back to another model without an error. Codex refuses `ultra` and Grok Build has no `max`. The change stays uncommitted in the harness checkout; commit it yourself or ask for it.
+Run it when you want to see which model each persona runs on, or move a whole tier to a new model. Without arguments it shows one table per host (agent, tier, model, effort). With a host, tier, model, and effort it rewrites those two fields in every persona of that tier, then reinstalls that host. It asks for whatever you left out, and for a model name it cannot map to the host's ID, because a wrong ID can fall back to another model without an error. Codex refuses `ultra` and Grok Build has no `max`. The change stays uncommitted in the harness checkout; commit it yourself or ask for it.
 
 #### `/create-verification-skill`
 
@@ -267,21 +259,21 @@ These load when your words match, with no slash command.
 | T1 judgment | `architect`, `security-reliability-reviewer` | Decisions that are expensive to reverse and cannot be checked by a machine |
 | T2 execution | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | Specified work whose result a machine can check |
 
-Every persona in a tier runs the same model and effort on a host (on the Cursor CLI, every persona runs as `inherit`). The persona files are the source of truth for the pins; run `/setup-harness` to see the live values or change them.
+Every persona in a tier runs the same model and effort on a host. The persona files are the source of truth for the pins; run `/setup-harness` to see the live values or change them.
 
 #### Models at a glance
 
 Snapshot as of 2026-12-23. The S row is how you start the session (nothing enforces it); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier.
 
-| Row | Claude Code | Codex | Grok Build | Cursor CLI |
-| --- | --- | --- | --- | --- |
-| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / high | `gpt-6.3-astra` / medium | `gemini-4-neon` / high | `grok-4.7` / high |
-| T1: `architect`, `security-reliability-reviewer` | `opus` / xhigh | `gpt-6.3-astra` / high | `gemini-4-carbon` / high | `inherit` (session model) |
-| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `opus` / medium | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / high | `inherit` (session model) |
+| Row | Claude Code | Codex | Grok Build |
+| --- | --- | --- | --- |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / high | `gpt-6.3-astra` / medium | `grok-4.7[fast=false]` / high |
+| T1: `architect`, `security-reliability-reviewer` | `opus` / xhigh | `gpt-6.3-astra` / high | `grok-4.7[fast=false]` / xhigh |
+| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `opus` / medium | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / medium |
 
  `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the three reviewers each own one review axis: security and reliability, code quality, and conformance to the plan's spec.
 
-Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error. On the Cursor CLI, every persona runs as `inherit`, on the session model (see above).
+Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error.
 
 ### Runtime scripts
 
@@ -298,11 +290,11 @@ Installed to `~/.agents/scripts/` and called by skills so cold agents do not re-
 ```
 personal-harness/
 ├── skills/        # shared skills, one folder each
-├── agents/        # personas: claude/*.md · codex/*.toml · grok/*.md · cursor/*.md
+├── agents/        # personas: claude/*.md · codex/*.toml · grok/*.md
 └── scripts/       # installers, setup-ctx7.sh, and runtime/
 ```
 
 - **Skills.** Frontmatter holds `name`, `description`, and, for a skill hidden from automatic loading, `disable-model-invocation: true` plus an `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. The installer stops when those two disagree. Bodies are in English and name no host tool. New skills go into `HARNESS_SKILLS` in `scripts/install-shared.sh`.
-- **Personas.** Change the Claude variant first, then carry the change to Codex, Grok Build, and the Cursor CLI in their formats; [agents/AGENTS.md](agents/AGENTS.md) lists what differs. Change model pins with `/setup-harness`.
+- **Personas.** Change the Claude variant first, then carry the change to Codex and Grok Build in their formats; [agents/AGENTS.md](agents/AGENTS.md) lists what differs. Change model pins with `/setup-harness`.
 - **Context7 CLI reference.** `scripts/setup-ctx7.sh` regenerates `skills/library-docs/references/ctx7-cli.md` from the latest `ctx7` through `npx`; reinstall afterwards.
 - **After any change**, run `scripts/apply-to.sh` for the hosts you use.

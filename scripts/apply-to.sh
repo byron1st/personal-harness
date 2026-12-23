@@ -17,12 +17,11 @@ Agents:
   claude   Claude Code  (~/.claude)
   codex    Codex        (~/.codex)
   grok     Grok Build   (~/.grok)
-  cursor   Cursor CLI   (~/.cursor/plugins/local/personal-harness)
 
 Examples:
   scripts/apply-to.sh claude
   scripts/apply-to.sh claude grok
-  scripts/apply-to.sh claude codex grok cursor
+  scripts/apply-to.sh claude codex grok
 EOF
   exit 1
 }
@@ -36,7 +35,7 @@ declare -a agents=()
 for raw in "$@"; do
   agent=$(printf '%s' "${raw}" | tr '[:upper:]' '[:lower:]')
   case "${agent}" in
-    claude|codex|grok|cursor) ;;
+    claude|codex|grok) ;;
     personal)
       echo "Error: 'personal' was renamed to 'claude'. Use: scripts/apply-to.sh claude" >&2
       exit 1
@@ -64,6 +63,7 @@ done
 
 echo "Installing shared skills to ~/.agents/skills..."
 install_shared_skills "${SKILLS_SOURCE_DIR}"
+remove_retired_cursor_plugin
 skills_count=$(count_shared_skills)
 echo "Shared skills: ${skills_count} directories in ${HOME}/.agents/skills"
 echo ""
