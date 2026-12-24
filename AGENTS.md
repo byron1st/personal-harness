@@ -129,6 +129,10 @@ The three reviewers share an identical `## Reporting contract` section in their 
 
 The harness ships no hooks. Every skill that needs the repository settings runs `repo-config.sh get` itself, and formatting runs in the verification step of the skill that changed the code. The installers delete hooks that earlier versions installed (`RETIRED_HOOKS` in `scripts/install-shared.sh`) and keep any other hook in the same config file.
 
+### OpenCode Tier Plugin
+
+`opencode/plugins/harness-tiers/` is an OpenCode V2 plugin, not installed by any `apply-to-*.sh` yet. When a session starts a persona, it sets the persona's model and effort from `tiers.json`: the persona's tier, on the same provider as the session. A provider, model, or effort OpenCode does not have fails the call instead of falling back. After changing the plugin or `tiers.json`, run `node scripts/verify-opencode-tiers.mjs`, which checks every row in a real OpenCode against a mock provider.
+
 ### Runtime Scripts
 
 `scripts/runtime/*.sh` is installed to `~/.agents/scripts/` by every `apply-to-*.sh` (the repo's top-level `scripts/` holds the installers and `setup-ctx7.sh` and is never copied). The source is platform-neutral — it reads `Makefile`, `package.json`, and git, nothing else. Skills call these instead of re-deriving the same facts with an LLM on every cold executor:
