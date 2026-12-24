@@ -12,7 +12,7 @@ The plan is `PLAN.md` inside its run directory, `{git-dir}/dev-mode/{timestamp}_
 - `{Jira ticket number}` — from the current branch via `[A-Z]+-[0-9]+`. If absent, ask, unless the user confirms `NO-JIRA`. **Shortcut**: when `$HOME/.agents/scripts/repo-config.sh get` reports `repo_type: personal` and the branch has no Jira key, use `NO-JIRA` without asking. When the repository type is not recorded, do not guess it; ask for the Jira key or `NO-JIRA`.
 - `{title}` — short, hyphenated, no spaces. e.g. `refactor-service-layer-to-resolve-cycle-dependencies`.
 
-Example: `.git/dev-mode/20260622153045_BLC-692_refactor-service-layer/PLAN.md`
+Example: `{git-dir}/dev-mode/20260622153045_BLC-692_refactor-service-layer/PLAN.md`
 
 ## 2. Storage
 

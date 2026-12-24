@@ -16,7 +16,7 @@ An utterance both asking for and forbidding a PR/MR → ask. Pushing without a P
 
 ## Repository settings
 
-Run `$HOME/.agents/scripts/repo-config.sh` `get` first. It reads the repository's local git config: `repo_type` (`work` or `personal`), the commit identity (`user.name`, `user.email`), and for work the GitLab username and default reviewers. Never infer the repository type from the remote, the history, or anything else.
+Run `$HOME/.agents/scripts/repo-config.sh` `get` first. It reads the repository's local git config: `repo_type` (`work` or `personal`), the commit identity (`user.name`, `user.email`), and for work the GitLab username and default reviewers. Never infer the repository type from the remote, the history, or anything else. Never open `.git/config` to read these: in a linked worktree `.git` is a file, so that path does not exist. When the script cannot run, read each key with `git config --local --get <key>` (`harness.repoType`, `harness.gitlabUsername`, `harness.gitlabReviewers`, `user.name`, `user.email`).
 
 When `configured` is false, ask the user once, in one question, for everything in `missing`: the repository type, `user.name`, `user.email`, and for work also their GitLab username and default reviewers (may be none). Record the answers with `$HOME/.agents/scripts/repo-config.sh` `set --type … --name … --email … [--gitlab-username … --gitlab-reviewers …]`, then continue. Asking here is expected: these are facts about the user that no run can settle, and they are recorded so the question never comes back for this repository.
 
