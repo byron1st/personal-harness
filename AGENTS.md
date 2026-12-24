@@ -3,6 +3,7 @@
 A harness of Agent Skills, persona agents, and install scripts for one user on three platforms: Codex for work, and Claude Code (main) with Grok Build (secondary) for personal projects. Skills are shared by all three (`skills/<name>/` → `~/.agents/skills`). There are no global instructions: every rule lives in a skill that loads when its work comes up (automatically, by name from a step, or by the user). Agents have one variant per platform and move in this direction:
 
 - Claude ↔ Codex (both ways)
+- Claude → OpenCode V2 (one way; being introduced to replace the other three)
 - Claude → Grok Build (one way; pure Grok paths only, never Grok's compat scanners)
 
 `agents/AGENTS.md` (Keeping the variants in step) says what changes between platform variants of an agent.
@@ -110,9 +111,9 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 
 ### Custom Agents
 
-Persona sub-agent definitions under `agents/<platform>/`. Formats differ by platform (Claude / Grok: `.md`, Codex: `.toml`). `dev-loop` starts them; standalone stage skills run in-place. Direct user invocation is not the norm.
+Persona sub-agent definitions under `agents/<platform>/`. Formats differ by platform (Claude / Grok / OpenCode: `.md`, Codex: `.toml`). `dev-loop` starts them; standalone stage skills run in-place. Direct user invocation is not the norm.
 
-Every agent pins its own `model` and `effort` — see [Model Tier](#model-tier). `inherit` appears nowhere in this harness by design.
+Every agent pins its own `model` and `effort`, except on OpenCode, where the [tier plugin](#opencode-tier-plugin) does — see [Model Tier](#model-tier). `inherit` appears nowhere in this harness by design.
 
 | Agent | Persona · Scope | Dispatched by | Access |
 | --- | --- | --- | --- |
@@ -128,6 +129,10 @@ The three reviewers share an identical `## Reporting contract` section in their 
 ### Hooks
 
 The harness ships no hooks. Every skill that needs the repository settings runs `repo-config.sh get` itself, and formatting runs in the verification step of the skill that changed the code. The installers delete hooks that earlier versions installed (`RETIRED_HOOKS` in `scripts/install-shared.sh`) and keep any other hook in the same config file.
+
+### OpenCode Tier Plugin
+
+`opencode/plugins/harness-tiers/` is an OpenCode V2 plugin that `apply-to-opencode.sh` installs with the personas in `agents/opencode/`. When a session starts a persona, it sets the persona's model and effort from `tiers.json`: the persona's tier, on the same provider as the session. A provider, model, or effort OpenCode does not have fails the call instead of falling back. After changing the plugin or `tiers.json`, run `node scripts/verify-opencode-tiers.mjs`, which checks every row and every persona's tools in a real OpenCode against a mock provider.
 
 ### Runtime Scripts
 

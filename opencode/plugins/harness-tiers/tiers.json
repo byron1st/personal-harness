@@ -1,0 +1,24 @@
+{
+  "agents": {
+    "architect": "T1",
+    "security-reliability-reviewer": "T1",
+    "implementer": "T2",
+    "tester": "T2",
+    "code-quality-reviewer": "T2",
+    "spec-reviewer": "T2"
+  },
+  "providers": {
+    "claude-agent": {
+      "T1": "opus#xhigh",
+      "T2": "opus#medium"
+    },
+    "openai": {
+      "T1": "gpt-6.3-astra#high",
+      "T2": "gpt-6.2-sol#medium"
+    },
+    "xai": {
+      "T1": "grok-4.7#xhigh",
+      "T2": "grok-4.7#medium"
+    }
+  }
+}

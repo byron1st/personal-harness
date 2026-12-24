@@ -17,6 +17,7 @@ Agents:
   claude   Claude Code  (~/.claude)
   codex    Codex        (~/.codex)
   grok     Grok Build   (~/.grok)
+  opencode OpenCode V2  (~/.config/opencode)
 
 Examples:
   scripts/apply-to.sh claude
@@ -35,7 +36,7 @@ declare -a agents=()
 for raw in "$@"; do
   agent=$(printf '%s' "${raw}" | tr '[:upper:]' '[:lower:]')
   case "${agent}" in
-    claude|codex|grok) ;;
+    claude|codex|grok|opencode) ;;
     personal)
       echo "Error: 'personal' was renamed to 'claude'. Use: scripts/apply-to.sh claude" >&2
       exit 1
