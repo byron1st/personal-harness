@@ -72,7 +72,7 @@ This section is `principle-never-block-on-the-human` applied to a run.
 - **Ad-hoc helpers** (bulk reads, log or trace parsing, transcript reading) use the host's general or explore agent, with the same `worker.md` first line. They return reduced findings, not raw payloads (`principle-guard-the-context-window`). Helpers that run in parallel each return to you and never write a shared file (`principle-separate-before-serializing-shared-state`).
 - **Fresh agent per task.** Give a retry or a follow-up to a new agent with the original brief, every later directive, and the prior agent's report. Resume an agent only when the work needs state that lives in it.
 - **You own every agent's output.** Read the diff or the return yourself before you build on it.
-- On Grok Build, agents nest one level deep. Helpers you start never start agents.
+- On Grok Build and OpenCode, agents nest one level deep. Helpers you start never start agents.
 
 ## Playbooks
 

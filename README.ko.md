@@ -35,7 +35,8 @@
 ```bash
 scripts/apply-to.sh codex             # 호스트 하나 (업무용)
 scripts/apply-to.sh claude grok       # 여러 개를 순서대로 (개인용 호스트)
-scripts/apply-to-all.sh               # 셋 다
+scripts/apply-to-all.sh               # 넷 다
+scripts/apply-to.sh opencode          # OpenCode V2
 ```
 
 실행할 때마다 공유 스킬을 `~/.agents/skills`에, 런타임 스크립트를 `~/.agents/scripts`에 설치하고 이 체크아웃 경로를 `~/.agents/harness-source`에 기록한다. 전역 지침은 없다. 모든 규칙은 해당 작업이 생길 때 로드되는 스킬에 있으므로 `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.grok/rules/AGENTS.md`는 건드리지 않는다. 그다음 호스트별로 아래가 들어간다.
@@ -45,8 +46,9 @@ scripts/apply-to-all.sh               # 셋 다
 | Claude Code | `~/.claude/agents/` | `~/.claude/skills/`에 심볼릭 링크 |
 | Codex | `~/.codex/agents/*.toml` | `~/.agents/skills`에서 읽음 |
 | Grok Build | `~/.grok/agents/` | `~/.agents/skills`에서 읽음 |
+| OpenCode V2 | `~/.config/opencode/agents/` | `~/.agents/skills`에서 읽음 |
 
-페르소나 디렉터리는 실행할 때마다 비우고 다시 채우므로, 설치된 사본이 아니라 이 레포의 원본을 고친다. Claude 설치 스크립트는 런타임 스크립트 세 개의 Bash 허용 규칙을 `permissions.allow`에 덧붙이고 나머지 설정은 건드리지 않는다. 하네스는 hook을 제공하지 않는다. 설치할 때마다 이전 버전이 설치한 hook을 지우고 사용자가 직접 둔 hook은 남긴다. 이전 버전이 설치한 Cursor CLI 플러그인도 지운다.
+OpenCode를 뺀 호스트의 페르소나 디렉터리는 실행할 때마다 비우고 다시 채우므로, 설치된 사본이 아니라 이 레포의 원본을 고친다. Claude 설치 스크립트는 런타임 스크립트 세 개의 Bash 허용 규칙을 `permissions.allow`에 덧붙이고 나머지 설정은 건드리지 않는다. 하네스는 hook을 제공하지 않는다. 설치할 때마다 이전 버전이 설치한 hook을 지우고 사용자가 직접 둔 hook은 남긴다. 이전 버전이 설치한 Cursor CLI 플러그인도 지운다.
 
 ### Grok Build: compat 스캐너 끄기
 
@@ -69,6 +71,20 @@ mcps = false
 hooks = false
 sessions = false
 ```
+
+### OpenCode V2
+
+`scripts/apply-to.sh opencode`는 페르소나 여섯 개를 `~/.config/opencode/agents/`에, `harness-tiers` 플러그인을 `~/.config/opencode/plugins/`에 설치한다. 하네스 파일만 바꾸고 직접 둔 에이전트와 플러그인은 남긴다. 설치한 뒤 OpenCode를 다시 시작한다. V1은 지원하지 않는다.
+
+페르소나 파일에는 모델이 없다. 세션이 페르소나를 시작할 때 플러그인이 세션의 provider를 보고 모델을 고른다. 표는 `opencode/plugins/harness-tiers/tiers.json`에 있고 `/setup-harness`로 바꾼다.
+
+| 세션 provider | T1 | T2 |
+| --- | --- | --- |
+| `claude-agent` | `opus` / xhigh | `opus` / medium |
+| `openai` | `gpt-6.3-astra` / high | `gpt-6.2-sol` / medium |
+| `xai` | `grok-4.7` / xhigh | `grok-4.7` / medium |
+
+표에 없는 provider의 세션에서는 그 행을 넣기 전까지 페르소나를 시작할 수 없다.
 
 ### 레포 설정
 
@@ -290,7 +306,8 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 ```
 personal-harness/
 ├── skills/        # 공유 스킬, 스킬마다 폴더 하나
-├── agents/        # 페르소나: claude/*.md · codex/*.toml · grok/*.md
+├── agents/        # 페르소나: claude/*.md · codex/*.toml · grok/*.md · opencode/*.md
+├── opencode/      # 페르소나 모델을 고르는 OpenCode 플러그인
 └── scripts/       # 설치 스크립트, setup-ctx7.sh, runtime/
 ```
 

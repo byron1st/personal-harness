@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Runs the harness-tiers plugin inside a real OpenCode V2 against a local mock provider and checks
-// which model and effort each persona's child session requests. No account or network model is used.
+// which model, effort, and tools each persona's child session requests. The files come from
+// apply-to-opencode.sh, run on a throwaway home. No account or network model is used.
 //
 // Usage: node scripts/verify-opencode-tiers.mjs [path to the opencode binary]
-import { spawn } from "node:child_process"
+import { execFileSync, spawn } from "node:child_process"
 import fs from "node:fs"
 import http from "node:http"
 import os from "node:os"
@@ -14,8 +15,18 @@ const plugin = path.resolve(import.meta.dirname, "../opencode/plugins/harness-ti
 const tiers = JSON.parse(fs.readFileSync(path.join(plugin, "tiers.json"), "utf8"))
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "harness-tiers-"))
 
+// One real install, copied into each case's home.
+const installed = path.join(root, "installed")
+fs.mkdirSync(installed)
+execFileSync("bash", [path.join(import.meta.dirname, "apply-to.sh"), "opencode"], {
+  env: { PATH: process.env.PATH, HOME: installed },
+  stdio: ["ignore", "ignore", "inherit"],
+})
+
+const WRITERS = ["implementer", "tester"]
 const CHILD = "You are a subagent spawned"
 const children = new Map() // case name -> ["model#effort", ...]
+const childTools = new Map() // case name -> tool names
 
 // The mock answers the parent's first turn with one tool call and everything else with "ok".
 const server = http.createServer(async (req, res) => {
@@ -27,6 +38,7 @@ const server = http.createServer(async (req, res) => {
   const text = JSON.stringify(body.messages)
   const child = text.includes(CHILD) && !text.includes("RUN-PARENT")
   if (child && body.tools?.length) children.set(name, [...(children.get(name) ?? []), `${body.model}#${body.reasoning_effort}`])
+  if (child && body.tools?.length) childTools.set(name, body.tools.map((tool) => (tool.function ?? tool.custom ?? tool).name))
   const call = !child && body.tools?.length && !body.messages.some((message) => message.role === "tool")
   res.writeHead(200, { "content-type": "text/event-stream" })
   const send = (delta, finish_reason = null) =>
@@ -47,7 +59,7 @@ const start = (agent, extra = {}) => ({ agent, description: "d", prompt: "hi", .
 const cases = []
 for (const [provider, pins] of Object.entries(tiers.providers)) {
   for (const [agent, tier] of Object.entries(tiers.agents)) {
-    cases.push({ name: `${provider}-${agent}`, model: `${provider}/session#high`, args: start(agent), expect: pins[tier] })
+    cases.push({ name: `${provider}-${agent}`, model: `${provider}/session#high`, args: start(agent), expect: pins[tier], writes: WRITERS.includes(agent) })
   }
 }
 const [provider, pins] = Object.entries(tiers.providers)[0]
@@ -83,15 +95,11 @@ async function run(test) {
   const home = path.join(root, test.name)
   const config = path.join(home, ".config/opencode")
   const work = path.join(home, "work")
-  fs.mkdirSync(path.join(config, "agents"), { recursive: true })
+  fs.cpSync(installed, home, { recursive: true })
   fs.mkdirSync(path.join(work, ".git"), { recursive: true })
-  fs.cpSync(plugin, path.join(config, "plugins/harness-tiers"), { recursive: true })
   if (test.pin) {
     const changed = { ...tiers, providers: { ...tiers.providers, [provider]: { ...pins, T1: test.pin } } }
     fs.writeFileSync(path.join(config, "plugins/harness-tiers/tiers.json"), JSON.stringify(changed))
-  }
-  for (const agent of Object.keys(tiers.agents)) {
-    fs.writeFileSync(path.join(config, `agents/${agent}.md`), `---\ndescription: ${agent}\nmode: subagent\n---\n${agent}\n`)
   }
   fs.writeFileSync(path.join(config, "opencode.json"), JSON.stringify({ providers: mockProviders, ...test.config }))
 
@@ -104,9 +112,14 @@ async function run(test) {
   await new Promise((resolve, reject) => proc.on("error", reject).on("close", resolve))
 
   const got = children.get(test.name) ?? []
-  const ok = test.error ? got.length === 0 && output.includes(test.error) : got.length > 0 && got.every((pin) => pin === test.expect)
+  const tools = childTools.get(test.name) ?? []
+  const toolsOk =
+    test.writes === undefined ||
+    (tools.includes("shell") && !tools.includes("subagent") && !tools.includes("question") && ["edit", "write", "patch"].some((tool) => tools.includes(tool)) === test.writes)
+  const pinOk = test.error ? got.length === 0 && output.includes(test.error) : got.length > 0 && got.every((pin) => pin === test.expect)
+  const ok = pinOk && toolsOk
   console.log(`${ok ? "ok  " : "FAIL"} ${test.name}: ${got.join(", ") || "no child started"}`)
-  if (!ok) console.log(`     expected ${test.expect ?? `refusal: ${test.error}`}\n${output.slice(-1500)}`)
+  if (!ok) console.log(`     expected ${test.expect ?? `refusal: ${test.error}`}; tools: ${tools.join(", ")}\n${output.slice(-1500)}`)
   return ok
 }
 

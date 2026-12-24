@@ -35,7 +35,8 @@ Connect these two MCP servers in every host you use (Claude Code, Codex, Grok Bu
 ```bash
 scripts/apply-to.sh codex             # one host (work)
 scripts/apply-to.sh claude grok       # several, in order (personal hosts)
-scripts/apply-to-all.sh               # all three
+scripts/apply-to-all.sh               # all four
+scripts/apply-to.sh opencode          # OpenCode V2
 ```
 
 Every run installs the shared skills to `~/.agents/skills`, the runtime scripts to `~/.agents/scripts`, and records this checkout's path in `~/.agents/harness-source`. There are no global instructions: every rule lives in a skill that loads when its work comes up, so `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.grok/rules/AGENTS.md` are left alone. Then each host gets its own part:
@@ -45,8 +46,9 @@ Every run installs the shared skills to `~/.agents/skills`, the runtime scripts 
 | Claude Code | `~/.claude/agents/` | symlinks in `~/.claude/skills/` |
 | Codex | `~/.codex/agents/*.toml` | read from `~/.agents/skills` |
 | Grok Build | `~/.grok/agents/` | read from `~/.agents/skills` |
+| OpenCode V2 | `~/.config/opencode/agents/` | read from `~/.agents/skills` |
 
-The persona directories are emptied and refilled on every run, so edit the sources in this repository, not the installed copies. The Claude installer also adds Bash allow rules for the three runtime scripts to `permissions.allow` without touching the rest of your settings. The harness ships no hooks; each run deletes the ones earlier versions installed and keeps your own. It also deletes the Cursor CLI plugin earlier versions installed.
+Except on OpenCode, the persona directories are emptied and refilled on every run, so edit the sources in this repository, not the installed copies. The Claude installer also adds Bash allow rules for the three runtime scripts to `permissions.allow` without touching the rest of your settings. The harness ships no hooks; each run deletes the ones earlier versions installed and keeps your own. It also deletes the Cursor CLI plugin earlier versions installed.
 
 ### Grok Build: turn off the compat scanners
 
@@ -69,6 +71,20 @@ mcps = false
 hooks = false
 sessions = false
 ```
+
+### OpenCode V2
+
+`scripts/apply-to.sh opencode` installs the six personas to `~/.config/opencode/agents/` and the `harness-tiers` plugin to `~/.config/opencode/plugins/`. It replaces only harness files and keeps your own agents and plugins there. Restart OpenCode afterwards. V1 is not supported.
+
+The personas carry no model. The plugin picks one when a session starts a persona, from the provider the session runs on. The table is `opencode/plugins/harness-tiers/tiers.json`; change it with `/setup-harness`.
+
+| Session provider | T1 | T2 |
+| --- | --- | --- |
+| `claude-agent` | `opus` / xhigh | `opus` / medium |
+| `openai` | `gpt-6.3-astra` / high | `gpt-6.2-sol` / medium |
+| `xai` | `grok-4.7` / xhigh | `grok-4.7` / medium |
+
+A session on any other provider cannot start a persona until the table has a row for it.
 
 ### Repository settings
 
@@ -290,7 +306,8 @@ Installed to `~/.agents/scripts/` and called by skills so cold agents do not re-
 ```
 personal-harness/
 ├── skills/        # shared skills, one folder each
-├── agents/        # personas: claude/*.md · codex/*.toml · grok/*.md
+├── agents/        # personas: claude/*.md · codex/*.toml · grok/*.md · opencode/*.md
+├── opencode/      # OpenCode plugin that picks persona models
 └── scripts/       # installers, setup-ctx7.sh, and runtime/
 ```
 
