@@ -53,6 +53,8 @@ No mode runs mutation testing. `test-dev` covers unit and e2e gaps only; mutatio
 
 Each stage runs in a fresh persona so no stage grades its own work (`principle-fresh-eyes-judge`).
 
+**Start every persona without this conversation's history.** On Codex, always pass `fork_turns="none"`; leaving it out copies the whole conversation into the persona. The brief must stand alone, with the absolute paths, scope, and decisions the stage needs.
+
 | State | Persona started | Skill it follows |
 | --- | --- | --- |
 | IMPLEMENTING | `implementer` (one) | `implement-dev` |

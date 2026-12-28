@@ -10,6 +10,8 @@ Refine an implementation plan entirely inside plan mode, then write it to its ru
 
 The main session runs the interview and writes the plan; the read-only `architect` persona judges it. **The draft review always runs**: for any non-trivial work, start `architect` on the finished draft for a fit-and-over-planning pass, fold in what it finds, and only then present the plan for approval (or, in autonomous mode, persist it). When the work is also ambiguous, cross-cutting, or architecture-sensitive, start `architect` once more before drafting, for an architecture view plus the high-impact questions to put to the user. A persona cannot talk to the user, so every question it raises comes back through this session. Open every `architect` brief with `Read <home>/.agents/skills/dev-mode/worker.md before anything else.`, with `<home>` the expanded home directory. Skip both for trivial work, and say so when presenting the plan.
 
+**Start `architect` without this conversation's history.** On Codex, always pass `fork_turns="none"`; leaving it out copies the whole conversation into it. The brief must stand alone: the request, the user's answers, the constraints, absolute paths to the relevant files, and the full draft text when the plan is not on disk yet.
+
 **Design check.** When the repository has a design verification skill (`.agents/skills/verify-design-*/`), the draft review brief asks `architect` for that skill's design check on the draft. Trivial work that skips the draft review still gets the check: start `architect` for it alone. Fold its verdicts in before presenting or persisting:
 
 - `invariant`: a `## Spec` row of kind `invariant` ([single-step-plan.md](references/single-step-plan.md) §5).

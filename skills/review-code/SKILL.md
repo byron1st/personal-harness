@@ -63,6 +63,8 @@ If the diff is very large (roughly >2000 changed lines), review one file at a ti
 
 Start the named reviewers in parallel as blocking children (see "Reviewer set" above). If a named persona cannot start, keep the successful returns, run each failed axis in the current session against that persona's `## Reporting contract`, and list the axes that ran in-session at the top of the final output.
 
+**Start every reviewer without this conversation's history.** On Codex, always pass `fork_turns="none"`; leaving it out copies the whole conversation, the implementer's account included, into the reviewer. The brief below is all it gets.
+
 **Order the brief stable-first.** Prefix caching matches on a prefix, so anything that varies invalidates everything after it. Compose each persona brief in this order — never the reverse:
 
 1. **Invariant** — one line only: `Read <home>/.agents/skills/dev-mode/worker.md before anything else.`, with `<home>` the expanded home directory. The bug bar, priority definitions, confidence scale, per-finding block, specificity rules, and lane reminder are **not passed at all**: they live in each reviewer's own body (the persona file's `## Reporting contract` section), where they are part of a cached system prompt instead of being re-sent to every reviewer each round. Reference that section; do not restate it here or inline it into the brief. Do not point at `agents/<platform>/` paths.
