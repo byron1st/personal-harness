@@ -19,6 +19,8 @@ The main session runs the interview and writes the plan; the read-only `architec
 - `structure`: a question for the user, in the same batch as any other. When the user accepts the change, the plan gets a TODO that updates the skill's references in the same commit as the code. In autonomous mode with no answer, keep the design, leave the references alone, and record the candidate as an `[ASSUMED]` key decision so the final report lists it; `maintain-design-verification-skill` puts it to the user later.
 - `note`: nothing enters the plan.
 
+**Load-bearing premise.** The draft review returns the one premise that would throw away most of the plan if it were false. When its evidence holds, put the premise and the evidence under `## Key decisions`. When it is `unverified`, try to settle it from the code, the history, the docs, or a probe. If that fails, ask the user that one question, with your recommended answer, before you persist the plan. Autonomous mode asks and stops here too: the code is reversible, but building and reviewing the wrong thing is the most expensive mistake a run can make. Only when the request says not to stop ("멈추지 마", "don't stop") does it become an `[ASSUMED]` key decision, listed first in the final report.
+
 ## Plan-mode protocol
 
 Everything up to approval is **read-only**: reads, searches, questions, the `architect` persona. No writes to the working tree or the run directory.
@@ -32,7 +34,7 @@ The **first writes after approval** are the persistence step, in this order: res
 Use this mode when an `dev-mode` playbook calls `plan-dev`, or when the user says to plan without waiting for approval ("알아서", "승인 없이", "don't wait for me"). It replaces the plan-mode protocol above and the interview in Process; everything else in this skill still holds.
 
 - **Do not enter plan mode and do not wait for approval** (`principle-never-block-on-the-human`). Investigate, draft, run the cold hand-off check (Process step 5), persist, and hand the plan path back to the caller.
-- **Settle questions without the user first.** Answer every question the code, history, docs, or a throwaway probe can answer. Ask the user only about product or preference calls no run can settle, in one batch, once. If the user is not there to answer, take the most reasonable reading and record it.
+- **Settle questions without the user first.** Answer every question the code, history, docs, or a throwaway probe can answer. Ask the user only about product or preference calls no run can settle, in one batch, once. If the user is not there to answer, take the most reasonable reading and record it; an unverified load-bearing premise (above) is the one exception.
 - **Record every assumption** as an `[ASSUMED]` line under `## Key decisions` with the evidence behind it, so a reader can overturn it later.
 - **A `DESIGN.md` in the run directory is settled input.** The design the user picked there becomes `## Key decisions` without `[ASSUMED]`, the requirements the user confirmed become `## Spec` rows without `[ASSUMED]`, and the dropped candidates are the alternatives considered.
 - **Spec** is settled from the request, the code, and `DESIGN.md` when there is one: each behavior the change delivers, each public contract it changes, and each property it must keep, as a `## Spec` row. A row inferred rather than read starts with `[ASSUMED]`.

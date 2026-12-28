@@ -18,6 +18,8 @@ Brief description of what this MR accomplishes.
 
 ## Execute
 
+**GitLab host.** Pass `glab api --hostname` the host from `git remote get-url origin`, never the host of the web URL: `glab` keeps its login per host name, and the two can differ. On a `401`, run `glab auth status` and retry with the host it lists before saying the user is logged out.
+
 First, try to create an MR. If failed because the MR already exists, update the MR.
 
 ### Create an MR

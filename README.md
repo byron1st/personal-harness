@@ -78,6 +78,8 @@ Each repository keeps its own settings in its local git config: its type (`work`
 
 The session that runs `/dev-mode` or `/plan-dev` decides and triages on its own, so start it on a strong model. The model and effort to start each session on are in the [model table](#models-at-a-glance), next to the persona pins.
 
+**Start a new session once a commit lands.** Every call sends the whole conversation again, so a long session costs more with each turn even when most of it is cached. In the Codex sessions of 2026-12-14 to 12-28, the main session took about 63% of all input tokens, and 62% of its input came from calls whose context had passed 200K tokens. One plan, its commit, and its MR is a good length for a session. Put decisions the next session needs into a design document or the project's `AGENTS.md` first. For unfinished work, start the new session with `/dev-mode` and ask it to continue: Session pickup reads the run directory.
+
 ## Use
 
 ### `/dev-mode`
@@ -101,7 +103,7 @@ It restates the goal, picks a playbook, and runs the skills each step needs.
 
 When no playbook fits, small work proceeds under the principles and large work goes to `figure-it-out`, which designs a workflow first.
 
-**What it decides for you.** Reversible work goes ahead without asking: edits, triage, fix rounds, retries, tests, throwaway probes, branches, and local commits on a non-default branch. It stops for a direction change, data deletion, a force-push or a push to a shared branch, a deploy, a write outside the run, or a dead end. In Design it also stops for the constraint rounds and your pick. Every reply ends with **Decisions made for you**, the list of everything it settled without asking. Push, PR, or MR happen only when you ask.
+**What it decides for you.** Reversible work goes ahead without asking: edits, triage, fix rounds, retries, tests, throwaway probes, branches, and local commits on a non-default branch. It stops for a direction change, an unverified premise that most of the plan rests on, data deletion, a force-push or a push to a shared branch, a deploy, a write outside the run, or a dead end. In Design it also stops for the constraint rounds and your pick. Every reply ends with **Decisions made for you**, the list of everything it settled without asking. Push, PR, or MR happen only when you ask.
 
 **Loop modes.** Feature and Refactoring run `dev-loop` in the mode you name, `light` by default. The loop moves itself to `full` when the work touches authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations.
 
@@ -221,7 +223,7 @@ These load when your words match, with no slash command.
 
 | Say something like | Skill | What happens |
 | --- | --- | --- |
-| "I fixed your code by hand" | `learn-from-manual-edits` | Separates your edits from the agent's, keeps the ones that generalize, and records them as conventions in the project's `CLAUDE.md` or `AGENTS.md`. When it cannot tell whose edit a hunk is, it asks. A rule that was already there and broke again points you to `/correct` |
+| "I fixed your code by hand", or a correction that holds for the whole project | `learn-from-manual-edits` | Separates your edits from the agent's, keeps the ones that generalize, and records them as conventions in the project's `CLAUDE.md` or `AGENTS.md`. When it cannot tell whose edit a hunk is, it asks. A correction you state in chat ("nothing is deployed yet, so don't bump versions") goes into the same file under `## Project Facts and Decisions`. A rule that was already there and broke again points you to `/correct` |
 | "I want to start a new project" | `spec-creator` | A staged requirements interview that ends in a Korean `SPEC.md` |
 | "set up the repo from SPEC.md" | `setup-initial-repo` | The agent instruction file, `Makefile` or `package.json` targets, `.gitignore`, the repository settings and git identity, and a remote (`gh` creates a private one for personal repositories). It confirms before overwriting files, creating a remote, or making the first commit |
 | "summarize this chat as a note" | `chat-summary` | One Obsidian note with frontmatter that reuses the vault's existing categories and tags. A chat with nothing worth keeping gets no note |

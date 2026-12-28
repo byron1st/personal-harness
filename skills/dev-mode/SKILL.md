@@ -21,12 +21,13 @@ Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, 
 - **Every agent you start**, persona or ad-hoc helper, gets `Read <path>/worker.md before anything else.` as the first line of its brief, with `<path>` this skill folder's absolute path (expand `$HOME`). Personas and helpers cannot load this skill, so that line is the only way the rules reach them. Keep the rest of the brief to the goal, the task, and the scope.
 - **New behavior or a design change** → a plan first (`plan-dev` in autonomous mode). A fix that restores established intent follows the Bug fix playbook instead. Name the data shape before the logic (`principle-foundational-thinking`).
 - **A fork you can settle by running something** → run a throwaway probe in a scratch directory instead of asking.
-- **Tests** come from a context that did not write the code (`test-dev` through the `tester` persona; `principle-fresh-eyes-judge`).
+- **Tests** come from a context that did not write the code (`test-dev` through the `tester` persona; `principle-fresh-eyes-judge`), started after the `implementer` returned. Reviewers start after the `tester` returned. Never overlap these stages to save time.
 - **Review** → `review-code`, `code-quality` and `spec` by default; all three reviewers when the change touches authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations.
 - **Working files** (plans, research, IMPL reports, LOOP state) live in a run directory inside the git dir (`plan-dev` → Artifacts), never in the working tree. They are for agents, not readers: what is worth keeping goes into the commit body, and the directory is deleted when the work lands. A file goes into the repository only when the user asks.
 - **Repository settings** (work or personal, commit identity, GitLab options) are recorded per repository in its local git config, read with `$HOME/.agents/scripts/repo-config.sh get` and never by opening `.git/config` (in a linked worktree `.git` is a file). Never infer them. When they are missing, `commit-code` asks the user once and records the answers; that is one of the few questions this mode asks.
 - **Commits** → `commit-code`, commit-only. Push, PR, or MR only when the request asks for it.
-- **Repeated corrections.** When the user corrects something the repository's agent instruction file already has a rule for, the rule did not hold (`principle-encode-lessons-in-structure`). Fix the mistake, and name the `correct` skill in the reply as the way to make that mistake impossible.
+- **Standing corrections.** When the user states a fact or rule that holds beyond this task ("never deployed, so no backward compatibility"), record it before you go on: read `$HOME/.agents/skills/learn-from-manual-edits/SKILL.md` and follow its Corrections stated in chat section.
+- **Repeated corrections.** When the user corrects something the repository's agent instruction file already has a rule for, the rule did not hold (`principle-encode-lessons-in-structure`). Fix the mistake, and name the `correct` skill in the reply as the way to make that mistake impossible. Do the same for a `Recurring class` that a `fix-dev` return named, with the earlier commits it cites.
 - **Library or API details** → `library-docs` (Context7 connector first, `npx ctx7` otherwise), and name it in a brief whose step touches an outside library. **Work tools** (Loki logs, Jira, GitLab) → the matching harness skill.
 
 ## Principles
@@ -60,9 +61,9 @@ This section is `principle-never-block-on-the-human` applied to a run.
 
 **Just do it.** Edits, retries, fix rounds, triage, test additions, throwaway probes, branch creation, local commits on a non-default branch, and running a stage in-session when its persona cannot start all proceed without asking.
 
-**Always stop and report** at a Design constraint round and at the end of a Design playbook (those decisions are the user's), before a direction change (goal, approach, `## Spec`, `## Key decisions`, `## Non-goals` of the plan, or a design that the design check finds in `conflict` with a confirmed driver or decision), data deletion, a force-push or a push to a shared branch, a deploy, or a write outside the run that the request did not ask for (Jira, chat, MR comments). Also stop at a genuine dead end, and say what was tried.
+**Always stop and report** at a Design constraint round and at the end of a Design playbook (those decisions are the user's), before a direction change (goal, approach, `## Spec`, `## Key decisions`, `## Non-goals` of the plan, or a design that the design check finds in `conflict` with a confirmed driver or decision), a load-bearing premise that `plan-dev` could not settle, data deletion, a force-push or a push to a shared branch, a deploy, or a write outside the run that the request did not ask for (Jira, chat, MR comments). Also stop at a genuine dead end, and say what was tried.
 
-**Session overrides.** "멈추지 마", "끝까지 해", "don't stop" → treat a plateau as a reason to change approach, not to stop. The stop list above still holds.
+**Session overrides.** "멈추지 마", "끝까지 해", "don't stop" → treat a plateau as a reason to change approach, not to stop. The stop list above still holds, except that a load-bearing premise becomes an `[ASSUMED]` decision, listed first in the report.
 
 **No is an acceptable answer.** When asked whether to do something, or shown an approach, give your real judgment. Push back when the premise is wrong.
 

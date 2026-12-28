@@ -1,11 +1,13 @@
 ---
 name: learn-from-manual-edits
-description: Detect the user's manual edits on top of agent-written code in the working tree, infer the general preference behind each edit, and persist those preferences as conventions in the project's AGENTS.md. Use when the user says they manually changed or fixed code the agent wrote, even alongside a follow-up task.
+description: Detect the user's manual edits on top of agent-written code in the working tree, infer the general preference behind each edit, and persist those preferences as conventions in the project's AGENTS.md. Also records a correction the user states in chat. Use when the user says they manually changed or fixed code the agent wrote, or corrects you with a fact or rule that holds for the whole project beyond the current task ("not deployed yet, so don't bump the version"), even alongside a follow-up task.
 ---
 
 # Learn from Manual Edits
 
 When the user manually edits code the agent wrote, each edit is feedback: it shows how they *would have wanted* the code written in the first place. This skill turns that into persistent memory, so the same correction never has to be made twice.
+
+For a correction the user stated in chat rather than in code, skip to Corrections stated in chat.
 
 ## 1. Separate the user's edits from your own
 
@@ -58,3 +60,21 @@ Maintain a dedicated section in the project root instruction file — `CLAUDE.md
 Briefly: which hunks you attributed to the user (a line per file), the rules you recorded (quote the bullets), and in one line what you deliberately did not record and why.
 
 Then, if the user's message carried a follow-up task, continue with it immediately — applying the just-recorded conventions to everything you write from here on.
+
+## Corrections stated in chat
+
+A correction made in conversation dies with the session unless it is written down. Record it when it holds for the whole project and would change what an agent does in a later session: a project fact ("nothing is deployed yet"), a standing decision ("an operation ID never changes once assigned"), or how a kind of document is kept. Leave out a choice about the current task, a preference you had to infer, and anything the user floated as a question.
+
+Write it to the same instruction file, in its own section, in the turn it was said:
+
+```markdown
+## Project Facts and Decisions
+
+<!-- Stated by the user. One bullet per fact. -->
+
+- Nothing is deployed yet: add no backward compatibility, version bump, or migration path. Holds until the first release. (2026-12-23)
+```
+
+- One bullet: the fact, what it means for a change, and when it stops holding if the user said so or it is plain from the fact.
+- Read the whole file first. Refine an existing bullet instead of adding a second. A bullet that already said this is a repeat: name the `correct` skill in the reply. A new statement that contradicts an old bullet replaces it.
+- Quote the bullet in the reply, so the user can fix a wrong reading. Then go on with the task and apply it from here on. The edit goes into the next commit of this work; do not commit it on its own.

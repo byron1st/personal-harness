@@ -20,6 +20,8 @@ No mode runs mutation testing.
 
 ## Transition table
 
+A row fires on a **recorded** return: the stage's line is in the LOOP file's current round. A persona that is still running has no Stage Status, so no row applies and no later stage starts.
+
 | State | Stage skill | Stage Status | Mode | → Next |
 | --- | --- | --- | --- | --- |
 | PLANNED | (preflight) | checks pass | all | IMPLEMENTING |
