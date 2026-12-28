@@ -63,6 +63,7 @@ Every file a run produces lives in one **run directory** inside the git dir, nev
 | Verification evidence | `evidence/` | the project's verification skill, driven by the caller | that skill's Evidence section |
 | Designed workflow and decision trail | `WORKFLOW.md`, `TRAIL.md` | `figure-it-out` | [figure-it-out](../figure-it-out/SKILL.md) |
 | Design constraint rounds, candidates, and the user's pick | `DESIGN.md` | the `dev-mode` Design playbook | [design.md](../dev-mode/playbooks/design.md) |
+| Mismatches and the user's verdicts | `RECONCILE.md` | the `dev-mode` Reconcile playbook | [reconcile.md](../dev-mode/playbooks/reconcile.md) |
 
 **Lifetime.** The caller that commits the work (the `dev-mode` playbooks) moves what is worth keeping into the commit message, then deletes the run directory. A stopped or failed run keeps its directory so it can resume or be diagnosed. **Copy a run directory into the repository** (`docs/agents/dev/{stem}/`) only when the user asks, or when the work must move to another machine or person.
 

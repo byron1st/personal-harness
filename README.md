@@ -99,11 +99,12 @@ It restates the goal, picks a playbook, and runs the skills each step needs.
 | Bug fix | Something is wrong today: reproduce, find the root cause, pin a failing test, fix, verify on the same surface |
 | Refactoring | Structure changes, behavior does not: pin behavior, subtract, reshape, prove equivalence |
 | Investigation | A question about how or why the code works; read-only |
+| Reconcile | Documents and code, or two sets of documents, may no longer agree. It lists each mismatch with both locations and a recommended verdict (fix the document, fix the code, fix both, clarify), keeps design that is not built yet apart, **stops for your verdicts**, and applies only those |
 | Session pickup | Continue work an earlier session started, from its run directory |
 
 When no playbook fits, small work proceeds under the principles and large work goes to `figure-it-out`, which designs a workflow first.
 
-**What it decides for you.** Reversible work goes ahead without asking: edits, triage, fix rounds, retries, tests, throwaway probes, branches, and local commits on a non-default branch. It stops for a direction change, an unverified premise that most of the plan rests on, data deletion, a force-push or a push to a shared branch, a deploy, a write outside the run, or a dead end. In Design it also stops for the constraint rounds and your pick. Every reply ends with **Decisions made for you**, the list of everything it settled without asking. Push, PR, or MR happen only when you ask.
+**What it decides for you.** Reversible work goes ahead without asking: edits, triage, fix rounds, retries, tests, throwaway probes, branches, and local commits on a non-default branch. It stops for a direction change, an unverified premise that most of the plan rests on, data deletion, a force-push or a push to a shared branch, a deploy, a write outside the run, or a dead end. In Design it also stops for the constraint rounds and your pick, and in Reconcile for your verdicts. Every reply ends with **Decisions made for you**, the list of everything it settled without asking. Push, PR, or MR happen only when you ask.
 
 **Loop modes.** Feature and Refactoring run `dev-loop` in the mode you name, `light` by default. The loop moves itself to `full` when the work touches authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations.
 
