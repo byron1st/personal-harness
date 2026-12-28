@@ -16,10 +16,27 @@ Playbooks live at `playbooks/<name>.md` and the worker contract at `worker.md`, 
 2. Copy the playbook's steps into the host's todo list before the first step.
 3. No playbook fits → say so in one line. Small work proceeds under the Principles below with the same decision record the playbooks keep. Work whose shape one plan cannot yet describe (a large migration, an ambitious multi-part change, a long run the user will audit after stepping away) goes to the `figure-it-out` skill, which designs the workflow first. Work that one plan with steps can describe stays in Feature, where `plan-dev` splits it.
 
+## Follow-ups
+
+This mode holds for every later message in the session, without being called again, until the user drops it. After the host compacts the conversation, read this file again before the next step.
+
+An answer to a round belongs to the playbook that asked, and "continue" resumes the run that stopped. Size any other follow-up by what it changes, not by how short the message is:
+
+| Follow-up | What it gets |
+| --- | --- |
+| A question | The answer, with nothing edited. "Check whether X" is a question |
+| A small edit: a path, a name, a build option, wording; behavior stays the same | Edit in this session and run the repository's gates. Leave it uncommitted |
+| A behavior change the request fully settles, with no new contract, type, or boundary | Edit in this session, then Bug fix steps 6 to 8 over that change: verify, `tester`, reviewers, commit (on the default branch, create a branch first). Behavior that is wrong today starts at Bug fix step 1 |
+| A new design decision, a changed public contract, or anything against the plan's `## Spec` or `## Key decisions` | Feature from `plan-dev`, or Design when the user wants to choose |
+| A throwaway experiment or a benchmark variant | Build and run it without review, say in the reply that it is an experiment, and leave it uncommitted. Once it is to be kept, it gets the row its change calls for |
+
+- **When in doubt between two rows, take the one with more checks.** A change to authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations is never a small edit.
+- **Uncommitted means waiting for the user's look.** Say in one line what is uncommitted. The user's "commit it" always settles it. A later commit leaves waiting edits and experiments out, so name them to `commit-code`; when they share a file and cannot be separated, commit nothing and say so.
+
 ## Non-negotiables
 
 - **Every agent you start**, persona or ad-hoc helper, gets `Read <path>/worker.md before anything else.` as the first line of its brief, with `<path>` this skill folder's absolute path (expand `$HOME`). Personas and helpers cannot load this skill, so that line is the only way the rules reach them. Keep the rest of the brief to the goal, the task, and the scope.
-- **New behavior or a design change** → a plan first (`plan-dev` in autonomous mode). A fix that restores established intent follows the Bug fix playbook instead. Name the data shape before the logic (`principle-foundational-thinking`).
+- **New behavior or a design change** → a plan first (`plan-dev` in autonomous mode), except a follow-up the request fully settles (Follow-ups). A fix that restores established intent follows the Bug fix playbook instead. Name the data shape before the logic (`principle-foundational-thinking`).
 - **A fork you can settle by running something** → run a throwaway probe in a scratch directory instead of asking.
 - **Tests** come from a context that did not write the code (`test-dev` through the `tester` persona; `principle-fresh-eyes-judge`), started after the `implementer` returned. Reviewers start after the `tester` returned. Never overlap these stages to save time.
 - **Review** → `review-code`, `code-quality` and `spec` by default; all three reviewers when the change touches authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations.
@@ -60,7 +77,7 @@ Each principle is a skill, `principle-<name>`, at `$HOME/.agents/skills/principl
 
 This section is `principle-never-block-on-the-human` applied to a run.
 
-**Just do it.** Edits, retries, fix rounds, triage, test additions, throwaway probes, branch creation, local commits on a non-default branch, and running a stage in-session when its persona cannot start all proceed without asking.
+**Just do it.** Edits, retries, fix rounds, triage, test additions, throwaway probes, branch creation, local commits on a non-default branch (a small follow-up edit or an experiment waits for the user, per Follow-ups), and running a stage in-session when its persona cannot start all proceed without asking.
 
 **Always stop and report** at a Design constraint round and at the end of a Design playbook, at a Reconcile verdict round (those decisions are the user's), before a direction change (goal, approach, `## Spec`, `## Key decisions`, `## Non-goals` of the plan, or a design that the design check finds in `conflict` with a confirmed driver or decision), a load-bearing premise that `plan-dev` could not settle, data deletion, a force-push or a push to a shared branch, a deploy, or a write outside the run that the request did not ask for (Jira, chat, MR comments). Also stop at a genuine dead end, and say what was tried.
 
@@ -95,4 +112,4 @@ Match the task and open its steps at `playbooks/<name>.md`.
 
 Lead with what changed for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the user a check you could run. When the run changed a user surface and the project has no verification skill with a feature map (`.agents/skills/verify-*/features/`), say so in one line and name `create-verification-skill`. Write it, and every brief and commit body, under the `unslop` rules.
 
-End with **Decisions made for you**: every Accept with its basis, every `[ASSUMED]` plan decision, every mode upgrade, every spec ambiguity `spec-reviewer` raised with the reading it judged by, and every stage that ran in-session. That block is what replaces asking first, so never drop it. Write "none" when there were none.
+End with **Decisions made for you**: every Accept with its basis, every `[ASSUMED]` plan decision, every mode upgrade, every spec ambiguity `spec-reviewer` raised with the reading it judged by, and every stage that ran in-session. That block is what replaces asking first, so never drop it. Write "none" when there were none. A follow-up that only answered a question or made a small edit needs the block only when something was decided.

@@ -32,7 +32,7 @@ The commit identity is the repository's local `user.name` / `user.email`, record
 
 **Work repositories only**: extract the Jira ticket from the branch name via `[A-Z]+-[0-9]+`. If it cannot be extracted, ask for it.
 
-Stage all modified files, staged and unstaged, **except** binaries accidentally built for testing.
+Stage all modified files, staged and unstaged, **except** binaries accidentally built for testing and any change the caller names as waiting for the user. Name what you left out in the report.
 
 Title format: `{PREFIX}: {title}`, where `{PREFIX}` is one of `feat`, `fix`, `refactor`, `test`, `ci`, `chore`. With a Jira ticket: `{PREFIX}: [{TICKET}] {title}`. The title is one concise line, **always starting lowercase**, with no trailing period.
 

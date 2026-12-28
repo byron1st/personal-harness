@@ -104,6 +104,16 @@ It restates the goal, picks a playbook, and runs the skills each step needs.
 
 When no playbook fits, small work proceeds under the principles and large work goes to `figure-it-out`, which designs a workflow first.
 
+**Follow-ups.** Call `/dev-mode` once; it holds for the rest of the session. It sizes each later request by what the request changes:
+
+| Follow-up | What happens | Commit |
+| --- | --- | --- |
+| Question | An answer, no edits | |
+| Small edit (path, name, build option, wording) | Edited on the spot, then lint and tests | When you ask |
+| Behavior change | Edited, then `tester` and the reviewers over that change | Automatic |
+| New design decision or public contract | A new plan, then the loop | Automatic |
+| Throwaway experiment | Built and run without review, reported as an experiment | When you ask |
+
 **What it decides for you.** Reversible work goes ahead without asking: edits, triage, fix rounds, retries, tests, throwaway probes, branches, and local commits on a non-default branch. It stops for a direction change, an unverified premise that most of the plan rests on, data deletion, a force-push or a push to a shared branch, a deploy, a write outside the run, or a dead end. In Design it also stops for the constraint rounds and your pick, and in Reconcile for your verdicts. Every reply ends with **Decisions made for you**, the list of everything it settled without asking. Push, PR, or MR happen only when you ask.
 
 **Loop modes.** Feature and Refactoring run `dev-loop` in the mode you name, `light` by default. The loop moves itself to `full` when the work touches authn/authz, secrets, concurrency, partial-failure paths, or irreversible data operations.
