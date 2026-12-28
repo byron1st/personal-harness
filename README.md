@@ -263,11 +263,11 @@ Every persona in a tier runs the same model and effort on a host. The persona fi
 
 #### Models at a glance
 
-Snapshot as of 2026-12-23. The S row is how you start the session (nothing enforces it); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier.
+Snapshot as of 2026-12-28. The S row is how you start the session (nothing enforces it); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier.
 
 | Row | Claude Code | Codex | Grok Build |
 | --- | --- | --- | --- |
-| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / high | `gpt-6.3-astra` / medium | `grok-4.7[fast=false]` / high |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / high | `gpt-6.2-sol` / high | `grok-4.7[fast=false]` / high |
 | T1: `architect`, `security-reliability-reviewer` | `opus` / xhigh | `gpt-6.3-astra` / high | `grok-4.7[fast=false]` / xhigh |
 | T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `opus` / medium | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / medium |
 

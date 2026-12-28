@@ -263,11 +263,11 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 
 #### 모델 한눈에 보기
 
-2026-12-23 기준 스냅샷이다. S 행은 세션을 시작할 때 고르는 값이라 강제되지 않는다. 페르소나 행은 페르소나 파일을 옮겨 적은 것이므로 `/setup-harness`로 tier를 옮기면 이 표도 고친다.
+2026-12-28 기준 스냅샷이다. S 행은 세션을 시작할 때 고르는 값이라 강제되지 않는다. 페르소나 행은 페르소나 파일을 옮겨 적은 것이므로 `/setup-harness`로 tier를 옮기면 이 표도 고친다.
 
 | 행 | Claude Code | Codex | Grok Build |
 | --- | --- | --- | --- |
-| S: `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | `opus` / high | `gpt-6.3-astra` / medium | `grok-4.7[fast=false]` / high |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | `opus` / high | `gpt-6.2-sol` / high | `grok-4.7[fast=false]` / high |
 | T1: `architect`, `security-reliability-reviewer` | `opus` / xhigh | `gpt-6.3-astra` / high | `grok-4.7[fast=false]` / xhigh |
 | T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `opus` / medium | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / medium |
 
