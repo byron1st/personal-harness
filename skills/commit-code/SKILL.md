@@ -32,13 +32,13 @@ The commit identity is the repository's local `user.name` / `user.email`, record
 
 **Work repositories only**: extract the Jira ticket from the branch name via `[A-Z]+-[0-9]+`. If it cannot be extracted, ask for it.
 
-Stage all modified files, staged and unstaged, **except** binaries accidentally built for testing.
+Stage all modified files, staged and unstaged, **except** binaries accidentally built for testing and any change the caller names as waiting for the user. Name what you left out in the report.
 
 Title format: `{PREFIX}: {title}`, where `{PREFIX}` is one of `feat`, `fix`, `refactor`, `test`, `ci`, `chore`. With a Jira ticket: `{PREFIX}: [{TICKET}] {title}`. The title is one concise line, **always starting lowercase**, with no trailing period.
 
 **Never add `Co-Authored-By`.**
 
-**Body.** When the caller hands over a run summary (the `dev-mode` playbooks do), put it in the commit body: what changed and why, red flags, plan divergence, one line per acceptance criterion with its evidence, and the decisions made without the user (Accepts with their basis, `[ASSUMED]` plan decisions, mode upgrades, in-session stages). Keep it to what a reader of `git log` needs; never link into the run directory, which is deleted after the commit. Without a summary, write a body only when the title cannot carry the why. Write the body under the rules in `$HOME/.agents/skills/unslop/SKILL.md`.
+**Body.** When the caller hands over a run summary (the `dev-mode` playbooks do), put it in the commit body: what changed and why, red flags, plan divergence, one line per acceptance criterion with its evidence, one line per defect fixed during the run (its kind and file, which is how a later `fix-dev` sees that a kind recurs), and the decisions made without the user (Accepts with their basis, `[ASSUMED]` plan decisions, mode upgrades, in-session stages). Keep it to what a reader of `git log` needs; never link into the run directory, which is deleted after the commit. Without a summary, write a body only when the title cannot carry the why. Write the body under the rules in `$HOME/.agents/skills/unslop/SKILL.md`.
 
 ## Documentation drift check
 

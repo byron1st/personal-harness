@@ -16,7 +16,7 @@ Assume every contributor is an agent that sees only the files it opened, copies 
 
 Read the record first, then group the mistakes into classes. A class counts once it has happened twice.
 
-- Recent commits and reverts, especially `fix:` commits that undo an agent's earlier change, and the decision blocks in commit bodies (Accepts and their basis).
+- Recent commits and reverts, especially `fix:` commits that undo an agent's earlier change, and the commit bodies: the decision blocks (Accepts and their basis) and the lines for defects fixed during a run. A `Recurring class` that a `fix-dev` return named already counts as twice.
 - Review comments on PRs or MRs (`gh` for personal repositories, `glab` for work; `$HOME/.agents/scripts/repo-config.sh get` says which).
 - The instruction file, above all its `## Conventions Learned from Manual Edits` section: a convention that had to be learned twice is a class that prose did not stop.
 - Code comments that explain a workaround, and any run directory a stopped run left under `$(git rev-parse --absolute-git-dir)/dev-mode/` (its LOOP file's ARs and fix rounds).
