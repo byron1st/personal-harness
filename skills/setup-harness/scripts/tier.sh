@@ -3,11 +3,12 @@
 #
 # Usage:
 #   tier.sh [--repo PATH] show
-#   tier.sh [--repo PATH] set <claude|codex|grok> <T1|T2> <model> <effort>
+#   tier.sh [--repo PATH] set <claude|codex|grok|opencode/PROVIDER> <T1|T2> <model> <effort>
 #
 # The repo defaults to the harness checkout recorded in ~/.agents/harness-source.
 # A persona's tier comes from its own "Tier: T1 ..." / "Tier: T2 ..." line, so the
-# persona files stay the single source of truth for both tier and pin.
+# persona files stay the single source of truth for both tier and pin. OpenCode is the
+# exception: its pins are one row per provider in the harness-tiers plugin's tiers.json.
 set -euo pipefail
 
 repo=""
@@ -20,6 +21,8 @@ if [[ -z "${repo}" ]]; then
   repo="$(cat "${src}")"
 fi
 [[ -d "${repo}/agents" ]] || { echo "Error: ${repo}/agents not found" >&2; exit 1; }
+
+opencode_tiers="${repo}/opencode/plugins/harness-tiers/tiers.json"
 
 files_for() {
   case "$1" in
@@ -49,10 +52,12 @@ case "${cmd}" in
         printf '%s\t%s\t%s\t%s\n' "${p}" "$(basename "${f%.*}")" "$(tier_of "${f}")" "$(pin_of "${p}" "${f}")"
       done
     done
+    jq -r '.agents as $agents | .providers | to_entries[] | . as $row | $agents | to_entries[]
+      | ["opencode/" + $row.key, .key, .value] + ($row.value[.value] | split("#")) | @tsv' "${opencode_tiers}"
     ;;
   set)
     platform="${2:?platform}"; tier="${3:?tier}"; model="${4:?model}"; effort="${5:?effort}"
-    case "${platform}" in claude|codex|grok) ;; *) echo "Error: platform must be claude, codex, or grok" >&2; exit 1;; esac
+    case "${platform}" in claude|codex|grok|opencode/?*) ;; *) echo "Error: platform must be claude, codex, grok, or opencode/<provider>" >&2; exit 1;; esac
     case "${tier}" in T1|T2) ;; *) echo "Error: tier must be T1 or T2" >&2; exit 1;; esac
     # Plain ids, plus Grok's name[setting=value,…] form (grok-4.7[fast=false]).
     [[ "${model}" =~ ^[][A-Za-z0-9._:/=,-]+$ ]] || { echo "Error: model '${model}' has characters a model ID never has" >&2; exit 1; }
@@ -61,8 +66,20 @@ case "${cmd}" in
       codex:ultra) echo "Error: codex effort 'ultra' adds automatic task delegation that collides with this harness's dispatch" >&2; exit 1 ;;
       codex:low|codex:medium|codex:high|codex:xhigh|codex:max) ;;
       grok:low|grok:medium|grok:high|grok:xhigh) ;;
+      opencode/openai:ultra) echo "Error: effort 'ultra' adds automatic task delegation that collides with this harness's dispatch" >&2; exit 1 ;;
+      opencode/*:low|opencode/*:medium|opencode/*:high|opencode/*:xhigh|opencode/*:max) ;;
       *) echo "Error: effort '${effort}' is not valid on ${platform}" >&2; exit 1 ;;
     esac
+    if [[ "${platform}" == opencode/* ]]; then
+      provider="${platform#opencode/}"
+      jq -e --arg p "${provider}" '.providers | has($p)' "${opencode_tiers}" >/dev/null \
+        || { echo "Error: ${opencode_tiers} has no provider '${provider}'" >&2; exit 1; }
+      tmp="$(mktemp)"
+      jq --arg p "${provider}" --arg t "${tier}" --arg pin "${model}#${effort}" '.providers[$p][$t] = $pin' "${opencode_tiers}" > "${tmp}"
+      mv "${tmp}" "${opencode_tiers}"
+      printf 'set %s %s -> %s / %s\n' "${platform}" "${tier}" "${model}" "${effort}"
+      exit 0
+    fi
     n=0
     for f in $(files_for "${platform}"); do
       [[ "$(tier_of "${f}")" == "${tier}" ]] || continue
@@ -83,5 +100,5 @@ case "${cmd}" in
     done
     [[ "${n}" -gt 0 ]] || { echo "Error: no ${tier} persona found on ${platform}" >&2; exit 1; }
     ;;
-  *) echo "Usage: tier.sh [--repo PATH] show | set <claude|codex|grok> <T1|T2> <model> <effort>" >&2; exit 1 ;;
+  *) echo "Usage: tier.sh [--repo PATH] show | set <claude|codex|grok|opencode/PROVIDER> <T1|T2> <model> <effort>" >&2; exit 1 ;;
 esac
