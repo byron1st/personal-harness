@@ -92,7 +92,7 @@ This section is `principle-never-block-on-the-human` applied to a run.
 - **Fresh agent per task.** Give a retry or a follow-up to a new agent with the original brief, every later directive, and the prior agent's report. Resume an agent only when the work needs state that lives in it.
 - **Start every agent without this conversation's history.** On Codex, always pass `fork_turns="none"`: leaving it out copies the whole conversation into the agent, which costs more and ends its fresh eyes. The brief must stand alone: absolute paths to the plan, research, and changed files, plus the diff range, constraints, and every decision the agent needs.
 - **You own every agent's output.** Read the diff or the return yourself before you build on it.
-- On Grok Build, agents nest one level deep. Helpers you start never start agents.
+- On Grok Build and OpenCode, agents nest one level deep. Helpers you start never start agents.
 
 ## Playbooks
 

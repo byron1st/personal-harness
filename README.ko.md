@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-**Claude Code**, **Codex**, **Grok Build**에서 쓰는 Agent Skills와 페르소나 서브에이전트 모음이다. 스킬은 모든 호스트가 함께 쓰고 페르소나는 호스트마다 변형이 하나씩 있다. 설치 스크립트 하나로 전부 제자리에 놓인다.
+**Claude Code**, **Codex**, **Grok Build**, **OpenCode V2**에서 쓰는 Agent Skills와 페르소나 서브에이전트 모음이다. 스킬은 모든 호스트가 함께 쓰고 페르소나는 호스트마다 변형이 하나씩 있다. 설치 스크립트 하나로 전부 제자리에 놓인다.
 
 업무에는 Codex만 쓴다. 개인 용도로는 Claude Code를 주력으로, Grok Build를 보조로 쓴다.
 
@@ -21,7 +21,7 @@
 | `glab` | work 레포의 `commit-code` MR | `brew install glab` 후 `glab auth login` |
 | `gcx` | `loki-log-search` | `gcx` 설치 후 `gcx config current-context` |
 
-쓰는 호스트(Claude Code, Codex, Grok Build)마다 아래 MCP 서버 두 개를 연결한다.
+쓰는 호스트(Claude Code, Codex, Grok Build, OpenCode)마다 아래 MCP 서버 두 개를 연결한다.
 
 | MCP 서버 | 쓰는 곳 | 연결 |
 | --- | --- | --- |
@@ -35,7 +35,8 @@
 ```bash
 scripts/apply-to.sh codex             # 호스트 하나 (업무용)
 scripts/apply-to.sh claude grok       # 여러 개를 순서대로 (개인용 호스트)
-scripts/apply-to-all.sh               # 셋 다
+scripts/apply-to-all.sh               # 넷 다
+scripts/apply-to.sh opencode          # OpenCode V2
 ```
 
 실행할 때마다 공유 스킬을 `~/.agents/skills`에, 런타임 스크립트를 `~/.agents/scripts`에 설치하고 이 체크아웃 경로를 `~/.agents/harness-source`에 기록한다. 전역 지침은 없다. 모든 규칙은 해당 작업이 생길 때 로드되는 스킬에 있으므로 `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.grok/rules/AGENTS.md`는 건드리지 않는다. 그다음 호스트별로 아래가 들어간다.
@@ -45,8 +46,9 @@ scripts/apply-to-all.sh               # 셋 다
 | Claude Code | `~/.claude/agents/` | `~/.claude/skills/`에 심볼릭 링크 |
 | Codex | `~/.codex/agents/*.toml` | `~/.agents/skills`에서 읽음 |
 | Grok Build | `~/.grok/agents/` | `~/.agents/skills`에서 읽음 |
+| OpenCode V2 | `~/.config/opencode/agents/` | `~/.agents/skills`에서 읽음 |
 
-페르소나 디렉터리는 실행할 때마다 비우고 다시 채우므로, 설치된 사본이 아니라 이 레포의 원본을 고친다. Claude 설치 스크립트는 런타임 스크립트 세 개의 Bash 허용 규칙을 `permissions.allow`에 덧붙이고 나머지 설정은 건드리지 않는다. 하네스는 hook을 제공하지 않는다. 설치할 때마다 이전 버전이 설치한 hook을 지우고 사용자가 직접 둔 hook은 남긴다. 이전 버전이 설치한 Cursor CLI 플러그인도 지운다.
+OpenCode를 뺀 호스트의 페르소나 디렉터리는 실행할 때마다 비우고 다시 채우므로, 설치된 사본이 아니라 이 레포의 원본을 고친다. Claude 설치 스크립트는 런타임 스크립트 세 개의 Bash 허용 규칙을 `permissions.allow`에 덧붙이고 나머지 설정은 건드리지 않는다. 하네스는 hook을 제공하지 않는다. 설치할 때마다 이전 버전이 설치한 hook을 지우고 사용자가 직접 둔 hook은 남긴다. 이전 버전이 설치한 Cursor CLI 플러그인도 지운다.
 
 ### Grok Build: compat 스캐너 끄기
 
@@ -69,6 +71,20 @@ mcps = false
 hooks = false
 sessions = false
 ```
+
+### OpenCode V2
+
+`scripts/apply-to.sh opencode`는 페르소나 여섯 개를 `~/.config/opencode/agents/`에, `harness-tiers` 플러그인을 `~/.config/opencode/plugins/`에 설치한다. 하네스 파일만 바꾸고 직접 둔 에이전트와 플러그인은 남긴다. 설치한 뒤 OpenCode를 다시 시작한다. V1은 지원하지 않는다.
+
+페르소나 파일에는 모델이 없다. 세션이 페르소나를 시작할 때 플러그인이 세션의 provider를 보고 모델을 고른다. 표는 `opencode/plugins/harness-tiers/tiers.json`에 있고 `/setup-harness`로 바꾼다.
+
+| 세션 provider | T1 | T2 |
+| --- | --- | --- |
+| `claude-agent` | `opus` / xhigh | `opus` / medium |
+| `openai` | `gpt-6.3-astra` / high | `gpt-6.2-sol` / medium |
+| `xai` | `grok-4.7` / xhigh | `grok-4.7` / medium |
+
+표에 없는 provider의 세션에서는 그 행을 넣기 전까지 페르소나를 시작할 수 없다.
 
 ### 레포 설정
 
@@ -128,7 +144,7 @@ sessions = false
 
 ### 스킬 단독 실행
 
-예시는 Claude Code의 `/이름` 형식이다. Codex와 Grok Build에서는 그 호스트가 스킬을 부르는 방식으로 이름을 부른다. 자동 로딩에서 숨긴 스킬은 이름을 불러야만 시작한다.
+예시는 Claude Code의 `/이름` 형식이다. Codex, Grok Build, OpenCode에서는 그 호스트가 스킬을 부르는 방식으로 이름을 부른다. 자동 로딩에서 숨긴 스킬은 이름을 불러야만 시작한다.
 
 #### 개발 단계
 
@@ -303,11 +319,12 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 ```
 personal-harness/
 ├── skills/        # 공유 스킬, 스킬마다 폴더 하나
-├── agents/        # 페르소나: claude/*.md · codex/*.toml · grok/*.md
+├── agents/        # 페르소나: claude/*.md · codex/*.toml · grok/*.md · opencode/*.md
+├── opencode/      # 페르소나 모델을 고르는 OpenCode 플러그인
 └── scripts/       # 설치 스크립트, setup-ctx7.sh, runtime/
 ```
 
 - **스킬.** 프론트매터에는 `name`, `description`만 두고 자동 로딩에서 숨길 스킬이면 `disable-model-invocation: true`와 Codex용 `agents/openai.yaml`(`policy.allow_implicit_invocation: false`)을 함께 둔다. 둘이 어긋나면 설치 스크립트가 멈춘다. 본문은 영어로 쓰고 호스트 도구 이름을 넣지 않는다. 새 스킬은 `scripts/install-shared.sh`의 `HARNESS_SKILLS`에 추가한다.
-- **페르소나.** Claude 변형을 먼저 고치고 같은 변경을 Codex와 Grok Build 형식으로 옮긴다. 무엇이 다른지는 [agents/AGENTS.md](agents/AGENTS.md)에 있다. 모델 핀은 `/setup-harness`로 바꾼다.
+- **페르소나.** Claude 변형을 먼저 고치고 같은 변경을 Codex, Grok Build, OpenCode 형식으로 옮긴다. 무엇이 다른지는 [agents/AGENTS.md](agents/AGENTS.md)에 있다. 모델 핀은 `/setup-harness`로 바꾼다.
 - **Context7 CLI 참조.** `scripts/setup-ctx7.sh`가 `npx`로 최신 `ctx7`을 받아 `skills/library-docs/references/ctx7-cli.md`를 다시 만든다. 실행 후 다시 설치한다.
 - **무엇을 고쳤든** 쓰는 호스트에 대해 `scripts/apply-to.sh`를 다시 돌린다.
