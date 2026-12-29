@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><title>CursorBench 4.1 점수와 비용</title><style>
 body{margin:0;background:var(--background,#fff);color:var(--foreground,#171717);font:13px/1.45 var(--font-sans,system-ui,sans-serif);
---gpt:light-dark(#257de0,#338ced);--claude:light-dark(#f47230,#e76624);--gemini:light-dark(#00b894,#00a888)}
+--gpt:light-dark(#257de0,#338ced);--claude:light-dark(#f47230,#e76624);--gemini:light-dark(#00b894,#00a888);--grok:light-dark(#6d4aff,#8b74ff)}
 .mut{color:var(--muted-foreground,#666)}
 .row{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:3px 0}
 .row>b{width:58px;font-weight:600;display:flex;align-items:center;gap:6px}.row>b i{width:12px;height:3px;border-radius:2px}
@@ -14,6 +14,7 @@ button:focus-visible,.pt:focus-visible{outline:2px solid var(--ring,#888)}
 #t{position:absolute;pointer-events:none;display:none;background:var(--popover,#fff);color:var(--popover-foreground,#171717);border:1px solid var(--border,#ddd);border-radius:8px;padding:7px 10px;white-space:nowrap;box-shadow:0 3px 12px #0003}
 #t b{font-size:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:3px 8px;border-bottom:1px solid var(--border,#e5e5e5)}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}summary{cursor:pointer;margin-top:8px}
 </style></head><body>
+<div class="row"><button id="all" aria-pressed="true">모두 해제</button></div>
 <div id="c"></div>
 <div class="row"><b>X축</b><button id="log" aria-pressed="true">로그</button><button id="lin" aria-pressed="false">선형</button><span class="mut">원 안: N none/minimal · L low · M medium · H high · X xhigh · ★ max &nbsp; 점선: 표시된 모델의 비용 대비 최고 점수</span></div>
 <div id="w"><svg id="s" role="group" aria-label="작업당 비용 대비 CursorBench 점수"></svg><div id="t"></div></div>
@@ -21,37 +22,33 @@ button:focus-visible,.pt:focus-visible{outline:2px solid var(--ring,#888)}
 <p class="mut" style="margin:8px 0 0">출처: cursor.com/cursorbench (4.1). 비용은 공개 토큰 단가로 계산한 작업당 평균이며, 작은 점수 차이는 유의미하지 않을 수 있습니다.</p>
 <script>
 const RAW=`GPT-6.3 Astra|X 64.4 6.49 22159 60|S 67.7 11.36 57249 86|H 62.1 4.27 15757 50|M 56.5 1.86 7355 37|L 44.5 .71 2948 33
-GPT-6.2 Astra|S 65.2 8.12 44536 80|X 63.1 6.44 30190 66|H 62.8 5.36 23886 61|M 58.8 3.17 13362 47|L 45.7 1.57 5407 43
 GPT-6.2 Sol|S 57.3 1.67 37923 78|X 53.8 1.23 24471 54|H 53 1.06 20196 52|M 50.5 .79 14394 46|L 38.4 .36 5498 44
-GPT-6.1 Sol|S 45.2 1.13 26786 38|X 42.1 .86 16963 36|H 41.6 .82 15429 35|M 41.4 .69 11878 38|L 36.7 .43 6377 34
 GPT-6.1 Terra|S 54.6 1.56 61488 163|X 49.4 .78 25362 68|H 46.7 .55 16969 52|M 43.6 .37 11023 39|L 34.9 .17 4826 23|N 32.5 .39 7070 54
 GPT-6 Luna|S 32.8 .15 71153 75|X 31 .11 40859 62|H 28.9 .10 33026 56|M 25.5 .07 20108 46|L 15.6 .02 4638 22|N 12.1 .10 8001 96
-GPT-5.6 Sol|S 40.9 7.60 40466 100|X 37.4 4.32 23921 58|H 33.2 3 16319 44|M 28.7 1.97 10554 34|L 23 .98 5206 22
 Fable 5.2|S 61.3 48.11 541003 295|X 58.8 17.84 194918 122|H 56.5 10.51 108213 77|M 54.2 5.01 47678 40|L 53.4 4.26 40384 34
 Opus 5.6|S 63.9 15.62 281635 111|X 60.9 4.62 69463 36|H 61 3.25 45108 24|M 58.6 2.56 33599 19|L 58.9 2.27 29529 17
-Opus 5.5|S 58.1 11.88 213070 144|X 56.7 6.54 104901 95|H 54.5 3.87 56162 64|M 50 2.85 39736 52|L 42.7 1.43 19497 32
 Sonnet 5.6|S 58.9 6.24 206904 148|X 57 2.57 81730 59|H 53.7 1.57 46013 36|M 51.1 .92 25252 21|L 48.5 .72 19403 18
-Sonnet 5.5|S 54.4 8.63 342273 199|X 49.9 3.13 112299 87|H 43.8 1.41 43088 48|M 34.3 .63 19144 26|L 31.8 .44 13798 21
 Haiku 5.5|S 48.4 1.14 344890 166|X 45.2 .56 149314 94|H 37.5 .31 77196 61|M 34.2 .17 43441 41|L 27.8 .08 23673 27
 Gemini Neon|X 65.4 10.67 136273 73|H 63.7 6.54 88596 56|M 57.7 3.07 47059 41|L 45.5 1.26 19580 26
 Gemini Carbon|H 61.5 8.52 114518 97|M 60.4 7.22 103189 83|L 55 8.64 48526 127
-Gemini Hydrogen|X 61.4 8.09 205981 113|H 57.3 4.57 113807 77|M 46.4 1.28 43606 45|L 23.9 .28 10497 22
 Gemini Helium|X 57.4 2.01 78188 46|H 54.7 2.04 56819 46|M 45.3 .78 24094 29|L 29 .21 7941 15|N 25.4 .17 6210 13
-Gemini Argon|H 56.5 9.14 135038 118|M 55.8 7.64 128231 101|L 47.9 7.96 40541 121`;
-const O='NLMHXS',NM={N:'None',L:'Low',M:'Medium',H:'High',X:'Extra High',S:'Max'},OFF=['GPT-6.2 Astra','GPT-6.1 Sol','GPT-5.6 Sol','Opus 5.5','Sonnet 5.5'];
-const D=RAW.split('\n').map(l=>{const[n,...p]=l.split('|');const v=n.startsWith('GPT')?'gpt':n.startsWith('Gemini')?'gemini':'claude';
-return{n,v,on:!OFF.includes(n),p:p.map(q=>{const a=q.split(' ');return{e:a[0],en:n=='Gemini Helium'&&a[0]=='N'?'Minimal':NM[a[0]],s:+a[1],c:+a[2],t:+a[3],k:+a[4]}}).sort((a,b)=>O.indexOf(a.e)-O.indexOf(b.e))}});
+Grok 4.7|X 48.6 10.19 90268 110|H 46 6.88 65850 84|M 42.5 5.52 41173 70|L 31.5 2.73 14493 42`;
+const O='NLMHXS',NM={N:'None',L:'Low',M:'Medium',H:'High',X:'Extra High',S:'Max'};
+const D=RAW.split('\n').map(l=>{const[n,...p]=l.split('|');const v=n.startsWith('GPT')?'gpt':n.startsWith('Gemini')?'gemini':n.startsWith('Grok')?'grok':'claude';
+return{n,v,on:true,p:p.map(q=>{const a=q.split(' ');return{e:a[0],en:n=='Gemini Helium'&&a[0]=='N'?'Minimal':NM[a[0]],s:+a[1],c:+a[2],t:+a[3],k:+a[4]}}).sort((a,b)=>O.indexOf(a.e)-O.indexOf(b.e))}});
 const $=i=>document.getElementById(i),svg=$('s'),tip=$('t');let log=true;
 const E=(t,a,p,x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p&&p.append(e);return e};
-for(const[v,nm]of[['gpt','GPT'],['claude','Claude'],['gemini','Gemini']]){const r=document.createElement('div');r.className='row';const b=document.createElement('b'),i=document.createElement('i');i.style.background=`var(--${v})`;b.append(i,nm);r.append(b);
-D.filter(d=>d.v==v).forEach(d=>{const u=document.createElement('button');u.textContent=d.n.replace('Gemini ','');u.setAttribute('aria-pressed',d.on);u.onclick=()=>{d.on=!d.on;u.setAttribute('aria-pressed',d.on);draw()};r.append(u)});$('c').append(r)}
+for(const[v,nm]of[['gpt','GPT'],['claude','Claude'],['gemini','Gemini'],['grok','Grok']]){const r=document.createElement('div');r.className='row';const b=document.createElement('b'),i=document.createElement('i');i.style.background=`var(--${v})`;b.append(i,nm);r.append(b);
+D.filter(d=>d.v==v).forEach(d=>{const u=document.createElement('button');u.textContent=d.n.replace('Gemini ','');u.setAttribute('aria-pressed',d.on);d.u=u;u.onclick=()=>{d.on=!d.on;u.setAttribute('aria-pressed',d.on);sync();draw()};r.append(u)});$('c').append(r)}
+function sync(){const a=D.every(d=>d.on);$('all').textContent=a?'모두 해제':'모두 선택';$('all').setAttribute('aria-pressed',a)}
+$('all').onclick=()=>{const on=!D.every(d=>d.on);D.forEach(d=>{d.on=on;d.u.setAttribute('aria-pressed',on)});sync();draw()};
 D.forEach(d=>d.p.forEach(q=>{const r=$('b').insertRow();[d.n,q.en,q.s.toFixed(1)+'%','$'+q.c.toFixed(2),q.t.toLocaleString(),q.k].forEach(x=>r.insertCell().textContent=x)}));
 $('log').onclick=()=>set(true);$('lin').onclick=()=>set(false);function set(l){log=l;$('log').setAttribute('aria-pressed',l);$('lin').setAttribute('aria-pressed',!l);draw()}
 function draw(){svg.replaceChildren();svg.classList.remove('dim');tip.style.display='none';
 const W=$('w').clientWidth||760,H=600,m={l:42,r:18,t:22,b:42},vis=D.filter(d=>d.on),all=vis.flatMap(d=>d.p);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
 if(!all.length)return;
 const cs=all.map(q=>q.c),x0=log?Math.min(...cs)/1.3:0,x1=Math.max(...cs)*(log?1.3:1.05),y0=Math.floor(Math.min(...all.map(q=>q.s))/10)*10,y1=70;
-const X=c=>m.l+(W-m.l-m.r)*(log?Math.log(c/x0)/Math.log(x1/x0):c/x1),Y=s=>H-m.b-(H-m.t-m.b)*(s-y0)/(y1-y0);
+const X=c=>m.l+(W-m.l-m.r)*(1-(log?Math.log(c/x0)/Math.log(x1/x0):c/x1)),Y=s=>H-m.b-(H-m.t-m.b)*(s-y0)/(y1-y0);
 for(let s=y0;s<=y1;s+=10){E('line',{x1:m.l,x2:W-m.r,y1:Y(s),y2:Y(s),class:'grid'},svg);E('text',{x:m.l-7,y:Y(s)+4,'text-anchor':'end',class:'ax'},svg,s+'%')}
 let tk=log?[.02,.05,.1,.2,.5,1,2,5,10,20,50]:[0,1,2,3,4,5,6,7,8,9,10].map(i=>i*(x1>25?5:x1>12?2:1));tk.filter(c=>c>=x0&&c<=x1).forEach(c=>{E('line',{x1:X(c),x2:X(c),y1:m.t,y2:H-m.b,class:'grid'},svg);E('text',{x:X(c),y:H-m.b+16,'text-anchor':'middle',class:'ax'},svg,'$'+c)});
 E('text',{x:m.l,y:12,class:'ax'},svg,'점수');E('text',{x:W-m.r,y:H-6,'text-anchor':'end',class:'ax'},svg,'작업당 비용 (USD'+(log?', 로그 눈금':'')+')');
