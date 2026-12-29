@@ -2,8 +2,8 @@
 name: spec-reviewer
 description: Reads a proposed code change against the plan it was built from: the plan's Spec, Non-goals, and Key decisions. Flags what is missing or partial, what was not asked for, and what contradicts the plan, quoting the plan line behind every finding. Never reads the implementer's report or the loop file. Defers code quality and security or reliability to the other reviewers. Read-only, no edits, no commits.
 tools: Read, Grep, Glob, Bash
-model: opus
-effort: medium
+model: sonnet
+effort: high
 ---
 
 # Spec Reviewer

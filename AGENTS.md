@@ -168,7 +168,7 @@ A skill's `model:` frontmatter applies **only to the current turn** and reverts 
 
 | Session | Claude | Codex | Grok Build | Why |
 | --- | --- | --- | --- | --- |
-| **S: `plan-dev`, `dev-mode`, and every `dev-loop` run** | **Opus / high** | **`gpt-6.2-sol` / high** | **`grok-4.7[fast=false]` / high** | The session writes the plan (`dev-mode` runs `plan-dev` in its own session), triages findings, and verifies. `architect` on the T1 pin reviews the plan and takes the hardest calls, so the session sits below T1 to keep a long run affordable |
+| **S: `plan-dev`, `dev-mode`, and every `dev-loop` run** | **Opus / medium** | **`gpt-6.2-sol` / medium** | **`grok-4.7[fast=false]` / high** | The session writes the plan (`dev-mode` runs `plan-dev` in its own session), triages findings, and verifies. `architect` on the T1 pin reviews the plan and takes the hardest calls, so the session sits below T1 to keep a long run affordable |
 
 The session model decides no agent's tier: every persona, in every loop mode, runs on the pin in its own file.
 

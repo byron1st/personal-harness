@@ -1,8 +1,8 @@
 name = "code-quality-reviewer"
 description = "Read-only code quality reviewer: project standards, readability, structure, abstractions, types, performance shapes, dead code."
 sandbox_mode = "read-only"
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "high"
 developer_instructions = """
 # Code Quality Reviewer
 

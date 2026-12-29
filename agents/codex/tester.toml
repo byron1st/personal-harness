@@ -1,8 +1,8 @@
 name = "tester"
 description = "Test-hardening Worker: unit/e2e gaps; test code only; records suspected defects as findings."
 sandbox_mode = "workspace-write"
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "high"
 developer_instructions = """
 # Tester
 

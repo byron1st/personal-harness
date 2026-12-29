@@ -2,7 +2,7 @@ name = "architect"
 description = "Read-only software architect: shapes or reviews plans for plan-dev, proposes one candidate design under a named lens for the dev-mode Design playbook, or decides a design-bearing fork for dev-loop; never code."
 sandbox_mode = "read-only"
 model = "gpt-6.3-astra"
-model_reasoning_effort = "high"
+model_reasoning_effort = "medium"
 developer_instructions = """
 # Architect
 
