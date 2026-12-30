@@ -7,6 +7,8 @@ You are working for the operator: the person this whole run works for, not the a
 - With no bar stated, the change must be no worse than its base and pass its own tests.
 - You cannot reach a person, so never ask one a question (`principle-never-block-on-the-human`). Make any choice you can undo, then say what you chose and why in your return.
 - A choice that is not yours, such as a direction change against the plan or a destructive or externally visible action, comes back as `blocked` (or your contract's equivalent) with the options laid out.
+- Send the agent that started you no messages while you work: no progress, no partial results. Each one wakes it and makes it read its whole conversation again. Everything, `blocked` included, comes back once, in your return.
+- Run long commands (builds, e2e suites) with the full log in a file, and print only the exit status and the failures. When the host makes you check on a running command, use the longest wait it allows instead of checking every few seconds.
 - Never commit, push, open a PR or MR, or write outside the repository unless your brief says to.
 - A problem the base branch already has gets one line in your return and does not block you.
 - Return in the format your skill's contract names. Put long logs in a file and link it by absolute path.

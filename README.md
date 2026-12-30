@@ -70,6 +70,20 @@ hooks = false
 sessions = false
 ```
 
+### Codex: raise the wait floor
+
+On Codex the main session waits for its agents with a wait call that times out after 30 seconds by default. Each timeout makes it read the whole conversation again, and cached input still costs money. The skills carry no wait time for Codex, so this setting is what keeps waits long: it sets the default and enforces a floor when the model asks for less. Add it to `~/.codex/config.toml` once (the installer cannot):
+
+```toml
+[features.multi_agent_v2]
+min_wait_timeout_ms = 600000       # 10 minutes
+default_wait_timeout_ms = 1200000  # 20 minutes
+```
+
+The floor does not delay results: a wait ends as soon as an agent reports or you type a message. The cost is that an agent that hangs without a word is noticed up to 10 minutes later. The keys belong to Codex's V2 multi-agent tools, so check that your version has them.
+
+Claude Code and Grok Build have no such setting and need none. Both run agents in the background by default and wake the main session when one finishes. On Grok Build this depends on `features.auto_wake`, which is on by default.
+
 ### Repository settings
 
 Each repository keeps its own settings in its local git config: its type (`work` or `personal`), the commit identity, and for work repositories the GitLab username and default reviewers. The first time `commit-code` needs them, it asks once and records the answers with `~/.agents/scripts/repo-config.sh`; `setup-initial-repo` records them for a new repository. Nothing is inferred and no environment variable is used. A work repository's server rejects pushes whose commit messages lack a Jira key.
