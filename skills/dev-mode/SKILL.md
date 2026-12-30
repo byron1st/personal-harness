@@ -91,6 +91,7 @@ This section is `principle-never-block-on-the-human` applied to a run.
 - **Ad-hoc helpers** (bulk reads, log or trace parsing, transcript reading) use the host's general or explore agent, with the same `worker.md` first line. They return reduced findings, not raw payloads (`principle-guard-the-context-window`). Helpers that run in parallel each return to you and never write a shared file (`principle-separate-before-serializing-shared-state`).
 - **Fresh agent per task.** Give a retry or a follow-up to a new agent with the original brief, every later directive, and the prior agent's report. Resume an agent only when the work needs state that lives in it.
 - **Start every agent without this conversation's history.** On Codex, always pass `fork_turns="none"`: leaving it out copies the whole conversation into the agent, which costs more and ends its fresh eyes. The brief must stand alone: absolute paths to the plan, research, and changed files, plus the diff range, constraints, and every decision the agent needs.
+- **Wait without polling**, inside and outside `dev-loop`: follow Wait without polling in `$HOME/.agents/skills/dev-loop/SKILL.md`. Leave long builds and test suites to the agent that owns the step.
 - **You own every agent's output.** Read the diff or the return yourself before you build on it.
 - On Grok Build, agents nest one level deep. Helpers you start never start agents.
 

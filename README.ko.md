@@ -70,6 +70,20 @@ hooks = false
 sessions = false
 ```
 
+### Codex: 대기 시간 하한 올리기
+
+Codex에서는 메인 세션이 대기 호출로 에이전트를 기다리는데, 이 호출은 기본 30초면 타임아웃된다. 타임아웃될 때마다 대화 전체를 다시 읽고, 캐시된 입력에도 요금이 붙는다. 스킬에는 Codex 대기 시간을 적지 않았으므로 이 설정이 대기를 길게 유지한다. 기본값을 정하고, 모델이 더 짧게 요청해도 하한을 지키게 한다. `~/.codex/config.toml`에 아래를 한 번 넣는다(설치 스크립트가 대신 해주지 않는다).
+
+```toml
+[features.multi_agent_v2]
+min_wait_timeout_ms = 600000       # 10분
+default_wait_timeout_ms = 1200000  # 20분
+```
+
+하한을 올려도 결과가 늦게 오지는 않는다. 에이전트가 보고하거나 사용자가 메시지를 입력하면 대기는 바로 끝난다. 대신 아무 보고 없이 멈춘 에이전트는 최대 10분 늦게 발견한다. 이 키는 Codex의 V2 멀티 에이전트 도구에 속하므로 설치된 버전이 지원하는지 확인한다.
+
+Claude Code와 Grok Build에는 이런 설정이 없고 필요하지도 않다. 둘 다 기본으로 에이전트를 백그라운드에서 돌리고, 끝나면 메인 세션을 깨운다. Grok Build에서는 기본으로 켜져 있는 `features.auto_wake`가 이 동작을 맡는다.
+
 ### 레포 설정
 
 레포마다 자기 설정을 로컬 git config에 둔다. 타입(`work` 또는 `personal`), 커밋 identity, work 레포라면 GitLab username과 기본 리뷰어다. `commit-code`가 처음 필요할 때 한 번 묻고 `~/.agents/scripts/repo-config.sh`로 기록하며 새 레포는 `setup-initial-repo`가 기록한다. 추론하지 않고 환경변수도 쓰지 않는다. work 레포는 커밋 메시지에 Jira 키가 없으면 서버가 푸시를 거부한다.

@@ -70,6 +70,11 @@ One thing the brief must carry, because leaving it to description matching gets 
 
 **One stage at a time.** A stage starts only when the LOOP file's current round holds the previous stage's line with its `Stage Status`. Check for that line before you start each persona. An `implementer` still running means no `tester`, and a `tester` still running means no reviewer, however independent the work looks: a tester or reviewer that starts early reads a diff that is not finished, and its `pass` says nothing about the final change. When you send a persona more work after it returned, wait for its new return and log that too. Only the reviewers inside one REVIEWING stage run in parallel.
 
+**Wait without polling.** Every wake-up makes this session read its whole conversation again, so wake only for a result.
+
+- **The host reports an agent's completion on its own** (Claude Code, Grok Build): do not check on the agent. Its completion resumes you.
+- **Long builds and test suites belong to the stage's persona.** While a stage runs, do not run its checks yourself. When this session must run a long command, send the full log to a file and print only the exit status and the failures. If the host does not report its completion, check with the longest wait it allows.
+
 With multiple Fix-classified findings in one round, start one fresh `implementer` with a `fix-dev` brief per finding, sequentially — each brief carrying its `Finding ID` and `Loop context` — and re-enter TESTING/REVIEWING once, after all of them.
 
 **A finding that survives two fix rounds** (the same finding ID, or the same gate failing again after its fix) gets `principle-attack-the-premise` before a third brief: write down the premise both fixes shared, test it yourself, and append both to the round in the LOOP file. The third `fix-dev` brief carries the result; a refuted premise changes what the brief asks for. The check itself does not consume loop budget.
