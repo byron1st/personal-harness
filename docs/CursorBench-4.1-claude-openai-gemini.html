@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><title>CursorBench 4.1 점수와 비용</title><style>
 body{margin:0;background:var(--background,#fff);color:var(--foreground,#171717);font:13px/1.45 var(--font-sans,system-ui,sans-serif);
---gpt:light-dark(#257de0,#338ced);--claude:light-dark(#f47230,#e76624);--gemini:light-dark(#00b894,#00a888);--grok:light-dark(#6d4aff,#8b74ff)}
+--gpt:light-dark(#257de0,#338ced);--claude:light-dark(#f47230,#e76624);--gemini:light-dark(#00b894,#00a888);--grok:light-dark(#6d4aff,#8b74ff);--muse:light-dark(#d63384,#e85a9a)}
 .mut{color:var(--muted-foreground,#666)}
 .row{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:3px 0}
 .row>b{width:58px;font-weight:600;display:flex;align-items:center;gap:6px}.row>b i{width:12px;height:3px;border-radius:2px}
@@ -32,14 +32,16 @@ Haiku 5.5|S 48.4 1.14 344890 166|X 45.2 .56 149314 94|H 37.5 .31 77196 61|M 34.2
 Gemini Neon|X 65.4 10.67 136273 73|H 63.7 6.54 88596 56|M 57.7 3.07 47059 41|L 45.5 1.26 19580 26
 Gemini Carbon|H 61.5 8.52 114518 97|M 60.4 7.22 103189 83|L 55 8.64 48526 127
 Gemini Helium|X 57.4 2.01 78188 46|H 54.7 2.04 56819 46|M 45.3 .78 24094 29|L 29 .21 7941 15|N 25.4 .17 6210 13
-Grok 4.7|X 48.6 10.19 90268 110|H 46 6.88 65850 84|M 42.5 5.52 41173 70|L 31.5 2.73 14493 42`;
+Grok 4.7|X 48.6 10.19 90268 110|H 46 6.88 65850 84|M 42.5 5.52 41173 70|L 31.5 2.73 14493 42
+Muse Ember 1.1|S 47.1 .06 54930 112|X 46.2 .05 45276 98|H 45.8 .04 36704 87|M 42.5 .03 28416 72|L 38.6 .02 20240 57
+Muse Spark 1.3|S 41.9 2.89 56572 113|X 34.6 2.33 47142 96|H 32.1 1.97 36562 85|M 31.3 1.75 32034 77|L 27.5 1.13 20673 58|N 21.3 .69 12789 42`;
 const O='NLMHXS',NM={N:'None',L:'Low',M:'Medium',H:'High',X:'Extra High',S:'Max'};
-const D=RAW.split('\n').map(l=>{const[n,...p]=l.split('|');const v=n.startsWith('GPT')?'gpt':n.startsWith('Gemini')?'gemini':n.startsWith('Grok')?'grok':'claude';
-return{n,v,on:true,p:p.map(q=>{const a=q.split(' ');return{e:a[0],en:n=='Gemini Helium'&&a[0]=='N'?'Minimal':NM[a[0]],s:+a[1],c:+a[2],t:+a[3],k:+a[4]}}).sort((a,b)=>O.indexOf(a.e)-O.indexOf(b.e))}});
+const D=RAW.split('\n').map(l=>{const[n,...p]=l.split('|');const v=n.startsWith('GPT')?'gpt':n.startsWith('Gemini')?'gemini':n.startsWith('Grok')?'grok':n.startsWith('Muse')?'muse':'claude';
+return{n,v,on:true,p:p.map(q=>{const a=q.split(' ');return{e:a[0],en:a[0]=='N'&&(n=='Gemini Helium'||n=='Muse Spark 1.3')?'Minimal':NM[a[0]],s:+a[1],c:+a[2],t:+a[3],k:+a[4]}}).sort((a,b)=>O.indexOf(a.e)-O.indexOf(b.e))}});
 const $=i=>document.getElementById(i),svg=$('s'),tip=$('t');let log=true;
 const E=(t,a,p,x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p&&p.append(e);return e};
-for(const[v,nm]of[['gpt','GPT'],['claude','Claude'],['gemini','Gemini'],['grok','Grok']]){const r=document.createElement('div');r.className='row';const b=document.createElement('b'),i=document.createElement('i');i.style.background=`var(--${v})`;b.append(i,nm);r.append(b);
-D.filter(d=>d.v==v).forEach(d=>{const u=document.createElement('button');u.textContent=d.n.replace('Gemini ','');u.setAttribute('aria-pressed',d.on);d.u=u;u.onclick=()=>{d.on=!d.on;u.setAttribute('aria-pressed',d.on);sync();draw()};r.append(u)});$('c').append(r)}
+for(const[v,nm]of[['gpt','GPT'],['claude','Claude'],['gemini','Gemini'],['grok','Grok'],['muse','Muse']]){const r=document.createElement('div');r.className='row';const b=document.createElement('b'),i=document.createElement('i');i.style.background=`var(--${v})`;b.append(i,nm);r.append(b);
+D.filter(d=>d.v==v).forEach(d=>{const u=document.createElement('button');u.textContent=d.n.replace('Gemini ','').replace('Muse ','');u.setAttribute('aria-pressed',d.on);d.u=u;u.onclick=()=>{d.on=!d.on;u.setAttribute('aria-pressed',d.on);sync();draw()};r.append(u)});$('c').append(r)}
 function sync(){const a=D.every(d=>d.on);$('all').textContent=a?'모두 해제':'모두 선택';$('all').setAttribute('aria-pressed',a)}
 $('all').onclick=()=>{const on=!D.every(d=>d.on);D.forEach(d=>{d.on=on;d.u.setAttribute('aria-pressed',on)});sync();draw()};
 D.forEach(d=>d.p.forEach(q=>{const r=$('b').insertRow();[d.n,q.en,q.s.toFixed(1)+'%','$'+q.c.toFixed(2),q.t.toLocaleString(),q.k].forEach(x=>r.insertCell().textContent=x)}));
