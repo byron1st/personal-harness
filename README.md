@@ -294,8 +294,8 @@ Snapshot as of 2026-12-30. The S row is how you start the session (nothing enfor
 
 | Row | Claude Code | Codex | Grok Build |
 | --- | --- | --- | --- |
-| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / medium | `gpt-6.2-sol` / medium | `gpt-6.2-sol` / medium; fallback `grok-4.7` / medium |
-| T1: `architect`, `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `gpt-6.3-astra` / medium; fallback `grok-4.7[fast=false]` / high |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / medium | `gpt-6.2-sol` / medium | `claude-sonnet-5-6` / medium; fallback `grok-4.7` / medium |
+| T1: `architect`, `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `claude-opus-5-6` / high; fallback `grok-4.7[fast=false]` / high |
 | T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / high | `gpt-6.1-terra` / high | `muse-ember-1.1` / high; fallback `grok-4.7[fast=false]` / high |
 
  `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the three reviewers each own one review axis: security and reliability, code quality, and conformance to the plan's spec.
