@@ -1,8 +1,8 @@
 ---
 name: implementer
 description: "Implements an approved plan (`implement-dev`) or fixes one reviewed defect (`fix-dev`) with minimal-code discipline. Dispatch AFTER the plan or the finding is settled — the implementer writes the smallest correct change, not new scope. Do NOT use for planning, design exploration, or deciding whether work should happen at all. Never commits."
-model: grok-4.7[fast=false]
-effort: medium
+model: muse-ember-1.1
+effort: high
 permission_mode: default
 agents_md: true
 ---

@@ -290,17 +290,17 @@ Every persona in a tier runs the same model and effort on a host. The persona fi
 
 #### Models at a glance
 
-Snapshot as of 2026-12-29. The S row is how you start the session (nothing enforces it); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier.
+Snapshot as of 2026-12-30. The S row is how you start the session (nothing enforces it); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier. On Grok Build, the cell names the pin, then the fallback you use when that model does not run.
 
 | Row | Claude Code | Codex | Grok Build |
 | --- | --- | --- | --- |
-| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / medium | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / high |
-| T1: `architect`, `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `grok-4.7[fast=false]` / xhigh |
-| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / high | `gpt-6.1-terra` / high | `grok-4.7[fast=false]` / medium |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / medium | `gpt-6.2-sol` / medium | `gpt-6.2-sol` / medium; fallback `grok-4.7` / medium |
+| T1: `architect`, `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `gpt-6.3-astra` / medium; fallback `grok-4.7[fast=false]` / high |
+| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / high | `gpt-6.1-terra` / high | `muse-ember-1.1` / high; fallback `grok-4.7[fast=false]` / high |
 
  `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the three reviewers each own one review axis: security and reliability, code quality, and conformance to the plan's spec.
 
-Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error.
+Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error. The Grok Build column records the confirmed fallback for each tier.
 
 ### Runtime scripts
 

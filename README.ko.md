@@ -290,17 +290,17 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 
 #### 모델 한눈에 보기
 
-2026-12-29 기준 스냅샷이다. S 행은 세션을 시작할 때 고르는 값이라 강제되지 않는다. 페르소나 행은 페르소나 파일을 옮겨 적은 것이므로 `/setup-harness`로 tier를 옮기면 이 표도 고친다.
+2026-12-30 기준 스냅샷이다. S 행은 세션을 시작할 때 고르는 값이라 강제되지 않는다. 페르소나 행은 페르소나 파일을 옮겨 적은 것이므로 `/setup-harness`로 tier를 옮기면 이 표도 고친다. Grok Build 칸은 핀을 먼저 적고, 그 모델이 돌지 않을 때 쓰는 fallback을 뒤에 적는다.
 
 | 행 | Claude Code | Codex | Grok Build |
 | --- | --- | --- | --- |
-| S: `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | `opus` / medium | `gpt-6.2-sol` / medium | `grok-4.7[fast=false]` / high |
-| T1: `architect`, `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `grok-4.7[fast=false]` / xhigh |
-| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / high | `gpt-6.1-terra` / high | `grok-4.7[fast=false]` / medium |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | `opus` / medium | `gpt-6.2-sol` / medium | `gpt-6.2-sol` / medium; fallback `grok-4.7` / medium |
+| T1: `architect`, `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `gpt-6.3-astra` / medium; fallback `grok-4.7[fast=false]` / high |
+| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / high | `gpt-6.1-terra` / high | `muse-ember-1.1` / high; fallback `grok-4.7[fast=false]` / high |
 
  `architect`는 플랜을 다듬고 Design 후보를 내고 구현 중 갈림길을 정한다. `implementer`는 만들고 고치며 `tester`는 테스트만 쓴다. 리뷰어 셋은 각자 리뷰 축 하나를 맡는다. 보안과 신뢰성, 코드 품질, 그리고 plan의 spec과의 일치다.
 
-`CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다.
+`CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다. Grok Build 칸에는 tier마다 확인한 fallback을 적어 둔다.
 
 ### 런타임 스크립트
 

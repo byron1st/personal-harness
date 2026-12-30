@@ -168,7 +168,7 @@ A skill's `model:` frontmatter applies **only to the current turn** and reverts 
 
 | Session | Claude | Codex | Grok Build | Why |
 | --- | --- | --- | --- | --- |
-| **S: `plan-dev`, `dev-mode`, and every `dev-loop` run** | **Opus / medium** | **`gpt-6.2-sol` / medium** | **`grok-4.7[fast=false]` / high** | The session writes the plan (`dev-mode` runs `plan-dev` in its own session), triages findings, and verifies. `architect` on the T1 pin reviews the plan and takes the hardest calls, so the session sits below T1 to keep a long run affordable |
+| **S: `plan-dev`, `dev-mode`, and every `dev-loop` run** | **Opus / medium** | **`gpt-6.2-sol` / medium** | **`gpt-6.2-sol` / medium; fallback `grok-4.7` / medium** | The session writes the plan (`dev-mode` runs `plan-dev` in its own session), triages findings, and verifies. `architect` on the T1 pin reviews the plan and takes the hardest calls, so the session sits below T1 to keep a long run affordable |
 
 The session model decides no agent's tier: every persona, in every loop mode, runs on the pin in its own file.
 
@@ -180,7 +180,7 @@ The session model decides no agent's tier: every persona, in every loop mode, ru
 
 **Codex's `[agents] default_subagent_model` / `default_subagent_reasoning_effort` are fallbacks only** — they apply when neither the spawn call nor the role file sets a value, so they do not destroy role pins. Safer than Claude's env override.
 
-**Grok Build has no env-wide subagent model override like Claude's.** Agent frontmatter `model` + `effort` is the pin; `[subagents.models]` is optional and this harness does not use it as a second source of truth. Grok Build can fall back to a compatible model without an error when the plan does not include the pinned model, which matters most for a non-Grok pin such as a Claude model on T1. `SubagentStart` is non-blocking, so no hook can refuse a spawn on the wrong model.
+**Grok Build has no env-wide subagent model override like Claude's.** Agent frontmatter `model` + `effort` is the pin; `[subagents.models]` is optional and this harness does not use it as a second source of truth. Grok Build can fall back to a compatible model without an error when the plan does not include the pinned model. On this harness the T1 and T2 pins fall back to `grok-4.7[fast=false]` / high. `SubagentStart` is non-blocking, so no hook can refuse a spawn on the wrong model.
 
 ## Repository Settings
 

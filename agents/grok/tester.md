@@ -1,8 +1,8 @@
 ---
 name: tester
 description: Fills unit and e2e coverage gaps over a git-defined scope, working from the diff with fresh eyes rather than the author's narrative. Strictly test-code only — never edits production logic, and records suspected business-logic defects as findings instead of fixing them.
-model: grok-4.7[fast=false]
-effort: medium
+model: muse-ember-1.1
+effort: high
 permission_mode: default
 agents_md: true
 ---
