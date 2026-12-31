@@ -15,6 +15,7 @@ HARNESS_SKILLS=(
   figure-it-out
   fix-dev
   go-best-practices
+  humanize-korean
   dev-mode
   implement-dev
   learn-from-manual-edits
