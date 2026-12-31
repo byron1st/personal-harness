@@ -4,7 +4,7 @@
 
 **Claude Code**, **Codex**, **Grok Build**에서 쓰는 Agent Skills와 페르소나 서브에이전트 모음이다. 스킬은 모든 호스트가 함께 쓰고 페르소나는 호스트마다 변형이 하나씩 있다. 설치 스크립트 하나로 전부 제자리에 놓인다.
 
-업무에는 Codex만 쓴다. 개인 용도로는 Claude Code를 주력으로, Grok Build를 보조로 쓴다.
+업무의 주력은 Codex, 개인 작업의 주력은 Claude Code다. Grok Build는 둘 다의 보조다. 핀은 업무용 모델을 가리키고, 개인 플랜에서 그 모델이 없으면 grok-4.7로 떨어진다. 이 fallback은 직접 모두 돌려 확인했다.
 
 ## 설치
 
@@ -20,6 +20,7 @@
 | `gh` | personal 레포의 `commit-code` PR, `setup-initial-repo` 원격 생성 | `brew install gh` 후 `gh auth login` |
 | `glab` | work 레포의 `commit-code` MR | `brew install glab` 후 `glab auth login` |
 | `gcx` | `loki-log-search` | `gcx` 설치 후 `gcx config current-context` |
+| `python3` | `humanize-korean`의 점수·게이트 스크립트. 없어도 규칙 목록만으로 돈다 | macOS에 기본 포함, 또는 Python 3 설치 |
 
 쓰는 호스트(Claude Code, Codex, Grok Build)마다 아래 MCP 서버 두 개를 연결한다.
 
@@ -33,8 +34,8 @@
 ### 설치 스크립트 실행
 
 ```bash
-scripts/apply-to.sh codex             # 호스트 하나 (업무용)
-scripts/apply-to.sh claude grok       # 여러 개를 순서대로 (개인용 호스트)
+scripts/apply-to.sh codex grok        # 업무용 호스트
+scripts/apply-to.sh claude grok       # 개인용 호스트
 scripts/apply-to-all.sh               # 셋 다
 ```
 
@@ -255,6 +256,9 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 | "지난 1시간 payments 서비스 에러 찾아줘" | `loki-log-search` | 그 시간 범위를 `gcx`로 Loki에서 검색하고 찾은 걸 정리한다 |
 | "주문 시스템을 C&C 다이어그램으로 그려줘" | `cnc-view-authoring` | C&C Diagram DSL로 ```` ```cnc ```` 블록이나 `.cnc` 파일을 쓰고 문법을 검사한다. C&C 의미에서 벗어나는 요소는 그대로 그리고 한 줄로 알린다 |
 | "이 레포들 보고 C&C 뷰 재구축해 줘" | `cnc-view-reconstruction` | 저장소 소스에서 커넥터 중심의 C&C 뷰를 하나 정적으로 재구축한다. 코드가 3rd party나 표준 라이브러리를 부르는 경계에서 커넥터 후보를 찾고, 컴포넌트는 커넥터의 양 끝에서 얻으며, `cnc-view-authoring`을 읽은 뒤에만 그린다. 요청하면 JSON 인벤토리를 쓴다 |
+| "AI 티 없애줘", "윤문해줘", "번역투 고쳐줘" | `humanize-korean` | 한글 글을 86개 패턴에 맞춰 고친다. 사실·수치·인용은 그대로 둔다. Python이 되면 초안 점수를 재고 고친 글을 다시 검사한다. 원 출처는 [im-not-ai](https://github.com/epoko77-ai/im-not-ai)(MIT)다 |
+
+`humanize-korean`의 원 출처는 [im-not-ai](https://github.com/epoko77-ai/im-not-ai)이고 MIT 라이선스다. 사본은 `skills/humanize-korean/`에 있으며 원 프로젝트의 `LICENSE`도 함께 둔다.
 
 ## 하네스 구성
 
@@ -264,7 +268,7 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 | --- | --- |
 | 라우터 | `dev-mode`(playbook은 `skills/dev-mode/playbooks/`, 에이전트 계약은 `worker.md`) |
 | 개발 단계 | `plan-dev`, `dev-loop`, `implement-dev`, `test-dev`, `fix-dev`, `review-code`, `commit-code` |
-| 워크플로와 유지보수 | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `create-design-verification-skill`, `maintain-design-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
+| 워크플로와 유지보수 | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `create-design-verification-skill`, `maintain-design-verification-skill`, `unslop`, `humanize-korean`, `correct`, `reflect`, `learn-from-manual-edits` |
 | 단계가 읽는 규칙 | `go-best-practices`, `typescript-best-practices`, `library-docs` |
 | 사용자 전용 도구 | `setup-harness`, `mutation-test` |
 | 프로젝트와 노트 | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`, `cnc-view-authoring`, `cnc-view-reconstruction` |
@@ -290,17 +294,17 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 
 #### 모델 한눈에 보기
 
-2026-12-30 기준 스냅샷이다. S 행은 세션을 시작할 때 고르는 값이라 강제되지 않는다. 페르소나 행은 페르소나 파일을 옮겨 적은 것이므로 `/setup-harness`로 tier를 옮기면 이 표도 고친다. Grok Build 칸은 핀을 먼저 적고, 그 모델이 돌지 않을 때 쓰는 fallback을 뒤에 적는다.
+2026-12-31 기준 스냅샷이다. S 행은 세션을 시작할 때 고르는 값이라 강제되지 않는다. 페르소나 행은 페르소나 파일을 옮겨 적은 것이므로 `/setup-harness`로 tier를 옮기면 이 표도 고친다. Grok Build 칸은 핀을 먼저 적고, 그 모델이 돌지 않을 때 쓰는 fallback을 뒤에 적는다.
 
 | 행 | Claude Code | Codex | Grok Build |
 | --- | --- | --- | --- |
-| S: `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | `opus` / medium | `gpt-6.2-sol` / medium | `claude-sonnet-5-6` / medium; fallback `grok-4.7` / medium |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | `sonnet` / medium | `gpt-6.2-sol` / medium | `claude-sonnet-5-6` / medium; fallback `grok-4.7` / medium |
 | T1: `architect`, `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `claude-opus-5-6` / high; fallback `grok-4.7[fast=false]` / high |
-| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / medium | `gpt-6.1-terra` / high | `muse-ember-1.1` / high; fallback `grok-4.7[fast=false]` / high |
+| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / low | `gpt-6.1-terra` / high | `muse-ember-1.1` / high; fallback `grok-4.7[fast=false]` / high |
 
  `architect`는 플랜을 다듬고 Design 후보를 내고 구현 중 갈림길을 정한다. `implementer`는 만들고 고치며 `tester`는 테스트만 쓴다. 리뷰어 셋은 각자 리뷰 축 하나를 맡는다. 보안과 신뢰성, 코드 품질, 그리고 plan의 spec과의 일치다.
 
-`CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다. Grok Build 칸에는 tier마다 확인한 fallback을 적어 둔다.
+`CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다. 개인 플랜에서는 grok-4.7로 떨어진다. Grok Build 칸에는 tier마다 확인한 fallback을 적어 둔다.
 
 ### 런타임 스크립트
 
@@ -321,7 +325,7 @@ personal-harness/
 └── scripts/       # 설치 스크립트, setup-ctx7.sh, runtime/
 ```
 
-- **스킬.** 프론트매터에는 `name`, `description`만 두고 자동 로딩에서 숨길 스킬이면 `disable-model-invocation: true`와 Codex용 `agents/openai.yaml`(`policy.allow_implicit_invocation: false`)을 함께 둔다. 둘이 어긋나면 설치 스크립트가 멈춘다. 본문은 영어로 쓰고 호스트 도구 이름을 넣지 않는다. 새 스킬은 `scripts/install-shared.sh`의 `HARNESS_SKILLS`에 추가한다.
+- **스킬.** 프론트매터에는 `name`, `description`만 두고 자동 로딩에서 숨길 스킬이면 `disable-model-invocation: true`와 Codex용 `agents/openai.yaml`(`policy.allow_implicit_invocation: false`)을 함께 둔다. 둘이 어긋나면 설치 스크립트가 멈춘다. 본문은 영어로 쓰고 호스트 도구 이름을 넣지 않는다. `humanize-korean`만 원본의 한국어 본문을 유지한다. 새 스킬은 `scripts/install-shared.sh`의 `HARNESS_SKILLS`에 추가한다.
 - **페르소나.** Claude 변형을 먼저 고치고 같은 변경을 Codex와 Grok Build 형식으로 옮긴다. 무엇이 다른지는 [agents/AGENTS.md](agents/AGENTS.md)에 있다. 모델 핀은 `/setup-harness`로 바꾼다.
 - **Context7 CLI 참조.** `scripts/setup-ctx7.sh`가 `npx`로 최신 `ctx7`을 받아 `skills/library-docs/references/ctx7-cli.md`를 다시 만든다. 실행 후 다시 설치한다.
 - **무엇을 고쳤든** 쓰는 호스트에 대해 `scripts/apply-to.sh`를 다시 돌린다.

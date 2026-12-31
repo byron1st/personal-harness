@@ -4,7 +4,7 @@
 
 Agent Skills and persona subagents for Claude Code, Codex, and Grok Build. Skills are shared by every host; personas have one variant per host. One install script puts everything in place.
 
-I use Codex alone for work. For personal projects Claude Code is my main host and Grok Build the secondary one.
+Codex is the main work host and Claude Code is the main personal host. Grok Build is the secondary host for both. Its pins name the work models. On a personal plan those pins fall back to grok-4.7, which I confirmed by running every tier.
 
 ## Install
 
@@ -20,6 +20,7 @@ I use Codex alone for work. For personal projects Claude Code is my main host an
 | `gh` | `commit-code` PRs and `setup-initial-repo` remotes in personal repositories | `brew install gh`, then `gh auth login` |
 | `glab` | `commit-code` MRs in work repositories | `brew install glab`, then `glab auth login` |
 | `gcx` | `loki-log-search` | install `gcx`, then `gcx config current-context` |
+| `python3` | `humanize-korean` scoring and gate scripts; the skill still runs without it, on the rule list alone | already on macOS, or install Python 3 |
 
 Connect these two MCP servers in every host you use (Claude Code, Codex, Grok Build):
 
@@ -33,8 +34,8 @@ Connect these two MCP servers in every host you use (Claude Code, Codex, Grok Bu
 ### Run the installer
 
 ```bash
-scripts/apply-to.sh codex             # one host (work)
-scripts/apply-to.sh claude grok       # several, in order (personal hosts)
+scripts/apply-to.sh codex grok        # work hosts
+scripts/apply-to.sh claude grok       # personal hosts
 scripts/apply-to-all.sh               # all three
 ```
 
@@ -255,6 +256,9 @@ These load when your words match, with no slash command.
 | "find errors in the payments service in the last hour" | `loki-log-search` | A Loki search through `gcx` over the time range, with what it found |
 | "draw the order system as a C&C diagram" | `cnc-view-authoring` | A ```` ```cnc ```` block or `.cnc` file in the C&C Diagram DSL, grammar-checked, with a one-line note when an element falls outside C&C semantics |
 | "look at these repos and reconstruct the C&C view" | `cnc-view-reconstruction` | Rebuilds one connector-centered C&C view from repository source, statically. Connector candidates come from where the code calls third-party or standard libraries, components are the connectors' ends, and the view is drawn only after reading `cnc-view-authoring`. Writes a JSON inventory on request |
+| "remove the AI tells from this Korean", "humanize this Korean", "fix the translationese" | `humanize-korean` | Rewrites Korean prose against 86 patterns. Facts, numbers, and quotes stay as written. When Python can run, it scores the draft and checks the rewrite. The original source is [im-not-ai](https://github.com/epoko77-ai/im-not-ai) (MIT) |
+
+`humanize-korean` is vendored from [im-not-ai](https://github.com/epoko77-ai/im-not-ai) under the MIT license. The copy lives in `skills/humanize-korean/`, including that project's `LICENSE`.
 
 ## What is in the harness
 
@@ -264,7 +268,7 @@ These load when your words match, with no slash command.
 | --- | --- |
 | Router | `dev-mode` (playbooks in `skills/dev-mode/playbooks/`, the agent contract in `worker.md`) |
 | Development stages | `plan-dev`, `dev-loop`, `implement-dev`, `test-dev`, `fix-dev`, `review-code`, `commit-code` |
-| Workflow and upkeep | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `create-design-verification-skill`, `maintain-design-verification-skill`, `unslop`, `correct`, `reflect`, `learn-from-manual-edits` |
+| Workflow and upkeep | `figure-it-out`, `create-verification-skill`, `maintain-verification-skill`, `create-design-verification-skill`, `maintain-design-verification-skill`, `unslop`, `humanize-korean`, `correct`, `reflect`, `learn-from-manual-edits` |
 | Rules read by steps | `go-best-practices`, `typescript-best-practices`, `library-docs` |
 | User-only tools | `setup-harness`, `mutation-test` |
 | Projects and notes | `spec-creator`, `setup-initial-repo`, `chat-summary`, `loki-log-search`, `cnc-view-authoring`, `cnc-view-reconstruction` |
@@ -290,17 +294,17 @@ Every persona in a tier runs the same model and effort on a host. The persona fi
 
 #### Models at a glance
 
-Snapshot as of 2026-12-30. The S row is how you start the session (nothing enforces it); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier. On Grok Build, the cell names the pin, then the fallback you use when that model does not run.
+Snapshot as of 2026-12-31. The S row is how you start the session (nothing enforces it); persona rows mirror the persona files, so update this table when `/setup-harness` moves a tier. On Grok Build, the cell names the pin, then the fallback you use when that model does not run.
 
 | Row | Claude Code | Codex | Grok Build |
 | --- | --- | --- | --- |
-| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `opus` / medium | `gpt-6.2-sol` / medium | `claude-sonnet-5-6` / medium; fallback `grok-4.7` / medium |
+| S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `sonnet` / medium | `gpt-6.2-sol` / medium | `claude-sonnet-5-6` / medium; fallback `grok-4.7` / medium |
 | T1: `architect`, `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `claude-opus-5-6` / high; fallback `grok-4.7[fast=false]` / high |
-| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / medium | `gpt-6.1-terra` / high | `muse-ember-1.1` / high; fallback `grok-4.7[fast=false]` / high |
+| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / low | `gpt-6.1-terra` / high | `muse-ember-1.1` / high; fallback `grok-4.7[fast=false]` / high |
 
  `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the three reviewers each own one review axis: security and reliability, code quality, and conformance to the plan's spec.
 
-Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error. The Grok Build column records the confirmed fallback for each tier.
+Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error. A personal plan falls back to grok-4.7. The Grok Build column records the confirmed fallback for each tier.
 
 ### Runtime scripts
 
@@ -321,7 +325,7 @@ personal-harness/
 └── scripts/       # installers, setup-ctx7.sh, and runtime/
 ```
 
-- **Skills.** Frontmatter holds `name`, `description`, and, for a skill hidden from automatic loading, `disable-model-invocation: true` plus an `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. The installer stops when those two disagree. Bodies are in English and name no host tool. New skills go into `HARNESS_SKILLS` in `scripts/install-shared.sh`.
+- **Skills.** Frontmatter holds `name`, `description`, and, for a skill hidden from automatic loading, `disable-model-invocation: true` plus an `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. The installer stops when those two disagree. Bodies are in English and name no host tool, except `humanize-korean`, which keeps the upstream Korean body. New skills go into `HARNESS_SKILLS` in `scripts/install-shared.sh`.
 - **Personas.** Change the Claude variant first, then carry the change to Codex and Grok Build in their formats; [agents/AGENTS.md](agents/AGENTS.md) lists what differs. Change model pins with `/setup-harness`.
 - **Context7 CLI reference.** `scripts/setup-ctx7.sh` regenerates `skills/library-docs/references/ctx7-cli.md` from the latest `ctx7` through `npx`; reinstall afterwards.
 - **After any change**, run `scripts/apply-to.sh` for the hosts you use.
