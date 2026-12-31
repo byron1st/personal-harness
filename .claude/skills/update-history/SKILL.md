@@ -1,6 +1,7 @@
 ---
 name: update-history
-description: Update docs/HISTORY.md, the Korean narrative of how this harness has changed, with the turning points since it was last updated, and reweigh what is already written. Use whenever the user asks to update, refresh, catch up, or rewrite the harness history or changelog narrative ("히스토리 업데이트", "HISTORY.md 갱신", "변천사 정리", "최근 변화 역사에 반영"), even if they do not name the file.
+description: Update docs/HISTORY.md, the Korean narrative of how this harness has changed, with the turning points since it was last updated, and reweigh what is already written. Use only when the user runs /update-history.
+disable-model-invocation: true
 ---
 
 # update-history

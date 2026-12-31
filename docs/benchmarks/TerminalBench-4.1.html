@@ -16,7 +16,7 @@ button:focus-visible,.pt:focus-visible{outline:2px solid var(--ring,#888)}
 </style></head><body>
 <div class="row"><button id="all" aria-pressed="true">모두 해제</button></div>
 <div id="c"></div>
-<div class="row"><b>X축</b><button id="log" aria-pressed="true">로그</button><button id="lin" aria-pressed="false">선형</button><span class="mut">원 안: H high · X xhigh · ★ max &nbsp; 점선: 표시된 모델의 비용 대비 최고 점수</span></div>
+<div class="row"><b>X축</b><button id="xc" aria-pressed="true">비용</button><button id="xt" aria-pressed="false">토큰</button><button id="log" aria-pressed="true">로그</button><button id="lin" aria-pressed="false">선형</button><span class="mut" id="note">원 안: H high · X xhigh · ★ max &nbsp; 점선: 표시된 모델의 비용 대비 최고 점수</span></div>
 <div id="w"><svg id="s" role="group" aria-label="시도당 비용 대비 Terminal-Bench 점수"></svg><div id="t"></div></div>
 <details><summary>전체 수치 표</summary><table><thead><tr><th>모델</th><th>Effort</th><th>점수</th><th>비용/시도</th><th>토큰/시도</th><th>에이전트</th></tr></thead><tbody id="b"></tbody></table></details>
 <p class="mut" style="margin:8px 0 0">출처: tbench.ai Terminal-Bench 4.1. 점수는 66개 과제 × 5회 시도의 해결률입니다. 비용과 토큰은 공식 전체 실행 값을 330으로 나눈 시도당 평균입니다. 공식 보드의 최신 모델은 effort가 하나라서 점이 모델당 하나입니다. 작은 점수 차이는 유의미하지 않을 수 있습니다.</p>
@@ -39,7 +39,12 @@ Muse Spark 1.3|X 14.8 6.08 27305829 Muse Code`;
 const O='NLMHXS',NM={N:'None',L:'Low',M:'Medium',H:'High',X:'Extra High',S:'Max'};
 const D=RAW.split('\n').map(l=>{const[n,...p]=l.split('|');const v=n.startsWith('GPT')?'gpt':n.startsWith('Gemini')?'gemini':n.startsWith('Grok')?'grok':n.startsWith('Muse')?'muse':'claude';
 return{n,v,on:true,p:p.map(q=>{const a=q.split(' ');return{e:a[0],en:NM[a[0]],s:+a[1],c:+a[2],t:+a[3],k:a.slice(4).join(' ')}}).sort((a,b)=>O.indexOf(a.e)-O.indexOf(b.e))}});
-const $=i=>document.getElementById(i),svg=$('s'),tip=$('t');let log=true;
+const $=i=>document.getElementById(i),svg=$('s'),tip=$('t');let log=true,ax='c';
+const XV=q=>q[ax],XN={c:'비용',t:'토큰'},XL={c:'시도당 비용 (USD',t:'시도당 토큰'};
+function xticks(x0,x1){if(ax=='c')return(log?[.05,.1,.2,.5,1,2,5,10,20,50]:[0,1,2,3,4,5,6,7,8,9,10].map(i=>i*(x1>25?5:x1>12?2:1))).filter(v=>v>=x0&&v<=x1);const o=[];if(log){for(let p=10**Math.floor(Math.log10(Math.max(x0,1)));p<=x1*1.001;p*=10)for(const b of[1,2,5]){const v=b*p;if(v>=x0&&v<=x1)o.push(v)}}else{const raw=x1/6,mag=10**Math.floor(Math.log10(raw||1)),n=raw/mag,step=(n<1.5?1:n<3.5?2:n<7.5?5:10)*mag;for(let i=0,v=0;v<=x1+1e-9;i++,v=i*step)o.push(v)}return o}
+function xlab(v){if(ax=='c')return '$'+v;if(v>=1e6){const n=v/1e6;return(n%1?n.toFixed(1):n)+'M'}if(v>=1e3){const n=v/1e3;return(n%1?n.toFixed(1):n)+'k'}return String(v)}
+function xhead(q){return ax=='c'?'$'+q.c.toFixed(2):q.t.toLocaleString()+' 토큰'}
+function xrest(q){return ax=='c'?`${q.t.toLocaleString()} 토큰 · ${q.k}`:`$${q.c.toFixed(2)} · ${q.k}`}
 const E=(t,a,p,x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p&&p.append(e);return e};
 for(const[v,nm]of[['gpt','GPT'],['claude','Claude'],['gemini','Gemini'],['grok','Grok'],['muse','Muse']]){const r=document.createElement('div');r.className='row';const b=document.createElement('b'),i=document.createElement('i');i.style.background=`var(--${v})`;b.append(i,nm);r.append(b);
 D.filter(d=>d.v==v).forEach(d=>{const u=document.createElement('button');u.textContent=d.n.replace('Gemini ','').replace('Muse ','');u.setAttribute('aria-pressed',d.on);d.u=u;u.onclick=()=>{d.on=!d.on;u.setAttribute('aria-pressed',d.on);sync();draw()};r.append(u)});$('c').append(r)}
@@ -47,20 +52,22 @@ function sync(){const a=D.every(d=>d.on);$('all').textContent=a?'모두 해제':
 $('all').onclick=()=>{const on=!D.every(d=>d.on);D.forEach(d=>{d.on=on;d.u.setAttribute('aria-pressed',on)});sync();draw()};
 D.forEach(d=>d.p.forEach(q=>{const r=$('b').insertRow();[d.n,q.en,q.s.toFixed(1)+'%','$'+q.c.toFixed(2),q.t.toLocaleString(),q.k].forEach(x=>r.insertCell().textContent=x)}));
 $('log').onclick=()=>set(true);$('lin').onclick=()=>set(false);function set(l){log=l;$('log').setAttribute('aria-pressed',l);$('lin').setAttribute('aria-pressed',!l);draw()}
+function setAx(a){ax=a;['c','t'].forEach(k=>$('x'+k).setAttribute('aria-pressed',k==a));$('note').innerHTML='원 안: H high · X xhigh · ★ max &nbsp; 점선: 표시된 모델의 '+XN[a]+' 대비 최고 점수';draw()}
+$('xc').onclick=()=>setAx('c');$('xt').onclick=()=>setAx('t');
 function draw(){svg.replaceChildren();svg.classList.remove('dim');tip.style.display='none';
-const W=$('w').clientWidth||760,H=640,m={l:42,r:18,t:22,b:42},vis=D.filter(d=>d.on),all=vis.flatMap(d=>d.p);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+const W=$('w').clientWidth||760,H=640,m={l:42,r:18,t:22,b:42},vis=D.filter(d=>d.on),all=vis.flatMap(d=>d.p);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.setAttribute('aria-label',XL[ax].replace(' (USD','')+' 대비 Terminal-Bench 점수');
 if(!all.length)return;
-const cs=all.map(q=>q.c),x0=log?Math.min(...cs)/1.3:0,x1=Math.max(...cs)*(log?1.3:1.05),y0=Math.floor(Math.min(...all.map(q=>q.s))/10)*10,y1=80;
+const cs=all.map(XV),x0=log?Math.min(...cs)/1.3:0,x1=Math.max(...cs)*(log?1.3:1.05),y0=Math.floor(Math.min(...all.map(q=>q.s))/10)*10,y1=80;
 const X=c=>m.l+(W-m.l-m.r)*(1-(log?Math.log(c/x0)/Math.log(x1/x0):c/x1)),Y=s=>H-m.b-(H-m.t-m.b)*(s-y0)/(y1-y0);
 for(let s=y0;s<=y1;s+=10){E('line',{x1:m.l,x2:W-m.r,y1:Y(s),y2:Y(s),class:'grid'},svg);E('text',{x:m.l-7,y:Y(s)+4,'text-anchor':'end',class:'ax'},svg,s+'%')}
-let tk=log?[.05,.1,.2,.5,1,2,5,10,20,50]:[0,1,2,3,4,5,6,7,8,9,10].map(i=>i*(x1>25?5:x1>12?2:1));tk.filter(c=>c>=x0&&c<=x1).forEach(c=>{E('line',{x1:X(c),x2:X(c),y1:m.t,y2:H-m.b,class:'grid'},svg);E('text',{x:X(c),y:H-m.b+16,'text-anchor':'middle',class:'ax'},svg,'$'+c)});
-E('text',{x:m.l,y:12,class:'ax'},svg,'점수');E('text',{x:W-m.r,y:H-6,'text-anchor':'end',class:'ax'},svg,'시도당 비용 (USD'+(log?', 로그 눈금':'')+')');
-let best=-1,pf='';[...all].sort((a,b)=>a.c-b.c||b.s-a.s).forEach(q=>{if(q.s>best){best=q.s;pf+=(pf?'L':'M')+X(q.c)+' '+Y(q.s)}});E('path',{d:pf,fill:'none',stroke:'var(--muted-foreground,#666)','stroke-width':1.5,'stroke-dasharray':'3 4'},svg);
-const boxes=all.map(q=>[X(q.c)-8,Y(q.s)-8,X(q.c)+8,Y(q.s)+8]),hit=b=>boxes.reduce((s,o)=>s+Math.max(0,Math.min(b[2],o[2])-Math.max(b[0],o[0]))*Math.max(0,Math.min(b[3],o[3])-Math.max(b[1],o[1])),0);
-const ls=[];vis.forEach(d=>{const g=E('g',{class:'ser'},svg);d.g=g;E('path',{d:d.p.map((q,i)=>(i?'L':'M')+X(q.c)+' '+Y(q.s)).join(''),fill:'none',stroke:`var(--${d.v})`,'stroke-width':2,'stroke-linejoin':'round'},g);
-d.p.forEach(q=>{const x=X(q.c),y=Y(q.s),p=E('g',{class:'pt',tabindex:0,role:'img','aria-label':`${d.n} ${q.en}: ${q.s}%, $${q.c}`},g);E('circle',{cx:x,cy:y,r:12,fill:'transparent'},p);E('circle',{cx:x,cy:y,r:7,fill:'var(--background,#fff)',stroke:`var(--${d.v})`,'stroke-width':2},p);E('text',{x,y:y+3.2,'text-anchor':'middle',style:'font-size:9px;font-weight:700'},p,q.e=='S'?'★':q.e);
-const show=()=>{svg.classList.add('dim');g.classList.add('on');tip.replaceChildren();const b=document.createElement('b');b.textContent=`${q.s.toFixed(1)}% · $${q.c.toFixed(2)}`;const a=document.createElement('div');a.textContent=`${d.n} ${q.en}`;const z=document.createElement('div');z.className='mut';z.textContent=`${q.t.toLocaleString()} 토큰 · ${q.k}`;tip.append(b,a,z);tip.style.display='block';tip.style.left=Math.max(0,Math.min(x+14,W-tip.offsetWidth))+'px';tip.style.top=(y>90?y-tip.offsetHeight-12:y+16)+'px'},hide=()=>{svg.classList.remove('dim');g.classList.remove('on');tip.style.display='none'};
+xticks(x0,x1).forEach(c=>{E('line',{x1:X(c),x2:X(c),y1:m.t,y2:H-m.b,class:'grid'},svg);E('text',{x:X(c),y:H-m.b+16,'text-anchor':'middle',class:'ax'},svg,xlab(c))});
+E('text',{x:m.l,y:12,class:'ax'},svg,'점수');E('text',{x:W-m.r,y:H-6,'text-anchor':'end',class:'ax'},svg,XL[ax]+(ax=='c'?(log?', 로그 눈금)':')'):(log?' (로그 눈금)':'')));
+let best=-1,pf='';[...all].sort((a,b)=>XV(a)-XV(b)||b.s-a.s).forEach(q=>{if(q.s>best){best=q.s;pf+=(pf?'L':'M')+X(XV(q))+' '+Y(q.s)}});E('path',{d:pf,fill:'none',stroke:'var(--muted-foreground,#666)','stroke-width':1.5,'stroke-dasharray':'3 4'},svg);
+const boxes=all.map(q=>[X(XV(q))-8,Y(q.s)-8,X(XV(q))+8,Y(q.s)+8]),hit=b=>boxes.reduce((s,o)=>s+Math.max(0,Math.min(b[2],o[2])-Math.max(b[0],o[0]))*Math.max(0,Math.min(b[3],o[3])-Math.max(b[1],o[1])),0);
+const ls=[];vis.forEach(d=>{const g=E('g',{class:'ser'},svg);d.g=g;E('path',{d:d.p.map((q,i)=>(i?'L':'M')+X(XV(q))+' '+Y(q.s)).join(''),fill:'none',stroke:`var(--${d.v})`,'stroke-width':2,'stroke-linejoin':'round'},g);
+d.p.forEach(q=>{const x=X(XV(q)),y=Y(q.s),p=E('g',{class:'pt',tabindex:0,role:'img','aria-label':`${d.n} ${q.en}: ${q.s}%, ${xhead(q)}`},g);E('circle',{cx:x,cy:y,r:12,fill:'transparent'},p);E('circle',{cx:x,cy:y,r:7,fill:'var(--background,#fff)',stroke:`var(--${d.v})`,'stroke-width':2},p);E('text',{x,y:y+3.2,'text-anchor':'middle',style:'font-size:9px;font-weight:700'},p,q.e=='S'?'★':q.e);
+const show=()=>{svg.classList.add('dim');g.classList.add('on');tip.replaceChildren();const b=document.createElement('b');b.textContent=`${q.s.toFixed(1)}% · ${xhead(q)}`;const a=document.createElement('div');a.textContent=`${d.n} ${q.en}`;const z=document.createElement('div');z.className='mut';z.textContent=xrest(q);tip.append(b,a,z);tip.style.display='block';tip.style.left=Math.max(0,Math.min(x+14,W-tip.offsetWidth))+'px';tip.style.top=(y>90?y-tip.offsetHeight-12:y+16)+'px'},hide=()=>{svg.classList.remove('dim');g.classList.remove('on');tip.style.display='none'};
 p.onpointerenter=show;p.onpointerleave=hide;p.onfocus=show;p.onblur=hide});ls.push(d)});
-ls.forEach(d=>{const t=E('text',{class:'lab'},d.g,d.n),w=t.getComputedTextLength();let b=null;d.p.forEach((q,i)=>{const x=X(q.c),y=Y(q.s);[[12,4],[-12-w,4],[-w/2,-13],[-w/2,21],[9,-10],[9,18],[-9-w,-10],[-9-w,18],[14,-18],[14,30],[-14-w,-18],[-14-w,30],[-w/2,-28],[-w/2,36],[18,8],[-18-w,8]].forEach(([a,c],j)=>{const B=[x+a,y+c-10,x+a+w,y+c+3];if(B[0]<m.l||B[2]>W||B[1]<m.t-8||B[3]>H-m.b)return;const k=hit(B)+j*.5+(i==0||i==d.p.length-1?0:12);if(!b||k<b.k)b={k,B,x:x+a,y:y+c}})});if(b){t.setAttribute('x',b.x);t.setAttribute('y',b.y);boxes.push(b.B)}})}
+ls.forEach(d=>{const t=E('text',{class:'lab'},d.g,d.n),w=t.getComputedTextLength();let b=null;d.p.forEach((q,i)=>{const x=X(XV(q)),y=Y(q.s);[[12,4],[-12-w,4],[-w/2,-13],[-w/2,21],[9,-10],[9,18],[-9-w,-10],[-9-w,18],[14,-18],[14,30],[-14-w,-18],[-14-w,30],[-w/2,-28],[-w/2,36],[18,8],[-18-w,8]].forEach(([a,c],j)=>{const B=[x+a,y+c-10,x+a+w,y+c+3];if(B[0]<m.l||B[2]>W||B[1]<m.t-8||B[3]>H-m.b)return;const k=hit(B)+j*.5+(i==0||i==d.p.length-1?0:12);if(!b||k<b.k)b={k,B,x:x+a,y:y+c}})});if(b){t.setAttribute('x',b.x);t.setAttribute('y',b.y);boxes.push(b.B)}})}
 let pw=0;new ResizeObserver(()=>{const w=$('w').clientWidth;if(w!=pw){pw=w;draw()}}).observe($('w'));
 </script></body></html>

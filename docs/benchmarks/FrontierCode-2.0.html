@@ -1,0 +1,70 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>FrontierCode 2.0 점수와 비용</title><style>
+body{margin:0;background:var(--background,#fff);color:var(--foreground,#171717);font:13px/1.45 var(--font-sans,system-ui,sans-serif);
+--gpt:light-dark(#257de0,#338ced);--claude:light-dark(#f47230,#e76624);--gemini:light-dark(#00b894,#00a888);--grok:light-dark(#6d4aff,#8b74ff);--muse:light-dark(#d63384,#e85a9a)}
+.mut{color:var(--muted-foreground,#666)}
+.row{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:3px 0}
+.row>b{width:58px;font-weight:600;display:flex;align-items:center;gap:6px}.row>b i{width:12px;height:3px;border-radius:2px}
+button{font:inherit;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--border,#ddd);background:transparent;color:var(--muted-foreground,#666);cursor:pointer}
+button[aria-pressed=true]{background:var(--secondary,#f0f0f0);color:var(--secondary-foreground,#171717);border-color:var(--muted-foreground,#888)}
+button:focus-visible,.pt:focus-visible{outline:2px solid var(--ring,#888)}
+#w{position:relative;margin-top:8px}svg{display:block;width:100%}text{fill:var(--foreground,#171717);font-size:11px}
+.ax{fill:var(--muted-foreground,#666)}.grid{stroke:var(--border,#e5e5e5)}
+.ser{transition:opacity .12s}.dim .ser:not(.on){opacity:.13}
+.lab{font-weight:600;paint-order:stroke;stroke:var(--background,#fff);stroke-width:3px}
+#t{position:absolute;pointer-events:none;display:none;background:var(--popover,#fff);color:var(--popover-foreground,#171717);border:1px solid var(--border,#ddd);border-radius:8px;padding:7px 10px;white-space:nowrap;box-shadow:0 3px 12px #0003}
+#t b{font-size:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:3px 8px;border-bottom:1px solid var(--border,#e5e5e5)}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2),td:nth-child(6),th:nth-child(6){text-align:left}summary{cursor:pointer;margin-top:8px}
+</style></head><body>
+<div class="row"><button id="all" aria-pressed="true">모두 해제</button></div>
+<div id="c"></div>
+<div class="row"><b>X축</b><button id="xc" aria-pressed="true">비용</button><button id="xt" aria-pressed="false">토큰</button><button id="log" aria-pressed="true">로그</button><button id="lin" aria-pressed="false">선형</button><span class="mut" id="note">원 안: L low · M medium · H high · X xhigh · ★ max &nbsp; 점선: 표시된 모델의 비용 대비 최고 점수</span></div>
+<div id="w"><svg id="s" role="group" aria-label="실행당 비용 대비 FrontierCode 점수"></svg><div id="t"></div></div>
+<details><summary>전체 수치 표</summary><table><thead><tr><th>모델</th><th>Effort</th><th>점수</th><th>비용/실행</th><th>출력 토큰</th><th>하네스</th></tr></thead><tbody id="b"></tbody></table></details>
+<p class="mut" style="margin:8px 0 0">출처: cognition.com/frontiercode (2.0). 점수는 루브릭 가중 점수이며, 차단 기준을 통과하지 못한 실행은 0점입니다. 비용은 공개 API 단가 기준 실행당 평균이고, 토큰은 출력 토큰입니다. 같은 대상 중 GPT-6.1 Terra, Muse Ember 1.1, Muse Spark 1.3은 공식 보드에 없어 넣지 않았습니다. 작은 점수 차이는 유의미하지 않을 수 있습니다.</p>
+<script>
+const RAW=`GPT-6.3 Astra|L 18.3 0.74 2989 Codex|M 35.3 1.34 5964 Codex|H 39.3 2.22 11067 Codex|X 43.9 2.89 17918 Codex|S 44.1 4.56 37728 Codex
+GPT-6.2 Sol|L 33.1 0.40 9789 Codex|M 38.3 0.69 16457 Codex|H 39.7 0.88 22415 Codex|X 39.8 0.98 26387 Codex|S 43.8 1.29 38078 Codex
+GPT-6 Luna|L 4.1 0.02 6519 Codex|M 16.1 0.09 31360 Codex|H 16.5 0.12 42170 Codex|X 18.4 0.13 50565 Codex|S 22.7 0.17 79659 Codex
+Fable 5.2|L 35.3 2.62 23907 Claude Code|M 38.8 3.10 28384 Claude Code|H 46.2 8.40 75978 Claude Code|X 50.2 17.73 156009 Claude Code|S 48.2 55.87 417808 Claude Code
+Opus 5.6|L 56.2 1.28 23854 Claude Code|M 56.0 1.35 25485 Claude Code|H 55.7 1.82 34495 Claude Code|X 57.6 3.12 60472 Claude Code|S 56.0 12.68 269536 Claude Code
+Sonnet 5.6|L 42.1 0.48 17236 Claude Code|M 46.6 0.59 21447 Claude Code|H 49.5 0.96 37306 Claude Code|X 52.1 1.61 67032 Claude Code|S 52.0 3.79 159688 Claude Code
+Haiku 5.5|L 10.6 0.07 39366 Claude Code|M 14.1 0.10 57582 Claude Code|H 19.3 0.14 80993 Claude Code|X 22.9 0.23 127735 Claude Code|S 28.9 0.37 205112 Claude Code
+Gemini Neon|L 27.4 0.96 21049 Antigravity CLI|M 38.2 2.17 45888 Antigravity CLI|H 46.2 4.38 85592 Antigravity CLI|X 44.8 7.67 127992 Antigravity CLI
+Gemini Carbon|L 31.5 7.72 51553 Antigravity CLI|M 40.9 4.49 114385 Antigravity CLI|H 42.6 5.06 127641 Antigravity CLI
+Gemini Helium|L 7.9 0.27 10767 Antigravity CLI|M 22.3 0.63 25207 Antigravity CLI|H 32.9 1.11 50601 Antigravity CLI|X 37.0 1.24 60572 Antigravity CLI
+Grok 4.7|L 21.1 3.87 38161 Grok Build|M 26.1 8.03 72180 Grok Build|H 26.5 11.09 94341 Grok Build|X 28.9 14.36 110790 Grok Build
+Muse Wonder|L 21.6 1.84 20301 Muse Code|M 23.9 2.53 26714 Muse Code|H 24.9 3.14 32832 Muse Code|X 25.3 3.79 38672 Muse Code`;
+const O='NLMHXS',NM={N:'None',L:'Low',M:'Medium',H:'High',X:'Extra High',S:'Max'};
+const D=RAW.split('\n').map(l=>{const[n,...p]=l.split('|');const v=n.startsWith('GPT')?'gpt':n.startsWith('Gemini')?'gemini':n.startsWith('Grok')?'grok':n.startsWith('Muse')?'muse':'claude';
+return{n,v,on:true,p:p.map(q=>{const a=q.split(' ');return{e:a[0],en:NM[a[0]],s:+a[1],c:+a[2],t:+a[3],k:a.slice(4).join(' ')}}).sort((a,b)=>O.indexOf(a.e)-O.indexOf(b.e))}});
+const $=i=>document.getElementById(i),svg=$('s'),tip=$('t');let log=true,ax='c';
+const XV=q=>q[ax],XN={c:'비용',t:'토큰'},XL={c:'실행당 비용 (USD',t:'실행당 출력 토큰'};
+function xticks(x0,x1){if(ax=='c')return(log?[.02,.05,.1,.2,.5,1,2,5,10,20,50]:[0,1,2,3,4,5,6,7,8,9,10].map(i=>i*(x1>25?5:x1>12?2:1))).filter(v=>v>=x0&&v<=x1);const o=[];if(log){for(let p=10**Math.floor(Math.log10(Math.max(x0,1)));p<=x1*1.001;p*=10)for(const b of[1,2,5]){const v=b*p;if(v>=x0&&v<=x1)o.push(v)}}else{const raw=x1/6,mag=10**Math.floor(Math.log10(raw||1)),n=raw/mag,step=(n<1.5?1:n<3.5?2:n<7.5?5:10)*mag;for(let i=0,v=0;v<=x1+1e-9;i++,v=i*step)o.push(v)}return o}
+function xlab(v){if(ax=='c')return '$'+v;if(v>=1e6){const n=v/1e6;return(n%1?n.toFixed(1):n)+'M'}if(v>=1e3){const n=v/1e3;return(n%1?n.toFixed(1):n)+'k'}return String(v)}
+function xhead(q){return ax=='c'?'$'+q.c.toFixed(2):q.t.toLocaleString()+' 출력 토큰'}
+function xrest(q){return ax=='c'?`${q.t.toLocaleString()} 출력 토큰 · ${q.k}`:`$${q.c.toFixed(2)} · ${q.k}`}
+const E=(t,a,p,x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p&&p.append(e);return e};
+for(const[v,nm]of[['gpt','GPT'],['claude','Claude'],['gemini','Gemini'],['grok','Grok'],['muse','Muse']]){const r=document.createElement('div');r.className='row';const b=document.createElement('b'),i=document.createElement('i');i.style.background=`var(--${v})`;b.append(i,nm);r.append(b);
+D.filter(d=>d.v==v).forEach(d=>{const u=document.createElement('button');u.textContent=d.n.replace('Gemini ','').replace('Muse ','');u.setAttribute('aria-pressed',d.on);d.u=u;u.onclick=()=>{d.on=!d.on;u.setAttribute('aria-pressed',d.on);sync();draw()};r.append(u)});$('c').append(r)}
+function sync(){const a=D.every(d=>d.on);$('all').textContent=a?'모두 해제':'모두 선택';$('all').setAttribute('aria-pressed',a)}
+$('all').onclick=()=>{const on=!D.every(d=>d.on);D.forEach(d=>{d.on=on;d.u.setAttribute('aria-pressed',on)});sync();draw()};
+D.forEach(d=>d.p.forEach(q=>{const r=$('b').insertRow();[d.n,q.en,q.s.toFixed(1)+'%','$'+q.c.toFixed(2),q.t.toLocaleString(),q.k].forEach(x=>r.insertCell().textContent=x)}));
+$('log').onclick=()=>set(true);$('lin').onclick=()=>set(false);function set(l){log=l;$('log').setAttribute('aria-pressed',l);$('lin').setAttribute('aria-pressed',!l);draw()}
+function setAx(a){ax=a;['c','t'].forEach(k=>$('x'+k).setAttribute('aria-pressed',k==a));$('note').innerHTML='원 안: L low · M medium · H high · X xhigh · ★ max &nbsp; 점선: 표시된 모델의 '+XN[a]+' 대비 최고 점수';draw()}
+$('xc').onclick=()=>setAx('c');$('xt').onclick=()=>setAx('t');
+function draw(){svg.replaceChildren();svg.classList.remove('dim');tip.style.display='none';
+const W=$('w').clientWidth||760,H=640,m={l:42,r:18,t:22,b:42},vis=D.filter(d=>d.on),all=vis.flatMap(d=>d.p);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.setAttribute('aria-label',XL[ax].replace(' (USD','')+' 대비 FrontierCode 점수');
+if(!all.length)return;
+const cs=all.map(XV),x0=log?Math.min(...cs)/1.3:0,x1=Math.max(...cs)*(log?1.3:1.05),y0=Math.floor(Math.min(...all.map(q=>q.s))/10)*10,y1=70;
+const X=c=>m.l+(W-m.l-m.r)*(1-(log?Math.log(c/x0)/Math.log(x1/x0):c/x1)),Y=s=>H-m.b-(H-m.t-m.b)*(s-y0)/(y1-y0);
+for(let s=y0;s<=y1;s+=10){E('line',{x1:m.l,x2:W-m.r,y1:Y(s),y2:Y(s),class:'grid'},svg);E('text',{x:m.l-7,y:Y(s)+4,'text-anchor':'end',class:'ax'},svg,s+'%')}
+xticks(x0,x1).forEach(c=>{E('line',{x1:X(c),x2:X(c),y1:m.t,y2:H-m.b,class:'grid'},svg);E('text',{x:X(c),y:H-m.b+16,'text-anchor':'middle',class:'ax'},svg,xlab(c))});
+E('text',{x:m.l,y:12,class:'ax'},svg,'점수');E('text',{x:W-m.r,y:H-6,'text-anchor':'end',class:'ax'},svg,XL[ax]+(ax=='c'?(log?', 로그 눈금)':')'):(log?' (로그 눈금)':'')));
+let best=-1,pf='';[...all].sort((a,b)=>XV(a)-XV(b)||b.s-a.s).forEach(q=>{if(q.s>best){best=q.s;pf+=(pf?'L':'M')+X(XV(q))+' '+Y(q.s)}});E('path',{d:pf,fill:'none',stroke:'var(--muted-foreground,#666)','stroke-width':1.5,'stroke-dasharray':'3 4'},svg);
+const boxes=all.map(q=>[X(XV(q))-8,Y(q.s)-8,X(XV(q))+8,Y(q.s)+8]),hit=b=>boxes.reduce((s,o)=>s+Math.max(0,Math.min(b[2],o[2])-Math.max(b[0],o[0]))*Math.max(0,Math.min(b[3],o[3])-Math.max(b[1],o[1])),0);
+const ls=[];vis.forEach(d=>{const g=E('g',{class:'ser'},svg);d.g=g;E('path',{d:d.p.map((q,i)=>(i?'L':'M')+X(XV(q))+' '+Y(q.s)).join(''),fill:'none',stroke:`var(--${d.v})`,'stroke-width':2,'stroke-linejoin':'round'},g);
+d.p.forEach(q=>{const x=X(XV(q)),y=Y(q.s),p=E('g',{class:'pt',tabindex:0,role:'img','aria-label':`${d.n} ${q.en}: ${q.s}%, ${xhead(q)}`},g);E('circle',{cx:x,cy:y,r:12,fill:'transparent'},p);E('circle',{cx:x,cy:y,r:7,fill:'var(--background,#fff)',stroke:`var(--${d.v})`,'stroke-width':2},p);E('text',{x,y:y+3.2,'text-anchor':'middle',style:'font-size:9px;font-weight:700'},p,q.e=='S'?'★':q.e);
+const show=()=>{svg.classList.add('dim');g.classList.add('on');tip.replaceChildren();const b=document.createElement('b');b.textContent=`${q.s.toFixed(1)}% · ${xhead(q)}`;const a=document.createElement('div');a.textContent=`${d.n} ${q.en}`;const z=document.createElement('div');z.className='mut';z.textContent=xrest(q);tip.append(b,a,z);tip.style.display='block';tip.style.left=Math.max(0,Math.min(x+14,W-tip.offsetWidth))+'px';tip.style.top=(y>90?y-tip.offsetHeight-12:y+16)+'px'},hide=()=>{svg.classList.remove('dim');g.classList.remove('on');tip.style.display='none'};
+p.onpointerenter=show;p.onpointerleave=hide;p.onfocus=show;p.onblur=hide});ls.push(d)});
+ls.forEach(d=>{const t=E('text',{class:'lab'},d.g,d.n),w=t.getComputedTextLength();let b=null;d.p.forEach((q,i)=>{const x=X(XV(q)),y=Y(q.s);[[12,4],[-12-w,4],[-w/2,-13],[-w/2,21],[9,-10],[9,18],[-9-w,-10],[-9-w,18],[14,-18],[14,30],[-14-w,-18],[-14-w,30],[-w/2,-28],[-w/2,36],[18,8],[-18-w,8]].forEach(([a,c],j)=>{const B=[x+a,y+c-10,x+a+w,y+c+3];if(B[0]<m.l||B[2]>W||B[1]<m.t-8||B[3]>H-m.b)return;const k=hit(B)+j*.5+(i==0||i==d.p.length-1?0:12);if(!b||k<b.k)b={k,B,x:x+a,y:y+c}})});if(b){t.setAttribute('x',b.x);t.setAttribute('y',b.y);boxes.push(b.B)}})}
+let pw=0;new ResizeObserver(()=>{const w=$('w').clientWidth;if(w!=pw){pw=w;draw()}}).observe($('w'));
+</script></body></html>
