@@ -2,7 +2,7 @@
 
 Which tier each persona sits in and why, and how each platform writes a pin. This file loads automatically when working with files under `agents/`; the tier *definitions* live in the root `AGENTS.md` `## Model Tier` section.
 
-**The pins themselves are not written here.** Every persona in a tier runs the same model and effort on a given platform, and the persona files are the source of truth for which; the README's "Models at a glance" table is a copy that `/setup-harness` keeps in step. `/setup-harness` shows the current pins (`scripts/tier.sh show` in that skill) and moves a whole tier on one platform at once. Do not hand-edit one persona's pin: a tier that drifts apart inside one platform is the mistake this layout exists to prevent.
+**The pins themselves are not written here.** Every persona in a tier (T1, T2, or T3) runs the same model and effort on a given platform, and the persona files are the source of truth for which; the README's "Models at a glance" table is a copy that `/setup-harness` keeps in step. `/setup-harness` shows the current pins (`scripts/tier.sh show` in that skill) and moves a whole tier on one platform at once. Do not hand-edit one persona's pin: a tier that drifts apart inside one platform is the mistake this layout exists to prevent.
 
 ## Tiers
 
@@ -10,7 +10,7 @@ Which tier each persona sits in and why, and how each platform writes a pin. Thi
 | --- | --- | --- |
 | `architect` | T1 | Architecture calls and expensive-to-reverse forks are irreversible and unverifiable; one read-only persona serves `plan-dev`, the Design playbook's candidates, and the loop's `needs-design-decision` |
 | `security-reliability-reviewer` | T1 | A missed authz bypass or a race that corrupts state is unrecoverable once shipped, and counterfactual simulation of attacks and partial failure is the first thing weaker models lose. Runs only in `full` |
-| `implementer` | T2 | The plan is the spec and tests and review check the result, but the role reads plan, research, conventions, and code at once; also runs `fix-dev` briefs, one defect per instance |
+| `implementer` | T3 | The plan is the spec and tests and review check the result, but the role reads plan, research, conventions, and code at once; also runs `fix-dev` briefs, one defect per instance |
 | `tester` | T2 | Unit and e2e gaps against a green suite; barred from production code; quality gate next to `light`'s two T2 reviewers |
 | `code-quality-reviewer` | T2 | Specified pattern matching against the surrounding code, the project rules, and known code smells |
 | `spec-reviewer` | T2 | The plan's `## Spec` is the specification, and every finding quotes the plan line it rests on |
@@ -27,7 +27,7 @@ Each persona body carries the same reasoning on its `Tier:` line, which is also 
 
 **Codex:** never `model_reasoning_effort = "ultra"`; it adds automatic task delegation that collides with this harness's own dispatch, and `tier.sh` refuses it.
 
-**Grok Build:** subagent nesting depth is **1**, so the implementer must not start `architect`; it returns `needs-design-decision` and the loop starts the architect. A pin on a non-Grok model depends on the plan including it; when it does not, Grok Build falls back to a compatible model without an error. A personal plan falls back to grok-4.7: the T1 pin (`claude-opus-5-6` / high) and the T2 pin (`muse-ember-1.1` / high) fall back to `grok-4.7[fast=false]` / high. Turn off Grok's `[compat.*]` scanners so pure Grok agent and hook paths win and skills load from `~/.agents/skills`.
+**Grok Build:** subagent nesting depth is **1**, so the implementer must not start `architect`; it returns `needs-design-decision` and the loop starts the architect. A pin on a non-Grok model depends on the plan including it; when it does not, Grok Build falls back to a compatible model without an error. A personal plan falls back to grok-4.7: the T1 pin (`claude-opus-5-6` / high), the T3 pin (`muse-ember-1.1` / high), and the T2 pin (`gpt-6.1-terra` / high) fall back to `grok-4.7[fast=false]` / high. Turn off Grok's `[compat.*]` scanners so pure Grok agent and hook paths win and skills load from `~/.agents/skills`.
 
 **One persona per pin set.** A new procedure goes into a skill and reaches an existing persona through its brief; a new persona is justified only by a different tier or a different read/write switch. Review axes are the one exception: each reviewer is a separate persona because its lens lives in its system prompt, and a lens passed in a brief would be re-sent every round and blur with the others. Fixing is an `implementer` instance with a `fix-dev` brief, fresh per defect, and `architect`'s three jobs are chosen by the brief the same way.
 

@@ -166,7 +166,7 @@ Each stage of the Feature flow also runs alone, in the current session, with no 
 /setup-harness codex T2 gpt-6.2-sol high
 ```
 
-Run it when you want to see which model each persona runs on, or move a whole tier to a new model. Without arguments it shows one table per host (agent, tier, model, effort). With a host, tier, model, and effort it rewrites those two fields in every persona of that tier, then reinstalls that host. It asks for whatever you left out, and for a model name it cannot map to the host's ID, because a wrong ID can fall back to another model without an error. Codex refuses `ultra` and Grok Build has no `max`. The change stays uncommitted in the harness checkout; commit it yourself or ask for it.
+Run it when you want to see which model each persona runs on, or move a whole tier to a new model. T3 is `implementer`. T2 is `tester`, `code-quality-reviewer`, and `spec-reviewer`. Without arguments it shows one table per host (agent, tier, model, effort). With a host, tier (`T1`, `T2`, or `T3`), model, and effort it rewrites those two fields in every persona of that tier, then reinstalls that host. It asks for whatever you left out, and for a model name it cannot map to the host's ID, because a wrong ID can fall back to another model without an error. Codex refuses `ultra` and Grok Build has no `max`. The change stays uncommitted in the harness checkout; commit it yourself or ask for it.
 
 #### `/create-verification-skill`
 
@@ -288,9 +288,10 @@ These load when your words match, with no slash command.
 | --- | --- | --- |
 | S orchestration | `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | Planning, triage, and verification across a long run; picked when the session starts |
 | T1 judgment | `architect`, `security-reliability-reviewer` | Decisions that are expensive to reverse and cannot be checked by a machine |
-| T2 execution | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | Specified work whose result a machine can check |
+| T2 execution | `tester`, `code-quality-reviewer`, `spec-reviewer` | Specified test and review work whose result a machine can check |
+| T3 execution | `implementer` | Specified implementation whose result a machine can check |
 
-Every persona in a tier runs the same model and effort on a host. The persona files are the source of truth for the pins; run `/setup-harness` to see the live values or change them.
+Every persona in a tier runs the same model and effort on a host. Claude Code and Codex currently pin T2 and T3 to the same model; Grok Build pins them separately. The persona files are the source of truth for the pins; run `/setup-harness` to see the live values or change them.
 
 #### Models at a glance
 
@@ -300,11 +301,12 @@ Snapshot as of 2026-12-31. The S row is how you start the session (nothing enfor
 | --- | --- | --- | --- |
 | S: `/plan-dev`, `/dev-mode`, `/dev-loop` sessions | `sonnet` / medium | `gpt-6.2-sol` / medium | `claude-sonnet-5-6` / medium; fallback `grok-4.7` / medium |
 | T1: `architect`, `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `claude-opus-5-6` / high; fallback `grok-4.7[fast=false]` / high |
-| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / medium | `gpt-6.1-terra` / high | `muse-ember-1.1` / high; fallback `grok-4.7[fast=false]` / high |
+| T2: `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / medium | `gpt-6.1-terra` / high | `gpt-6.1-terra` / high; fallback `grok-4.7[fast=false]` / high |
+| T3: `implementer` | `sonnet` / medium | `gpt-6.1-terra` / high | `muse-ember-1.1` / high; fallback `grok-4.7[fast=false]` / high |
 
  `architect` shapes plans, proposes Design candidates, and decides forks mid-implementation; `implementer` builds and fixes; `tester` writes tests only; the three reviewers each own one review axis: security and reliability, code quality, and conformance to the plan's spec.
 
-Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error. A personal plan falls back to grok-4.7. The Grok Build column records the confirmed fallback for each tier.
+Leave `CLAUDE_CODE_SUBAGENT_MODEL` unset: it overrides every persona pin at once. On Grok Build, a pin on a model your plan does not include falls back to another model without an error. A personal plan falls back to grok-4.7. The Grok Build column records the fallback for each persona row.
 
 ### Runtime scripts
 
