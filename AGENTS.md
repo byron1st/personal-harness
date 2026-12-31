@@ -79,7 +79,7 @@ Each skill under `skills/<name>/` is shared across hosts. See each skill's `SKIL
 | `humanize-korean` | Rewrites Korean prose that reads machine-written. Keeps facts, numbers, and quotes. Vendored from [im-not-ai](https://github.com/epoko77-ai/im-not-ai) (MIT) | Automatic loading from plain words such as "AI 티 없애줘", "윤문해줘", "번역투 고쳐줘" | None |
 | `correct` | Makes a repeated mistake class impossible: architecture, then types, then a lint whose error names the fix, then a test, docs last; proves each check fails on a real past mistake | `dev-mode` on a repeated correction · `learn-from-manual-edits` on a repeated convention · `figure-it-out` Phase E · `reflect` Backlog | Commits · `## Enforced Rules` table in the instruction file |
 | `mutation-test` | Runs mutation testing over a git scope and adds tests until efficacy reaches 80%, test code only. The only place mutation runs: no loop mode, playbook, or persona runs it | User-invoked only (`/mutation-test`); hidden from the model and named by no step | Test code |
-| `setup-harness` | Shows the persona pins and moves a whole tier (T1 or T2) on one platform to a new model and effort through `scripts/tier.sh`, then reinstalls that platform | User-invoked only (`/setup-harness`); hidden from the model | Persona files in the harness checkout (left uncommitted) |
+| `setup-harness` | Shows the persona pins and moves a whole tier (T1, T2, or T3) on one platform to a new model and effort through `scripts/tier.sh`, then reinstalls that platform | User-invoked only (`/setup-harness`); hidden from the model | Persona files in the harness checkout (left uncommitted) |
 | `reflect` | Mines the session (and its run directory) for durable learnings, routes each to a harness skill, agent, or the verify skill, and edits the harness source after approval | User-invoked; finds the checkout through `~/.agents/harness-source` | Commit on a `reflect/<date>` branch in the harness repo |
 
 **Principles:** one skill per principle, read by name. `dev-mode`'s Principles section routes each situation to its principle, and `worker.md` tells every agent to read the ones its brief names.
@@ -152,12 +152,12 @@ The tier of a role is a property of the work, not of the model generation. Each 
 | --- | --- | --- |
 | **S orchestration** | The session that plans, triages findings, and verifies; judgment across a long run, so a strong model, set below T1 in model or effort to keep a long run affordable | `/plan-dev` · `/dev-mode` · `/dev-loop` sessions (chosen when the session starts, not pinned in a file) |
 | **T1 judgment** | Irreversible decisions that cannot be machine-verified | `architect` · `security-reliability-reviewer` |
-| **T2 execution** | Specified work whose result is machine-checkable | `implementer` · `tester` · `code-quality-reviewer` · `spec-reviewer` |
-| **T3 mechanical** | Transformation and aggregation with no real judgement | *(unused — see below)* |
+| **T2 execution** | Specified test and review work whose result is machine-checkable | `tester` · `code-quality-reviewer` · `spec-reviewer` |
+| **T3 execution** | Specified implementation whose result is machine-checkable | `implementer` |
 
-Every persona in a tier runs the same model and effort on a given platform. **The persona files are the source of truth for the pins.** The README's "Models at a glance" table is the one copy, kept for reading; update it (both READMEs) whenever a tier moves. `/setup-harness` (user-invoked only) shows them and moves a whole tier on one platform to a new model and effort, then reinstalls that platform.
+Every persona in a tier (T1, T2, or T3) runs the same model and effort on a given platform. Claude Code and Codex currently pin T2 and T3 to the same model; Grok Build pins them separately. **The persona files are the source of truth for the pins.** The README's "Models at a glance" table is the one copy, kept for reading; update it (both READMEs) whenever a tier moves. `/setup-harness` (user-invoked only) shows them and moves a whole tier on one platform to a new model and effort, then reinstalls that platform.
 
-**T3 is empty on purpose.** The smallest models' short context and missing model-level effort make them a poor fit for this harness, whose T2 work is mostly repo-slice reasoning — the thing the smallest tier is worst at. `gpt-6-luna`'s long-context cliff (MRCR 41.3%) puts it out for the same reason, for agent roles and for the `dev-loop` controller session alike. Genuinely mechanical work goes to the shell (Runtime Scripts above), not to a smaller model.
+The smallest models' short context and missing model-level effort make them a poor fit for this harness, whose T2 and T3 work is mostly repo-slice reasoning. `gpt-6-luna`'s long-context cliff (MRCR 41.3%) puts it out for the same reason, for agent roles and for the `dev-loop` controller session alike. Genuinely mechanical work goes to the shell (Runtime Scripts above), not to a smaller model.
 
 ### Agent placement
 
@@ -181,7 +181,7 @@ The session model decides no agent's tier: every persona, in every loop mode, ru
 
 **Codex's `[agents] default_subagent_model` / `default_subagent_reasoning_effort` are fallbacks only** — they apply when neither the spawn call nor the role file sets a value, so they do not destroy role pins. Safer than Claude's env override.
 
-**Grok Build has no env-wide subagent model override like Claude's.** Agent frontmatter `model` + `effort` is the pin; `[subagents.models]` is optional and this harness does not use it as a second source of truth. Grok Build can fall back to a compatible model without an error when the plan does not include the pinned model. A personal plan falls back to grok-4.7: S to `grok-4.7` / medium, and T1 and T2 to `grok-4.7[fast=false]` / high. That fallback is what lets the same Grok Build install serve both personal and work use. `SubagentStart` is non-blocking, so no hook can refuse a spawn on the wrong model.
+**Grok Build has no env-wide subagent model override like Claude's.** Agent frontmatter `model` + `effort` is the pin; `[subagents.models]` is optional and this harness does not use it as a second source of truth. Grok Build can fall back to a compatible model without an error when the plan does not include the pinned model. A personal plan falls back to grok-4.7: S to `grok-4.7` / medium, and T1, T2, and T3 to `grok-4.7[fast=false]` / high. That fallback is what lets the same Grok Build install serve both personal and work use. `SubagentStart` is non-blocking, so no hook can refuse a spawn on the wrong model.
 
 ## Repository Settings
 

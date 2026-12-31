@@ -166,7 +166,7 @@ Feature 흐름의 각 단계는 페르소나 없이 현재 세션에서 따로�
 /setup-harness codex T2 gpt-6.2-sol high
 ```
 
-페르소나가 어떤 모델로 도는지 보거나 tier 하나를 통째로 새 모델로 옮길 때 쓴다. 인자 없이 부르면 호스트마다 표 하나(에이전트, tier, 모델, effort)를 보여준다. 호스트, tier, 모델, effort를 주면 그 tier의 모든 페르소나에서 두 필드를 고치고 그 호스트를 다시 설치한다. 빠진 값은 묻고 호스트 ID로 옮길 수 없는 모델 이름도 묻는다. ID가 틀리면 오류 없이 다른 모델로 대체될 수 있어서다. Codex는 `ultra`를 거부하고 Grok Build에는 `max`가 없다. 변경은 하네스 체크아웃에 커밋되지 않은 채 남으니 직접 커밋하거나 커밋해 달라고 한다.
+페르소나가 어떤 모델로 도는지 보거나 tier 하나를 통째로 새 모델로 옮길 때 쓴다. T3는 `implementer`다. T2는 `tester`, `code-quality-reviewer`, `spec-reviewer`다. 인자 없이 부르면 호스트마다 표 하나(에이전트, tier, 모델, effort)를 보여준다. 호스트, tier(`T1`, `T2`, `T3`), 모델, effort를 주면 그 tier의 모든 페르소나에서 두 필드를 고치고 그 호스트를 다시 설치한다. 빠진 값은 묻고 호스트 ID로 옮길 수 없는 모델 이름도 묻는다. ID가 틀리면 오류 없이 다른 모델로 대체될 수 있어서다. Codex는 `ultra`를 거부하고 Grok Build에는 `max`가 없다. 변경은 하네스 체크아웃에 커밋되지 않은 채 남으니 직접 커밋하거나 커밋해 달라고 한다.
 
 #### `/create-verification-skill`
 
@@ -288,9 +288,10 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 | --- | --- | --- |
 | S 오케스트레이션 | `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | 긴 실행 동안의 플랜, 트리아지, 검증. 세션을 시작할 때 고른다 |
 | T1 판단 | `architect`, `security-reliability-reviewer` | 되돌리기 비싸고 기계로 검증할 수 없는 결정 |
-| T2 실행 | `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | 명세가 있고 결과를 기계로 확인할 수 있는 일 |
+| T2 실행 | `tester`, `code-quality-reviewer`, `spec-reviewer` | 명세가 있고 결과를 기계로 확인할 수 있는 테스트와 리뷰 |
+| T3 실행 | `implementer` | 명세가 있고 결과를 기계로 확인할 수 있는 구현 |
 
-한 호스트에서 같은 tier의 페르소나는 모두 같은 모델과 effort로 돈다. 핀의 기준은 페르소나 파일이고, 현재 값은 `/setup-harness`로 보거나 바꾼다.
+한 호스트에서 같은 tier의 페르소나는 모두 같은 모델과 effort로 돈다. Claude Code와 Codex는 지금 T2와 T3에 같은 모델을 핀하고, Grok Build는 따로 핀한다. 핀의 기준은 페르소나 파일이고, 현재 값은 `/setup-harness`로 보거나 바꾼다.
 
 #### 모델 한눈에 보기
 
@@ -300,11 +301,12 @@ UI, CLI, API 표면이 한동안 바뀐 뒤나 가끔씩 실행한다. feature m
 | --- | --- | --- | --- |
 | S: `/plan-dev`, `/dev-mode`, `/dev-loop` 세션 | `sonnet` / medium | `gpt-6.2-sol` / medium | `claude-sonnet-5-6` / medium; fallback `grok-4.7` / medium |
 | T1: `architect`, `security-reliability-reviewer` | `opus` / high | `gpt-6.3-astra` / medium | `claude-opus-5-6` / high; fallback `grok-4.7[fast=false]` / high |
-| T2: `implementer`, `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / medium | `gpt-6.1-terra` / high | `muse-ember-1.1` / high; fallback `grok-4.7[fast=false]` / high |
+| T2: `tester`, `code-quality-reviewer`, `spec-reviewer` | `sonnet` / medium | `gpt-6.1-terra` / high | `gpt-6.1-terra` / high; fallback `grok-4.7[fast=false]` / high |
+| T3: `implementer` | `sonnet` / medium | `gpt-6.1-terra` / high | `muse-ember-1.1` / high; fallback `grok-4.7[fast=false]` / high |
 
  `architect`는 플랜을 다듬고 Design 후보를 내고 구현 중 갈림길을 정한다. `implementer`는 만들고 고치며 `tester`는 테스트만 쓴다. 리뷰어 셋은 각자 리뷰 축 하나를 맡는다. 보안과 신뢰성, 코드 품질, 그리고 plan의 spec과의 일치다.
 
-`CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다. 개인 플랜에서는 grok-4.7로 떨어진다. Grok Build 칸에는 tier마다 확인한 fallback을 적어 둔다.
+`CLAUDE_CODE_SUBAGENT_MODEL`은 비워 둔다. 설정하면 모든 페르소나 핀을 한꺼번에 덮어쓴다. Grok Build는 구독 플랜에 없는 모델을 핀하면 오류 없이 다른 모델로 대체한다. 개인 플랜에서는 grok-4.7로 떨어진다. Grok Build 칸에는 페르소나 행마다 fallback을 적어 둔다.
 
 ### 런타임 스크립트
 
